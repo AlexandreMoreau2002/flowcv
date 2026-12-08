@@ -22,7 +22,7 @@ Aujourd’hui, le CV de départ est dans FlowCV. Adapter souvent une seule versi
 
 ## Acteurs et besoins fonctionnels
 
-Les références F1 à F8 relient le graphe aux critères de recette ci-dessous. Le recruteur et son ATS reçoivent uniquement le document qu’Alexandre décide de transmettre.
+Les références F1 à F10 relient le graphe aux critères de recette ci-dessous. Le recruteur et son ATS reçoivent uniquement le document qu’Alexandre décide de transmettre.
 
 ```mermaid
 flowchart TD
@@ -38,6 +38,11 @@ flowchart TD
     X["F6 · Générer et contrôler le PDF"]
     T["F7 · Relire et télécharger sur mobile"]
     C["F8 · Accéder au service depuis une session cloud"]
+    L["F9 · Se connecter et gérer son compte"]
+    B["F10 · Gérer sa bibliothèque de CV"]
+    U --> L --> B
+    B --> E
+    B --> V
     R["Recruteur ou ATS"]
     U -->|peut joindre une capture de référence| A
     A -->|crée les sections et règle la mise en page| P
@@ -65,6 +70,12 @@ flowchart TD
 | F6 | Générer le PDF sur le serveur avec du texte sélectionnable. Fournir un modèle initial à une colonne et une vue du texte extrait pour vérifier l’ordre de lecture. | Les coordonnées, dates et rubriques se lisent dans le bon ordre dans le texte extrait. Un débordement sur une seconde page est visible avant téléchargement. |
 | F7 | Consulter une candidature depuis un lien privé, relire l’aperçu et télécharger le fichier sur l’appareil utilisé. | Sur téléphone, Alexandre peut joindre le PDF téléchargé à un formulaire. Sur ordinateur, le navigateur peut l’enregistrer dans Téléchargements. Le lien du chat désigne la révision demandée. |
 | F8 | Donner à une session cloud autorisée les opérations nécessaires, y compris lecture des sources sélectionnées, édition, versionnage et export. | Depuis une session neuve de chacun des deux agents, le même scénario aboutit à un PDF accessible dans le navigateur, Mac éteint. |
+| F9 | Créer son compte, se connecter, se déconnecter, modifier son profil et récupérer son accès. | Après reconnexion, Alexandre retrouve sa bibliothèque. Un second compte ne peut ouvrir ni ses CV, ni leurs révisions ou PDF, même avec leur URL. |
+| F10 | Créer, lister, ouvrir, modifier, dupliquer et supprimer ses CV depuis la bibliothèque. | Dupliquer un CV crée une variante indépendante. Supprimer cette variante après confirmation la retire de la bibliothèque et préserve le CV de base. |
+
+### Historique dans l’interface
+
+Depuis un CV, ouvrir la liste de ses révisions datées et identifier l’auteur de chaque sauvegarde (Alexandre ou agent). Sélectionner deux révisions pour comparer leur contenu et leur mise en page. Restaurer une ancienne révision crée une nouvelle entrée dans l’historique. En recette, vérifier que les deux révisions comparées et leurs PDF restent consultables après la restauration.
 
 ## Accès des agents et répartition proposée
 
@@ -78,6 +89,22 @@ flowchart TD
 | Alexandre | Choisit les sources accessibles, corrige le profil, révoque un accès agent et décide de l’envoi du document. |
 
 Le choix proposé pour la première version est de garder la conversation dans Claude Code ou Codex. L’éditeur web sert à consulter, retoucher et télécharger. Une URL accessible au téléphone et aux environnements cloud est nécessaire. Le domaine, la méthode de déploiement et l’authentification exacte seront choisis en fonction du serveur disponible.
+
+## Du PRD au déploiement
+
+1. **PRD** — définir les parcours et leurs critères de recette.
+2. **Maquette interactive (artefact)** — le 9 décembre 2026, Alexandre prévoit de demander à Claude de relever les parcours de FlowCV à partir de captures d’écran. Utiliser ces références pour comprendre les interactions, puis dessiner des écrans originaux dans la direction artistique d’Alexandre. Recueillir ses références de DA au début de la séance.
+3. **Implémentation** — partir de la maquette retenue pour construire les comptes, le CRUD des CV, l’historique, le configurateur et l’export PDF. Exposer aux agents les mêmes opérations métier que dans l’interface.
+4. **Tests** — vérifier les parcours sur ordinateur et téléphone, la séparation entre comptes, la restauration d’une révision et le rendu PDF. Rejouer le scénario de candidature dans chacun des deux environnements cloud.
+5. **Déploiement** — publier sur le serveur d’Alexandre, configurer le domaine et les accès des agents, puis vérifier depuis le téléphone qu’un CV de test peut être créé, retrouvé et téléchargé.
+
+**Brief de maquette pour Claude.** Avec des données fictives, relier la connexion, la bibliothèque, l’éditeur avec aperçu A4, l’historique avec comparaison et restauration, le téléchargement et les réglages du compte. Montrer la bibliothèque vide puis remplie. Sur téléphone, rendre le trajet « ouvrir le brouillon de l’agent → relire → récupérer le PDF » directement testable dans l’artefact.
+
+### Objectifs d’apprentissage d’Alexandre
+
+- **Génération PDF** — en lien avec le travail en cours chez OTC, exporter un CV court puis un CV de deux pages. Examiner les sauts de page, les polices, l’ordre du texte extrait et les écarts entre aperçu et fichier final.
+- **MCP** — exposer d’abord une opération simple de lecture, la tester depuis un agent cloud authentifié, puis ajouter sauvegarde et export sur une candidature de test.
+- **Code Mode** — une fois les outils disponibles, expérimenter l’enchaînement lecture, sauvegarde et export depuis une session Claude compatible. Observer le nombre d’allers-retours et le comportement si l’export échoue après la sauvegarde.
 
 ## Premier essai de bout en bout
 
