@@ -1,10 +1,10 @@
-# CV Cible — Document de cadrage produit
+# flowcv — Document de cadrage produit
 
 **Statut** · Proposition de V1, 8 décembre 2026
 
 **Utilisateur principal** · Alexandre, développeur qui candidate à des offres variées
 
-**Nom de travail** · CV Cible
+**Nom du projet** · flowcv
 
 ## Objectif
 

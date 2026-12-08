@@ -1,4 +1,4 @@
-# CV Cible
+# flowcv
 
 Un configurateur de CV personnel et auto-hébergé. Depuis son téléphone ou son ordinateur, Alexandre pourra confier une offre à Claude Code ou Codex, relire la version préparée et récupérer le PDF correspondant.
 
