@@ -1,0 +1,103 @@
+# CV Cible — Document de cadrage produit
+
+**Statut** · Proposition de V1, 8 décembre 2026
+
+**Utilisateur principal** · Alexandre, développeur qui candidate à des offres variées
+
+**Nom de travail** · CV Cible
+
+## Objectif
+
+Pouvoir partir d’une fiche de poste reçue sur téléphone et obtenir, dans la même session Claude Code Cloud ou Codex Cloud, un lien vers un CV adapté et prêt à relire et télécharger. Le Mac personnel peut être éteint pendant tout le parcours. Alexandre choisit quand et à qui envoyer le PDF.
+
+Aujourd’hui, le CV de départ est dans FlowCV. Adapter souvent une seule version oblige à remplacer du contenu, puis à se souvenir des formulations et du PDF envoyés à chaque entreprise. Le produit doit permettre de retrouver exactement le document associé à une candidature et de repartir du profil complet pour l’offre suivante.
+
+## Parcours de référence
+
+1. **Une fois**, Alexandre importe son PDF FlowCV, vérifie les rubriques reconnues et complète son profil avec ses expériences, missions et projets. Il choisit les sources consultables par ses agents.
+2. Sur son téléphone, il ouvre une session cloud préparée pour le dépôt et colle une annonce, par exemple « Adapte mon CV à cette offre backend. Garde une page si c’est lisible ».
+3. L’agent lit l’offre et le profil hébergé. Il identifie les expériences pertinentes, conserve la provenance des faits, puis sélectionne et reformule les passages. En cas de doute sur une compétence, il peut demander une précision dans le chat.
+4. L’agent ou son sous-agent applique le brouillon dans le configurateur et sauvegarde une révision liée au poste. Le chat retourne le lien privé vers cette révision et son PDF.
+5. Alexandre peut télécharger immédiatement, demander une retouche dans le chat ou corriger le document dans l’éditeur. Après l’envoi, il peut retrouver le PDF exact, même si son profil ou le modèle de mise en page a évolué.
+
+## Acteurs et besoins fonctionnels
+
+Les références F1 à F8 relient le graphe aux critères de recette ci-dessous. Le recruteur et son ATS reçoivent uniquement le document qu’Alexandre décide de transmettre.
+
+```mermaid
+flowchart TD
+    U["Alexandre · téléphone ou ordinateur"]
+    S["Sources choisies · CV FlowCV, LinkedIn, Malt, GitHub, notes"]
+    A["Agent principal · Codex Cloud ou Claude Code Cloud"]
+    D["Sous-agent de configuration · facultatif"]
+    P["F1 · Constituer un profil vérifié"]
+    O["F2 · Enregistrer l’offre"]
+    M["F3 · Rapprocher exigences et réalisations"]
+    E["F4 · Modifier le contenu et la mise en page"]
+    V["F5 · Sauvegarder une révision par candidature"]
+    X["F6 · Générer et contrôler le PDF"]
+    T["F7 · Relire et télécharger sur mobile"]
+    C["F8 · Accéder au service depuis une session cloud"]
+    R["Recruteur ou ATS"]
+    U -->|importe et vérifie| P
+    S --> P
+    U -->|colle la fiche de poste| A
+    A --> C --> O
+    O --> M
+    P --> M
+    M -->|modifications proposées| E
+    A -->|peut déléguer| D --> E
+    U -->|peut éditer à la main| E
+    E --> V --> X --> T
+    T -->|Alexandre envoie le PDF| R
+```
+
+## Exigences de la V1
+
+| Réf. | Besoin | Critère de recette |
+| --- | --- | --- |
+| F1 | Importer le CV existant et tenir un profil de référence sourcé. Accepter au départ des exports ou extraits LinkedIn et Malt, des références GitHub choisies et des notes de mémoire sélectionnées. | Alexandre peut corriger une date après import et retrouver la source d’une réalisation. Les éléments ambigus restent à confirmer. |
+| F2 | Conserver le texte de l’annonce, l’entreprise, le poste et le lien si disponible. | Deux offres pour le même intitulé chez deux entreprises possèdent chacune leur historique. Le texte collé suffit pour démarrer. |
+| F3 | Rapprocher les exigences de l’offre des expériences réelles et reprendre le vocabulaire pertinent. | Pour une offre Kubernetes et une expérience documentée uniquement en Docker, le brouillon valorise Docker et indique à Alexandre que Kubernetes reste à confirmer. Tout chiffre, niveau de responsabilité ou durée ajouté est justifié. |
+| F4 | Offrir un éditeur web original avec aperçu A4. Permettre l’édition de texte, l’ordre et la visibilité des sections, ainsi que le réglage de la typographie, des marges et des espacements. | Une retouche faite par l’agent apparaît dans l’éditeur. Une correction manuelle figure dans le prochain export. Une modification concurrente est signalée avant écrasement. |
+| F5 | Distinguer profil de référence, candidature et révision. Conserver contenu, réglages et export associés. | Après une nouvelle retouche, Alexandre peut comparer les deux révisions et télécharger le premier PDF à l’identique. Une reprise après une coupure ne crée pas deux fois la même révision. |
+| F6 | Générer le PDF sur le serveur avec du texte sélectionnable. Fournir un modèle initial à une colonne et une vue du texte extrait pour vérifier l’ordre de lecture. | Les coordonnées, dates et rubriques se lisent dans le bon ordre dans le texte extrait. Un débordement sur une seconde page est visible avant téléchargement. |
+| F7 | Consulter une candidature depuis un lien privé, relire l’aperçu et télécharger le fichier sur l’appareil utilisé. | Sur téléphone, Alexandre peut joindre le PDF téléchargé à un formulaire. Sur ordinateur, le navigateur peut l’enregistrer dans Téléchargements. Le lien du chat désigne la révision demandée. |
+| F8 | Donner à une session cloud autorisée les opérations nécessaires, y compris lecture des sources sélectionnées, édition, versionnage et export. | Depuis une session neuve de chacun des deux agents, le même scénario aboutit à un PDF accessible dans le navigateur, Mac éteint. |
+
+## Accès des agents et répartition proposée
+
+| Élément | Rôle |
+| --- | --- |
+| Serveur d’Alexandre | Héberge l’éditeur responsive, l’API HTTPS, le profil, les candidatures, les révisions et les PDF privés. Le rendu utilisé pour l’aperçu et l’export partage les mêmes règles de mise en page. |
+| Dépôt GitHub du projet | Distribue le code et les instructions de candidature communes aux agents. Les points d’entrée de chaque client renvoient à la même procédure. Les CV personnels, exports de profils et secrets sont conservés hors du dépôt. |
+| Skill de candidature | Explique quand lire les sources, comment justifier une reformulation, quand demander une précision, puis comment enregistrer et retourner la version. Le sous-agent peut reprendre le même identifiant de candidature. |
+| Environnement cloud de chaque agent | Configure le domaine autorisé, l’adresse du service et l’authentification dans le gestionnaire de secrets ou de connecteurs du fournisseur. Une nouvelle session doit pouvoir utiliser ces réglages sans recopier de jeton dans le chat. |
+| API et connecteur MCP distant | L’API fournit les opérations communes à l’éditeur et aux agents. Un connecteur MCP peut exposer ces mêmes opérations aux clients compatibles. Code Mode, lorsqu’il est disponible, peut enchaîner des appels. |
+| Alexandre | Choisit les sources accessibles, corrige le profil, révoque un accès agent et décide de l’envoi du document. |
+
+Le choix proposé pour la première version est de garder la conversation dans Claude Code ou Codex. L’éditeur web sert à consulter, retoucher et télécharger. Une URL accessible au téléphone et aux environnements cloud est nécessaire. Le domaine, la méthode de déploiement et l’authentification exacte seront choisis en fonction du serveur disponible.
+
+## Premier essai de bout en bout
+
+Utiliser un profil de test représentatif et une offre réelle. Effectuer un premier passage depuis Codex Cloud, puis répéter depuis Claude Code Cloud sur une candidature distincte.
+
+- [ ] Démarrer depuis le téléphone, Mac éteint. Vérifier que la session retrouve le skill et peut lire le profil autorisé.
+- [ ] Coller l’offre et demander un brouillon. Vérifier une réalisation reprise, sa source et une exigence sans preuve.
+- [ ] Demander une modification de section dans le chat. Vérifier le résultat dans l’aperçu A4.
+- [ ] Ouvrir le lien de la révision sur téléphone, télécharger le PDF et vérifier son texte extrait.
+- [ ] Modifier une phrase dans l’éditeur, exporter à nouveau, puis récupérer le premier PDF et comparer les fichiers.
+- [ ] Ouvrir le lien privé depuis une session déconnectée et vérifier que l’accès exige une authentification.
+
+## Décisions à reprendre après ce premier essai
+
+Évaluer la synchronisation directe des sources selon les accès réellement disponibles, l’intérêt de modèles supplémentaires et l’utilité d’un chat intégré. Pour le premier modèle, partir du PDF actuel d’Alexandre permet de décider quels réglages de mise en page comptent réellement.
+
+Le contrôle ATS porte sur le texte visible et son extraction. La demande de consigne cachée visant à influencer l’évaluation du recruteur est exclue du périmètre.
+
+## Références techniques
+
+- [Claude Code — connecteurs MCP](https://code.claude.com/docs/en/mcp)
+- [Claude Code — Code Mode](https://code.claude.com/docs/en/code-mode)
+- [Codex Cloud — environnements et accès aux services](https://learn.chatgpt.com/docs/cloud)
+- [Greenhouse — difficultés d’extraction du contenu des CV](https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse)
