@@ -14,9 +14,9 @@ Aujourd’hui, le CV de départ est dans FlowCV. Adapter souvent une seule versi
 
 ## Parcours de référence
 
-1. **Une fois**, Alexandre importe son PDF FlowCV, vérifie les rubriques reconnues et complète son profil avec ses expériences, missions et projets. Il choisit les sources consultables par ses agents.
+1. Alexandre demande à l’agent de créer son CV de base dans un configurateur vide. Une capture lisible de son CV actuel, jointe au chat, suffit comme référence. L’agent crée les sections, saisit leur contenu, règle la mise en page et sauvegarde une première version entièrement modifiable.
 2. Sur son téléphone, il ouvre une session cloud préparée pour le dépôt et colle une annonce, par exemple « Adapte mon CV à cette offre backend. Garde une page si c’est lisible ».
-3. L’agent lit l’offre et le profil hébergé. Il identifie les expériences pertinentes, conserve la provenance des faits, puis sélectionne et reformule les passages. En cas de doute sur une compétence, il peut demander une précision dans le chat.
+3. L’agent crée une variante du CV de base et lit l’offre ainsi que les sources du profil choisies par Alexandre. Il identifie les expériences pertinentes, conserve la provenance des faits, puis sélectionne et reformule les passages. En cas de doute sur une compétence, il peut demander une précision dans le chat.
 4. L’agent ou son sous-agent applique le brouillon dans le configurateur et sauvegarde une révision liée au poste. Le chat retourne le lien privé vers cette révision et son PDF.
 5. Alexandre peut télécharger immédiatement, demander une retouche dans le chat ou corriger le document dans l’éditeur. Après l’envoi, il peut retrouver le PDF exact, même si son profil ou le modèle de mise en page a évolué.
 
@@ -27,10 +27,10 @@ Les références F1 à F8 relient le graphe aux critères de recette ci-dessous.
 ```mermaid
 flowchart TD
     U["Alexandre · téléphone ou ordinateur"]
-    S["Sources choisies · CV FlowCV, LinkedIn, Malt, GitHub, notes"]
+    S["Sources choisies · LinkedIn, Malt, GitHub, notes"]
     A["Agent principal · Codex Cloud ou Claude Code Cloud"]
     D["Sous-agent de configuration · facultatif"]
-    P["F1 · Constituer un profil vérifié"]
+    P["F1 · Créer le CV de base modifiable"]
     O["F2 · Enregistrer l’offre"]
     M["F3 · Rapprocher exigences et réalisations"]
     E["F4 · Modifier le contenu et la mise en page"]
@@ -39,12 +39,13 @@ flowchart TD
     T["F7 · Relire et télécharger sur mobile"]
     C["F8 · Accéder au service depuis une session cloud"]
     R["Recruteur ou ATS"]
-    U -->|importe et vérifie| P
-    S --> P
+    U -->|peut joindre une capture de référence| A
+    A -->|crée les sections et règle la mise en page| P
+    S --> M
     U -->|colle la fiche de poste| A
     A --> C --> O
     O --> M
-    P --> M
+    P -->|sert de base à la variante| M
     M -->|modifications proposées| E
     A -->|peut déléguer| D --> E
     U -->|peut éditer à la main| E
@@ -56,11 +57,11 @@ flowchart TD
 
 | Réf. | Besoin | Critère de recette |
 | --- | --- | --- |
-| F1 | Importer le CV existant et tenir un profil de référence sourcé. Accepter au départ des exports ou extraits LinkedIn et Malt, des références GitHub choisies et des notes de mémoire sélectionnées. | Alexandre peut corriger une date après import et retrouver la source d’une réalisation. Les éléments ambigus restent à confirmer. |
+| F1 | Permettre à l’agent de composer et sauvegarder le CV de base section par section. | Depuis un configurateur vide, avec pour seule référence une capture jointe au chat, l’agent recrée le contenu lisible, l’ordre des rubriques et leur présentation. Alexandre peut ensuite modifier une date, déplacer une section et réexporter le CV. |
 | F2 | Conserver le texte de l’annonce, l’entreprise, le poste et le lien si disponible. | Deux offres pour le même intitulé chez deux entreprises possèdent chacune leur historique. Le texte collé suffit pour démarrer. |
 | F3 | Rapprocher les exigences de l’offre des expériences réelles et reprendre le vocabulaire pertinent. | Pour une offre Kubernetes et une expérience documentée uniquement en Docker, le brouillon valorise Docker et indique à Alexandre que Kubernetes reste à confirmer. Tout chiffre, niveau de responsabilité ou durée ajouté est justifié. |
 | F4 | Offrir un éditeur web original avec aperçu A4. Permettre l’édition de texte, l’ordre et la visibilité des sections, ainsi que le réglage de la typographie, des marges et des espacements. | Une retouche faite par l’agent apparaît dans l’éditeur. Une correction manuelle figure dans le prochain export. Une modification concurrente est signalée avant écrasement. |
-| F5 | Distinguer profil de référence, candidature et révision. Conserver contenu, réglages et export associés. | Après une nouvelle retouche, Alexandre peut comparer les deux révisions et télécharger le premier PDF à l’identique. Une reprise après une coupure ne crée pas deux fois la même révision. |
+| F5 | Conserver le CV de base et en dériver des variantes indépendantes pour chaque candidature. Conserver contenu, réglages et export associés. | Après une nouvelle retouche, Alexandre peut comparer les deux révisions et télécharger le premier PDF à l’identique. Une reprise après une coupure ne crée pas deux fois la même révision. |
 | F6 | Générer le PDF sur le serveur avec du texte sélectionnable. Fournir un modèle initial à une colonne et une vue du texte extrait pour vérifier l’ordre de lecture. | Les coordonnées, dates et rubriques se lisent dans le bon ordre dans le texte extrait. Un débordement sur une seconde page est visible avant téléchargement. |
 | F7 | Consulter une candidature depuis un lien privé, relire l’aperçu et télécharger le fichier sur l’appareil utilisé. | Sur téléphone, Alexandre peut joindre le PDF téléchargé à un formulaire. Sur ordinateur, le navigateur peut l’enregistrer dans Téléchargements. Le lien du chat désigne la révision demandée. |
 | F8 | Donner à une session cloud autorisée les opérations nécessaires, y compris lecture des sources sélectionnées, édition, versionnage et export. | Depuis une session neuve de chacun des deux agents, le même scénario aboutit à un PDF accessible dans le navigateur, Mac éteint. |
@@ -83,6 +84,7 @@ Le choix proposé pour la première version est de garder la conversation dans C
 Utiliser un profil de test représentatif et une offre réelle. Effectuer un premier passage depuis Codex Cloud, puis répéter depuis Claude Code Cloud sur une candidature distincte.
 
 - [ ] Démarrer depuis le téléphone, Mac éteint. Vérifier que la session retrouve le skill et peut lire le profil autorisé.
+- [ ] Joindre une capture lisible d’un CV de test à la session. Demander à l’agent de créer le CV de base depuis zéro. Vérifier que le texte, les sections et les réglages sont éditables.
 - [ ] Coller l’offre et demander un brouillon. Vérifier une réalisation reprise, sa source et une exigence sans preuve.
 - [ ] Demander une modification de section dans le chat. Vérifier le résultat dans l’aperçu A4.
 - [ ] Ouvrir le lien de la révision sur téléphone, télécharger le PDF et vérifier son texte extrait.
@@ -91,7 +93,7 @@ Utiliser un profil de test représentatif et une offre réelle. Effectuer un pre
 
 ## Décisions à reprendre après ce premier essai
 
-Évaluer la synchronisation directe des sources selon les accès réellement disponibles, l’intérêt de modèles supplémentaires et l’utilité d’un chat intégré. Pour le premier modèle, partir du PDF actuel d’Alexandre permet de décider quels réglages de mise en page comptent réellement.
+Évaluer la synchronisation directe des sources selon les accès réellement disponibles, l’intérêt de modèles supplémentaires et l’utilité d’un chat intégré. Comparer la première version à la capture de référence pour identifier les réglages de mise en page qui manquent au configurateur.
 
 Le contrôle ATS porte sur le texte visible et son extraction. La demande de consigne cachée visant à influencer l’évaluation du recruteur est exclue du périmètre.
 
