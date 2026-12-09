@@ -1,0 +1,144 @@
+### flowcv · passe 1 (E01 · Socle et comptes)
+# À ouvrir avec l’extension VS Code REST Client.
+# Prérequis : `npm run dev` lancé. Les requêtes passent par le proxy Vite.
+# REST Client garde les cookies entre requêtes (rest-client.rememberCookiesForSubsequentRequests,
+# activé par défaut) : la session ouverte à l’inscription ou à la connexion sert aux appels suivants.
+# Données fictives uniquement.
+
+@baseUrl = http://localhost:5173/api
+@email = camille.test@exemple.fr
+@password = motdepasse-fictif-42
+@emailB = louis.test@exemple.fr
+
+### 1. Inscription (201, cookie flowcv_session)
+# @name signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Qui suis-je ? (200 avec la session ouverte à l’inscription)
+GET {{baseUrl}}/me
+
+### 3. Mes CV (200, liste vide pour un compte neuf)
+GET {{baseUrl}}/cvs
+
+### 4. Inscription avec le même e-mail (409 CONFLICT)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 5. Mot de passe de 4 caractères (400 VALIDATION)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "{{emailB}}",
+  "password": "abcd"
+}
+
+### 6. Mot de passe de 5 caractères (201 : accepté)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "{{emailB}}",
+  "password": "abcde"
+}
+
+### 7. Déconnexion (204 ; la session est supprimée en base)
+POST {{baseUrl}}/auth/logout
+
+### 8. Après déconnexion (401 UNAUTHORIZED)
+GET {{baseUrl}}/me
+
+### 9. Connexion avec un mauvais mot de passe (401, message unique)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "pas-le-bon"
+}
+
+### 10. Connexion avec un e-mail inconnu (401, même message qu’en 9)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "inconnu@exemple.fr",
+  "password": "{{password}}"
+}
+
+### 11. Connexion correcte (200, nouveau cookie)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 12. Qui suis-je ? (200 avec la nouvelle session)
+GET {{baseUrl}}/me
+
+### 13. Rejeu d’un ancien cookie après déconnexion (401)
+# Copier la valeur de flowcv_session renvoyée en 11, lancer 7, puis remplacer <valeur> et lancer ceci.
+GET {{baseUrl}}/me
+Cookie: flowcv_session=<valeur>
+
+### ─────────────────────────────────────────────────────────────
+### Story 1.2 · isolation entre comptes
+### Prérequis : `npm run seed` (comptes et CV fictifs, identifiants fixes).
+
+@camilleEmail = camille.demo@exemple.fr
+@camillePassword = demo-camille
+@louisEmail = louis.demo@exemple.fr
+@louisPassword = demo-louis
+@camilleCv = 00000000-0000-4000-8000-0000000000a1
+@louisCv = 00000000-0000-4000-8000-0000000000b1
+@unknownCv = 11111111-1111-4111-8111-111111111111
+
+### 14. Connexion de Camille (200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{camilleEmail}}",
+  "password": "{{camillePassword}}"
+}
+
+### 15. Liste de Camille (200, 2 CV : base puis variante)
+GET {{baseUrl}}/cvs
+
+### 16. Ouverture d’un CV de Camille par Camille (200, titre + document)
+GET {{baseUrl}}/cvs/{{camilleCv}}
+
+### 17. Connexion de Louis (200 ; le cookie de Louis remplace celui de Camille)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{louisEmail}}",
+  "password": "{{louisPassword}}"
+}
+
+### 18. Louis demande le CV de Camille (404 NOT_FOUND)
+GET {{baseUrl}}/cvs/{{camilleCv}}
+
+### 19. Louis demande un identifiant inconnu (404, même corps qu’en 18)
+GET {{baseUrl}}/cvs/{{unknownCv}}
+
+### 20. Louis ouvre son propre CV (200)
+GET {{baseUrl}}/cvs/{{louisCv}}
+
+### 21. Liste de Louis (200, 1 seul CV)
+GET {{baseUrl}}/cvs
