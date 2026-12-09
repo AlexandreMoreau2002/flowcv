@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flowcv · maquette</title>
+<meta name="claude:search" content="Maquette interactive d'un configurateur de CV : connexion, bibliothèque de CV, éditeur avec aperçu A4 et réglages de mise en page, historique des révisions avec comparaison et restauration, téléchargement du PDF et réglages du compte. Une vue téléphone permet d'ouvrir le brouillon d'un agent, de le relire et de récupérer le PDF. Palette crème et sable, titres en Josefin Sans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  outil de travail calme, comme le portfolio d'Alexandre : chaud, aéré, précis
+   IDEA   une liasse de feuilles A4 posée sur un bureau crème, chaque révision une feuille de plus
+   PICTURE l'aperçu A4 réel du CV, rendu en direct partout (bibliothèque, éditeur, historique, téléphone)
+   COLOUR design system « Personal Brand » (Cloudbreak) : fond #E9E4DA, surfaces #F7F5F1, encre #1A1A1A, sable #B28C6E ; nuit #1A1A1A / #353334 / #C9A484
+   TYPE   Josefin Sans pour la marque et les titres, Inter pour l'interface, JetBrains Mono pour les numéros de révision
+   LAYOUT bureau : panneau de réglages à gauche, feuille A4 à droite ; téléphone : aperçu, puis actions dans une barre basse */
+:root{color-scheme:light dark;--bg:light-dark(#E9E4DA,#1A1A1A);--sf:light-dark(#F7F5F1,#232220);--sf2:light-dark(#FBF9F6,#353334);--ink:light-dark(#1A1A1A,#F7F5F1);--mut:light-dark(#5E5E5E,#B6B0A6);--line:light-dark(rgba(26,26,26,.10),rgba(247,245,241,.10));--lines:light-dark(rgba(26,26,26,.22),rgba(247,245,241,.22));--ac:light-dark(#B28C6E,#C9A484);--act:light-dark(#86624A,#D2BA9C);--acs:light-dark(rgba(178,140,110,.2),rgba(201,164,132,.18));--ok:light-dark(#2F6B4A,#9BD0AE);--warn:light-dark(#8F5410,#E8BC78);--warns:light-dark(rgba(196,128,40,.14),rgba(232,188,120,.12));--sh1:light-dark(0 1px 2px rgba(26,26,26,.05),0 1px 2px rgba(0,0,0,.5));--sh:light-dark(0 8px 24px -12px rgba(26,26,26,.18),0 10px 28px -12px rgba(0,0,0,.55));--shl:light-dark(0 28px 60px -28px rgba(26,26,26,.28),0 36px 80px -30px rgba(0,0,0,.7));--ease:cubic-bezier(.22,.61,.36,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2{font-family:"Josefin Sans",Inter,sans-serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h3{font-family:Inter,sans-serif;font-weight:600;line-height:1.25;margin:0}
+h1{font-size:clamp(30px,4vw,42px)}
+h2{font-size:24px}
+h3{font-size:18px}
+p{margin:0}
+a{color:var(--act)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.mut{color:var(--mut)}
+.proto{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px max(16px,2vw);background:var(--ink);color:var(--bg);font-size:13px}
+.proto b{font-family:"Josefin Sans";font-size:15px;margin-right:8px}
+.proto button{background:none;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:99px;padding:5px 11px;color:var(--bg);min-height:32px}
+.proto button.on{background:var(--bg);color:var(--ink)}
+.proto .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--sf2);font-size:14px;font-weight:500;letter-spacing:.005em;white-space:nowrap;text-decoration:none;color:var(--ink);transition:all 140ms var(--ease)}
+.btn:hover{box-shadow:inset 0 0 0 1px var(--lines)}
+.btn:active{transform:translateY(1px);filter:brightness(.96)}
+.btn.pri{background:var(--ac);color:light-dark(#F7F5F1,#1A1A1A);box-shadow:var(--sh1)}
+.btn.pri:hover{background:light-dark(#A27D60,#D2BA9C)}
+.btn.dark{background:var(--ink);color:var(--bg);box-shadow:none}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13.5px;border-radius:12px}
+.btn.ghost{background:none;box-shadow:none}
+.btn.ghost:hover{background:var(--acs)}
+.btn.danger{color:light-dark(#9B2C2C,#F2A1A1)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ib{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid transparent;background:none;color:var(--mut)}
+.ib:hover{background:var(--acs);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--acs);color:var(--act);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.warn{background:var(--warns);color:var(--warn)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.chip.plain{background:var(--sf);color:var(--mut);border:1px solid var(--line)}
+.card{background:var(--sf);border-radius:22px;padding:24px;box-shadow:var(--sh1)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 64px}
+.top{display:flex;align-items:center;gap:16px;padding:14px max(16px,3vw);border-bottom:1px solid var(--line);background:var(--sf)}
+.brand{font-family:"Josefin Sans";font-weight:400;font-size:23px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;background:none;border:0;padding:0}
+.brand i{width:20px;height:26px;border-radius:4px;background:var(--sf2);box-shadow:inset 0 0 0 1px var(--lines),3px 3px 0 var(--acs);position:relative}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav button{background:none;border:0;padding:8px 14px;border-radius:12px;color:var(--mut);font-weight:500}
+.nav button.on{background:var(--acs);color:var(--ink)}
+.av{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:"Josefin Sans";font-weight:600;font-size:14px;flex:none}
+.av.ag{background:var(--acs);color:var(--act)}
+.grow{flex:1}
+.f{display:grid;gap:6px}
+.f label,.lab{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.in{width:100%;min-height:46px;padding:12px 16px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--sf2);font-size:16px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.45}
+.in:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ac),0 0 0 4px var(--acs)}
+/* aperçu A4 */
+.pv{position:relative;overflow:hidden}
+.pv .sc{position:absolute;top:0;left:0;transform-origin:0 0}
+.pv.shadow .pg{box-shadow:var(--shl)}
+.pg{position:relative;background:#fff;color:#1a1a1a;text-align:left}
+.pg .pb{position:absolute;left:-20px;right:-20px;border-top:3px dashed #C4802A;z-index:2}
+.pg .pb span{position:absolute;right:28px;top:-15px;background:#C4802A;color:#fff;font:600 13px Inter;padding:4px 10px;border-radius:99px}
+.cv-hd{display:flex;gap:24px;align-items:flex-start;margin-bottom:calc(var(--cv-gap)*2.2)}
+.cv-hd>div{flex:1}
+.cv-hd.center{text-align:center}
+.cv-hd.center .cv-c{justify-content:center}
+.cv-ph{order:2;width:112px;height:136px;flex:none !important;display:grid;place-items:center;background:linear-gradient(150deg,#D2BA9C,#B28C6E);color:#fff;font:600 34px "Josefin Sans"}
+.cv-n{font-size:var(--cv-name);font-weight:700;line-height:1.1;color:var(--cv-ac)}
+.cv-r{font-size:1.15em;margin-top:2px}
+.cv-c{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.92em}
+.cv-b.two{display:grid;grid-template-columns:1.62fr 1fr;gap:28px}
+.cv-s{margin-bottom:calc(var(--cv-gap)*1.6)}
+.cv-h{font-size:var(--cv-h);font-weight:700;margin:0 0 calc(var(--cv-gap)*.8);padding-bottom:2px;color:var(--cv-ac);font-family:inherit;letter-spacing:0;line-height:1.25}
+.cv-h.line{border-bottom:2px solid var(--cv-ac)}
+.cv-h.fill{background:color-mix(in srgb,var(--cv-ac) 12%,#fff);padding:3px 8px}
+.cv-h.up{text-transform:uppercase;letter-spacing:.04em;font-size:calc(var(--cv-h)*.86)}
+.cv-i{margin-bottom:var(--cv-gap)}
+.cv-ih{display:flex;flex-direction:column}
+.cv-ih.right{flex-direction:row;justify-content:space-between;gap:12px}
+.cv-ih.right .cv-d{white-space:nowrap}
+.cv-i i{font-style:italic}
+.cv-i ul{margin:1px 0 0;padding-left:1.1em}
+.cv-k{color:#555}
+/* bibliothèque */
+.lhd{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin-bottom:24px}
+.agent-note{display:flex;gap:14px;align-items:center;padding:16px 20px;border-radius:22px;background:var(--acs);margin-bottom:24px;flex-wrap:wrap}
+.agent-note p{flex:1 1 260px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.cvc{background:var(--sf);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh1);transition:all 240ms var(--ease)}
+.cvc:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.cvc .thumb{border-radius:14px;background:var(--bg);padding:16px 16px 0;overflow:hidden;cursor:pointer;border:0;display:block;width:100%}
+.cvc .thumb .pv{border-radius:4px 4px 0 0;box-shadow:var(--sh)}
+.cvc h3{font-size:19px}
+.cvc .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(24px,4vw,48px)}
+.sheets{position:relative;height:300px}
+.sheets div{position:absolute;width:190px;height:268px;background:var(--sf2);border-radius:6px;box-shadow:var(--shl);left:50%;top:10px;border:1px solid var(--line)}
+.sheets div:nth-child(1){transform:translateX(-85%) rotate(-8deg)}
+.sheets div:nth-child(2){transform:translateX(-15%) rotate(6deg)}
+.sheets div:nth-child(3){transform:translateX(-50%);display:grid;place-items:center;border:2px dashed var(--ac);background:var(--sf);color:var(--act)}
+.choices{display:grid;gap:12px}
+.choice{display:flex;gap:14px;text-align:left;padding:18px;border-radius:22px;border:0;box-shadow:var(--sh1);background:var(--sf2);align-items:flex-start;transition:all 240ms var(--ease)}
+.choice:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+/* éditeur */
+.ed{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);height:calc(100% - 0px)}
+.edtop{display:flex;align-items:center;gap:10px;padding:10px max(12px,2vw);background:var(--sf);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.edtop .ttl{display:grid;line-height:1.25}
+.edtop .ttl b{font-family:"Josefin Sans";font-size:18px}
+.tabs{display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--sf)}
+.tabs button{flex:none;border:0;background:none;padding:8px 14px;border-radius:12px;color:var(--mut);font-weight:500;min-height:38px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.panel{border-right:1px solid var(--line);background:var(--sf);display:flex;flex-direction:column;max-height:calc(100vh - 110px);position:sticky;top:0}
+.pbody{overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.sec{border:0;box-shadow:var(--sh1),inset 0 0 0 1px var(--line);border-radius:14px;background:var(--sf2)}
+.sec.off{opacity:.6}
+.sech{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 14px}
+.sech b{flex:1;font-weight:600;background:none;border:0;text-align:left;padding:8px 0;font-size:15px}
+.secb{padding:4px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--line)}
+.itm{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--sf);border:1px solid var(--line)}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grp{display:grid;gap:12px;padding:18px;border-radius:14px;background:var(--sf2);box-shadow:var(--sh1),inset 0 0 0 1px var(--line)}
+.grp h3{font:400 18px "Josefin Sans",sans-serif}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.sl output{font-family:"JetBrains Mono";font-size:13px;color:var(--act)}
+.sl input{grid-column:1/-1;accent-color:#B28C6E;width:100%;height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--sf);border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:7px 10px;min-height:36px;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--sf2);color:var(--ink);box-shadow:var(--sh1),inset 0 0 0 1px var(--line);font-weight:500}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:99px;border:2px solid var(--sf2);box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.stage{padding:20px clamp(12px,3vw,40px) 48px;display:grid;gap:14px;align-content:start;background:var(--bg)}
+.stbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stage .pv{max-width:760px;width:100%;margin:0 auto}
+pre.ext{white-space:pre-wrap;background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:20px;font:13px/1.6 "JetBrains Mono",monospace;max-width:760px;width:100%;margin:0 auto;overflow-wrap:anywhere}
+.banner{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--warns);color:var(--ink);flex-wrap:wrap}
+.banner p{flex:1 1 240px}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}
+.mt td:first-child{font-weight:600;width:34%}
+/* historique */
+.hist{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.rev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:16px;border-radius:14px;background:var(--sf);box-shadow:var(--sh1)}
+.rev.sel{box-shadow:inset 0 0 0 1px var(--ac),0 0 0 4px var(--acs)}
+.rev .acts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ck{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:36px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:#9A7558}
+.cmp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cmp2 .pv{box-shadow:var(--sh);border-radius:4px}
+.dl{font:13px/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sf2)}
+.dl div{padding:3px 12px 3px 30px;position:relative;overflow-wrap:anywhere}
+.dl .a{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.dl .a::before{content:"+";position:absolute;left:12px;color:var(--ok);font-weight:700}
+.dl .d{background:light-dark(rgba(155,44,44,.09),rgba(242,161,161,.12));text-decoration:line-through;text-decoration-color:light-dark(rgba(155,44,44,.5),rgba(242,161,161,.6))}
+.dl .d::before{content:"−";position:absolute;left:12px;color:light-dark(#9B2C2C,#F2A1A1);font-weight:700}
+.dl .s{color:var(--mut);font-style:italic}
+/* compte */
+.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.li:first-of-type{border-top:0}
+.tg{position:relative;width:48px;height:28px;border-radius:99px;border:0;background:var(--line);flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:var(--sf2);box-shadow:var(--sh);transition:left .18s}
+.tg[aria-pressed=true]{background:#9A7558}
+.tg[aria-pressed=true]::after{left:23px}
+/* connexion */
+.login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:calc(100% - 48px)}
+.lpic{background:var(--sf);position:relative;overflow:hidden;display:grid;align-content:space-between;padding:36px;gap:24px;border-right:1px solid var(--line)}
+.fan{position:relative;height:440px}
+.fan .pv{position:absolute;width:250px;box-shadow:var(--shl);border-radius:3px}
+.fan .pv:nth-child(1){left:calc(50% - 300px);top:50px;transform:rotate(-9deg)}
+.fan .pv:nth-child(2){left:calc(50% - 125px);top:10px;z-index:2}
+.fan .pv:nth-child(3){left:calc(50% + 50px);top:60px;transform:rotate(8deg)}
+.tag{position:absolute;z-index:3;background:var(--sf2);border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.lform{display:grid;align-content:center;justify-items:center;padding:36px 20px}
+.lform form{width:100%;max-width:380px;display:grid;gap:16px}
+/* téléphone */
+.tel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:start}
+.steps{display:grid;gap:10px;margin-top:20px}
+.step{display:flex;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--sf)}
+.step.on{border-color:var(--ac);background:var(--sf2);box-shadow:var(--sh)}
+.step .n{width:30px;height:30px;border-radius:99px;display:grid;place-items:center;background:var(--acs);color:var(--act);font-weight:700;flex:none}
+.step.done .n{background:var(--ink);color:var(--bg)}
+.phone{width:390px;height:800px;border-radius:48px;border:11px solid #1A1A1A;background:var(--bg);overflow:hidden;position:relative;box-shadow:var(--shl);display:flex;flex-direction:column}
+.mtop{display:flex;align-items:center;gap:8px;padding:30px 12px 10px;background:var(--sf);border-bottom:1px solid var(--line)}
+.mtop b{font-family:"Josefin Sans";font-size:17px;flex:1}
+.mbody{flex:1;overflow:auto;padding:14px;display:grid;gap:12px;align-content:start}
+.bub{padding:12px 14px;border-radius:18px;max-width:90%;font-size:14.5px;line-height:1.45}
+.bub.me{justify-self:end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.bub.ag{background:var(--sf2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub ul{margin:6px 0 0;padding-left:18px}
+.lcard{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:14px;background:var(--acs);border:0;width:100%;text-align:left}
+.mbar{display:flex;gap:8px;padding:12px 14px 22px;background:var(--sf);border-top:1px solid var(--line)}
+.mbar .btn{flex:1;padding:0 10px}
+.sheet{position:absolute;inset:0;background:rgba(26,26,26,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--sf);width:100%;border-radius:24px 24px 0 0;padding:20px 18px 28px;display:grid;gap:14px}
+.grab{width:40px;height:5px;border-radius:99px;background:var(--line);justify-self:center}
+/* modale et toast */
+.ov{position:fixed;inset:0;background:rgba(26,26,26,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.mod{background:var(--sf);border-radius:24px;padding:24px;width:min(520px,100%);display:grid;gap:16px;box-shadow:var(--shl);max-height:90vh;overflow:auto}
+.mod .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.copy{display:flex;gap:8px;align-items:center;padding:12px;border-radius:12px;background:var(--sf2);border:1px solid var(--line)}
+.copy code{flex:1;font:13px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:500;z-index:60;box-shadow:var(--shl);max-width:calc(100% - 32px)}
+#toast:empty{display:none}
+@media (max-width:980px){.ed{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;border-right:0}.hist{grid-template-columns:minmax(0,1fr)}.tel{grid-template-columns:minmax(0,1fr);justify-items:center}.login{grid-template-columns:minmax(0,1fr)}.lpic{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:720px){.empty{grid-template-columns:minmax(0,1fr)}.nav{display:none}.fan{height:300px;transform:scale(.7);transform-origin:top center}.edtop .hide-s{display:none}}
+@media (max-width:600px){.tel>.intro{display:none}.tel{gap:0}.telwrap{padding:0}.phone{width:100%;height:calc(100svh - 48px);border:0;border-radius:0;box-shadow:none}.mtop{padding-top:12px}.r2{grid-template-columns:minmax(0,1fr)}.cmp2{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="proto" id="proto"></div>
+<main id="app"></main>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const P={back:'<path d="M15 18l-6-6 6-6"/>',chev:'<path d="M9 6l6 6-6 6"/>',up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>',plus:'<path d="M12 5v14M5 12h14"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',check:'<path d="M5 12l5 5 9-10"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',text:'<path d="M4 6h16M4 12h10M4 18h14"/>',send:'<path d="M4 12l16-8-6 16-2-6z"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/>',logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- données (contenu du CV d'Alexandre, coordonnées fictives) ---------- */
+const LAY={fmt:'A4',cols:2,font:'Source Sans 3',base:9.5,name:9,head:2.5,lh:1.22,mx:13,my:11,gap:7,datePos:'below',hStyle:'line',caps:false,accent:'#1A1A1A',align:'left',photo:true};
+const BASE={header:{name:'Alexandre Moreau',role:'Développeur Fullstack Python / TypeScript',contacts:'Grenoble · Paris · Remote · Freelance\nalexandre.moreau@exemple.fr\n06 12 34 56 78\ngithub.com/AlexGrimpeur\nLinkedIn · Portfolio'},layout:LAY,sections:[
+{id:'profil',title:'Profil',col:'main',vis:true,items:[{t:'Développeur fullstack Python et TypeScript, j’interviens sur des applications SaaS, de la conception à la mise en production. Mon expérience couvre la reprise de projets existants, le développement d’API REST, les tests automatisés et les déploiements, en autonomie ou au sein d’une équipe.'}]},
+{id:'exp',title:'Expériences professionnelles',col:'main',vis:true,items:[
+{h:'Développeur Fullstack',s:'Grow Your Business',d:'01/2026 – Aujourd’hui',l:'Grenoble · Remote',t:'Développement et reprise d’applications SaaS B2B dans le secteur de l’énergie.',b:['Développement d’API et de fonctionnalités métier (Python / TypeScript).','Intégration de services IA/OCR pour l’extraction de données de PDF.','Tests unitaires, intégration et E2E ; correction d’incidents et déploiements.'],k:'Python, Django/FastAPI, Nuxt, NestJS, Docker, AWS, GitHub Actions, Playwright.'},
+{h:'Développeur Fullstack',s:'CDI · Thomyris',d:'10/2024 – 01/2026',l:'Chambéry, France',t:'Développement from scratch de Spamrock, SaaS de messagerie multi-tenant avec filtres anti-spam/antivirus et interface multilingue.',b:['Développement de fonctionnalités front (Nuxt 3) et back (Laravel).','Création en autonomie de l’application mobile et de l’extension Chrome.','QA et rédaction de plus de 300 tests unitaires ; tests E2E.','Contribution à un outil de monitoring interne (React, Node.js, GraphQL).','Collaboration avec l’équipe DevOps sur GitLab CI/CD et Docker.','Code reviews, suivi des anomalies et publication sur Google Play.']},
+{h:'Développeur Fullstack JS',s:'Stage · Snoroc',d:'05/2023 – 07/2023',l:'Lens, France',t:'Conception et développement du site web d’un groupe de musique, de la maquette à la mise en production.',b:['Création des maquettes sur Figma.','Développement d’une API REST avec Node.js / Express.','Mise en place d’une base de données MySQL.','Développement du front-end React.js et design responsive.','Déploiement des environnements de développement et de production (OVH).']}]},
+{id:'comp',title:'Compétences',col:'main',vis:true,items:[
+{h:'Python / Django / FastAPI',t:'Développement d’API REST, logique métier et intégration de services tiers. Bases de données relationnelles : PostgreSQL, MySQL.'},
+{h:'TypeScript / React / Vue',t:'React, Next.js, Nuxt, NestJS ; développement web et mobile (React Native).'},
+{h:'Docker / CI/CD',t:'Conteneurisation et déploiement avec GitHub Actions et GitLab CI/CD.'},
+{h:'Tests automatisés',t:'Tests unitaires, intégration et E2E : Vitest, Cypress, Playwright.'},
+{h:'Git / GitHub / GitLab',t:'Versioning, merge requests, code review.'}]},
+{id:'proj',title:'Projets',col:'side',vis:true,items:[{h:'Spamrock',t:'xefi.spamrock.com'},{h:'Snoroc',t:'snoroc.fr'},{h:'Portfolio',t:'Site personnel, FR / EN'}]},
+{id:'cert',title:'Certifications',col:'side',vis:true,items:[{t:'Bac +2 Développeur web/mobile (Titre professionnel DWWM, RNCP niveau 5)'}]},
+{id:'int',title:'Centres d’intérêt',col:'side',vis:true,items:[{h:'Escalade',t:'Spécialisé en bloc, dans le 8e degré. Je pratique toutes les disciplines.'},{h:'Tech & veille',t:'Veille sur les outils de développement, workflows, IA et productivité.'},{h:'Montagne',t:'Pratique régulière de randonnée, trail, ski.'},{h:'Apprentissage continu',t:'Nutrition, finance, et tout ce qui optimise le quotidien.'}]},
+{id:'lang',title:'Langues',col:'side',vis:true,items:[{h:'Français',t:'Langue maternelle'},{h:'Anglais',t:'Professionnel courant : lecture, rédaction'}]},
+{id:'soft',title:'Soft skills',col:'side',vis:true,items:[{t:'Curieux · Organisé · Polyvalent · Pragmatique · Ouvert d’esprit'}]}]};
+
+const NORDA=clone(BASE);
+NORDA.sections[0].items[0].t='Développeur backend Python (Django, FastAPI) sur des SaaS B2B du secteur de l’énergie : API REST, intégration de services tiers, tests automatisés et déploiements conteneurisés, en autonomie ou en équipe.';
+NORDA.sections[1].items[0].b=['Développement d’API REST et de fonctionnalités métier en Python (Django / FastAPI).','Intégration de services IA/OCR pour l’extraction de données de PDF.','Tests unitaires, intégration et E2E ; correction d’incidents et déploiements sur AWS.'];
+NORDA.sections[1].items[1].b=['Développement du back-end Laravel et de fonctionnalités front (Nuxt 3).','QA et rédaction de plus de 300 tests unitaires ; tests E2E.','Collaboration avec l’équipe DevOps sur GitLab CI/CD et Docker.','Code reviews et suivi des anomalies.'];
+NORDA.sections[1].items[2].vis=false;
+NORDA.sections[1].items.splice(2,1);
+NORDA.sections[2].items=[NORDA.sections[2].items[0],NORDA.sections[2].items[2],NORDA.sections[2].items[3],NORDA.sections[2].items[4]];
+NORDA.sections[5].vis=false;
+const NORDA3=clone(NORDA);
+NORDA3.sections[1].items.push({h:'Développeur Fullstack JS',s:'Stage · Snoroc',d:'05/2023 – 07/2023',l:'Lens, France',b:['API REST Node.js / Express et base MySQL.','Déploiement des environnements de développement et de production (OVH).']});
+const LINEA=clone(BASE);
+LINEA.sections[0].items[0].t='Développeur fullstack orienté front TypeScript (React, Nuxt), j’aime construire des interfaces soignées et testées, de la maquette Figma à la mise en production.';
+LINEA.sections.splice(2,0,LINEA.sections.splice(2,1)[0]);
+LINEA.layout={...LAY,accent:'#86624A',hStyle:'fill'};
+const LINEA1=clone(LINEA);LINEA1.sections[0].items[0]=clone(BASE.sections[0].items[0]);LINEA1.layout=clone(LAY);
+const BASE1=clone(BASE);BASE1.layout={...LAY,mx:18,my:16,lh:1.3};
+
+const OFFER={company:'Norda Énergie',role:'Développeur·se backend Python',link:'norda-energie.exemple/jobs/backend-python',text:'Au sein de l’équipe plateforme, tu développes les API de suivi de consommation de nos clients industriels. Stack : Python, FastAPI, PostgreSQL, Docker, Kubernetes, CI GitHub Actions. Tests automatisés exigés. Une expérience dans l’énergie est un plus.',
+match:[['Python, FastAPI','ok','Grow Your Business : API et fonctionnalités métier en Python','CV de base · Expériences'],['PostgreSQL','ok','Bases relationnelles PostgreSQL, MySQL','CV de base · Compétences'],['Tests automatisés','ok','Plus de 300 tests unitaires chez Thomyris, tests E2E','CV de base · Expériences'],['Docker, CI GitHub Actions','ok','Docker, GitHub Actions, GitLab CI/CD','CV de base · Compétences'],['Énergie','ok','SaaS B2B du secteur de l’énergie','CV de base · Expériences'],['Kubernetes','ask','Aucune trace dans tes sources. Docker est valorisé à la place.','—']]};
+
+const demo=()=>[
+{id:'norda',title:'Backend · Norda Énergie',kind:'var',company:'Norda Énergie',offer:clone(OFFER),revs:[
+{n:1,at:'Aujourd’hui 08:12',who:'agent',via:'Claude Code Cloud',label:'Variante créée depuis le CV de base',doc:clone(BASE)},
+{n:2,at:'Aujourd’hui 08:14',who:'agent',via:'Claude Code Cloud',label:'Adaptée à l’offre Norda Énergie',doc:clone(NORDA)}]},
+{id:'base',title:'CV de base',kind:'base',revs:[
+{n:1,at:'8 déc. 21:40',who:'agent',via:'Codex Cloud',label:'Créé depuis la capture jointe',doc:BASE1},
+{n:2,at:'8 déc. 22:05',who:'me',via:'Éditeur web',label:'Marges et interligne resserrés',doc:clone(BASE)}]},
+{id:'linea',title:'Fullstack TypeScript · Atelier Linéa',kind:'var',company:'Atelier Linéa',sent:'Envoyé le 2 déc.',revs:[
+{n:1,at:'1 déc. 18:20',who:'me',via:'Éditeur web',label:'Dupliqué depuis le CV de base',doc:LINEA1},
+{n:2,at:'2 déc. 09:02',who:'me',via:'Éditeur web',label:'Profil réécrit pour le front, couleur sable',doc:clone(LINEA)}]}];
+
+let CVS=demo();
+const S={view:'connexion',cur:null,doc:null,tab:'contenu',open:{},ext:false,dirty:false,cmp:[],conflict:false,pages:1,mob:0,msheet:null,mext:false,msgs:null,agents:[{n:'Claude Code Cloud',u:'Aujourd’hui 08:14',on:true},{n:'Codex Cloud',u:'8 déc. 21:40',on:true}],src:{LinkedIn:true,Malt:true,GitHub:true,'Notes perso':false}};
+const cv=()=>CVS.find(c=>c.id===S.cur);
+const last=c=>c.revs[c.revs.length-1];
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const fname=(c,r)=>`CV_Alexandre_Moreau_${c.kind==='base'?'base':slug(c.company||c.title)}_r${r.n}.pdf`;
+const toast=m=>{const t=$('#toast');t.textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',3200)};
+
+/* ---------- rendu A4 ---------- */
+function page(d){
+  const L=d.layout,W=L.fmt==='A4'?794:816,H=L.fmt==='A4'?1123:1056,mm=3.7795,fs=L.base*4/3;
+  const st=`width:${W}px;min-height:${H}px;padding:${L.my*mm}px ${L.mx*mm}px;font-family:'${L.font}',sans-serif;font-size:${fs}px;line-height:${L.lh};--cv-ac:${L.accent};--cv-gap:${L.gap}px;--cv-h:${fs+L.head*4/3}px;--cv-name:${fs+L.name*4/3+10}px`;
+  const vis=d.sections.filter(s=>s.vis);
+  const main=L.cols==2?vis.filter(s=>s.col==='main'):vis,side=L.cols==2?vis.filter(s=>s.col==='side'):[];
+  const sec=s=>`<section class="cv-s"><h3 class="cv-h ${L.hStyle} ${L.caps?'up':''}">${esc(s.title)}</h3>${s.items.map(it=>item(it,L)).join('')}</section>`;
+  const h=d.header,ini=h.name.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2);
+  return `<div class="pg" style="${st}" data-h="${H}"><header class="cv-hd ${L.align}">${L.photo?`<div class="cv-ph">${esc(ini)}</div>`:''}<div><div class="cv-n">${esc(h.name)}</div><div class="cv-r">${esc(h.role)}</div><div class="cv-c">${h.contacts.split('\n').filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></header><div class="cv-b ${side.length?'two':''}"><div>${main.map(sec).join('')}</div>${side.length?`<div>${side.map(sec).join('')}</div>`:''}</div></div>`;
+}
+function item(it,L){
+  const dt=it.d?`<span class="cv-d">${esc(it.d)}${it.l?` | ${esc(it.l)}`:''}</span>`:'';
+  const hd=it.h?`<div class="cv-ih ${L.datePos}"><div><b>${esc(it.h)}</b>${it.s?`, <i>${esc(it.s)}</i>`:''}</div>${dt}</div>`:'';
+  return `<div class="cv-i">${hd}${it.t?`<p>${esc(it.t)}</p>`:''}${it.b&&it.b.length?`<ul>${it.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${it.k?`<p class="cv-k">${esc(it.k)}</p>`:''}</div>`;
+}
+const DOCS={};let dk=0;
+const pv=(d,o={})=>{const k='d'+(dk++);DOCS[k]=d;return `<div class="pv ${o.shadow?'shadow':''}" data-pv="${k}" data-clip="${o.clip?1:''}" data-guides="${o.guides?1:''}"></div>`};
+function mount(el){
+  const d=DOCS[el.dataset.pv];if(!d)return 1;
+  el.innerHTML=`<div class="sc">${page(d)}</div>`;
+  const pg=el.querySelector('.pg'),H=+pg.dataset.h,n=Math.max(1,Math.ceil((pg.scrollHeight-2)/H));
+  if(n>1){pg.style.minHeight=n*H+'px';if(el.dataset.guides)for(let i=1;i<n;i++)pg.insertAdjacentHTML('beforeend',`<div class="pb" style="top:${i*H}px"><span>Fin de la page ${i}</span></div>`)}
+  const s=el.clientWidth/pg.offsetWidth;el.querySelector('.sc').style.transform=`scale(${s})`;
+  el.style.height=(el.dataset.clip?H:n*H)*s+'px';return n;
+}
+const mountAll=()=>document.querySelectorAll('[data-pv]').forEach(mount);
+function extract(d){
+  const L=d.layout,h=d.header,o=[h.name,h.role,...h.contacts.split('\n').filter(Boolean)],v=d.sections.filter(s=>s.vis);
+  const ord=L.cols==2?[...v.filter(s=>s.col==='main'),...v.filter(s=>s.col==='side')]:v;
+  for(const s of ord){o.push('',L.caps?s.title.toUpperCase():s.title);for(const it of s.items){if(it.h)o.push(it.h+(it.s?', '+it.s:''));if(it.d)o.push(it.d+(it.l?' | '+it.l:''));if(it.t)o.push(it.t);(it.b||[]).forEach(b=>o.push('• '+b));if(it.k)o.push(it.k)}}
+  return o;
+}
+function diff(a,b){
+  const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const r=[];let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){r.push([0,a[i]]);i++;j++}else if(T[i+1][j]>=T[i][j+1])r.push([-1,a[i++]]);else r.push([1,b[j++]])}
+  while(i<n)r.push([-1,a[i++]]);while(j<m)r.push([1,b[j++]]);return r;
+}
+const LBL={fmt:'Format',cols:'Colonnes',font:'Police',base:'Taille du texte',name:'Taille du nom',head:'Taille des titres',lh:'Interligne',mx:'Marges gauche et droite',my:'Marges haut et bas',gap:'Espace entre éléments',datePos:'Position des dates',hStyle:'Style des titres',caps:'Majuscules',accent:'Couleur',align:'Alignement de l’en-tête',photo:'Photo'};
+
+/* ---------- vues ---------- */
+const VIEWS=['connexion','bibliotheque','editeur','historique','compte','telephone'];
+function go(v){S.view=v;if(location.hash.slice(1)!==v)location.hash=v;render()}
+function openCv(id,view='editeur'){
+  if(!CVS.find(c=>c.id===id)){CVS=demo()}
+  S.cur=id;S.doc=clone(last(cv()).doc);S.dirty=false;S.ext=false;S.conflict=false;S.open={};S.tab=cv().offer&&view==='editeur'?'offre':'contenu';
+  const r=cv().revs;S.cmp=r.length>1?[r[r.length-2].n,r[r.length-1].n]:[r[0].n];go(view);
+}
+function proto(){
+  const it=[['connexion','Connexion'],['vide','Bibliothèque vide'],['bibliotheque','Bibliothèque remplie'],['editeur','Éditeur'],['historique','Historique'],['compte','Compte'],['telephone','Parcours téléphone']];
+  $('#proto').innerHTML=`<b>flowcv</b><span class="mut" style="color:inherit;opacity:.7;margin-right:6px">Maquette, données fictives</span>${it.map(([k,l])=>`<button data-proto="${k}" class="${(k===S.view&&!(k==='bibliotheque'&&!CVS.length))||(k==='vide'&&S.view==='bibliotheque'&&!CVS.length)?'on':''}">${l}</button>`).join('')}<span class="sp"></span>${S.view==='editeur'?'<button data-a="sim">Simuler une sauvegarde de l’agent</button>':''}`;
+}
+function shell(inner,act){return `<div class="top"><button class="brand" data-go="bibliotheque"><i></i>flowcv</button><nav class="nav"><button class="${act==='lib'?'on':''}" data-go="bibliotheque">Bibliothèque</button><button class="${act==='acc'?'on':''}" data-go="compte">Compte</button></nav><span class="grow"></span><button class="av" data-go="compte" aria-label="Mon compte">AM</button></div>${inner}`}
+function vLogin(){
+  return `<div class="login"><div class="lpic"><div><h1>Un CV de base,<br>une variante par offre.</h1><p class="mut" style="margin-top:12px;max-width:46ch">L’agent prépare la variante depuis ta session cloud, tu relis l’aperçu et tu récupères le PDF exact, même des semaines plus tard.</p></div><div class="fan">${pv(LINEA,{clip:1})}${pv(BASE,{clip:1})}${pv(NORDA,{clip:1})}<span class="tag" style="left:calc(50% + 70px);top:30px">${ic('spark',15)} Révision 2 · agent</span><span class="tag" style="left:calc(50% - 260px);bottom:40px">${ic('check',15)} PDF envoyé le 2 déc.</span></div></div>
+  <div class="lform"><form id="login"><h2>Connexion</h2><div class="f"><label for="em">Adresse e-mail</label><input class="in" id="em" type="email" value="alexandre.moreau@exemple.fr" autocomplete="username"></div><div class="f"><label for="pw">Mot de passe</label><input class="in" id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"></div><button class="btn pri" type="submit">Se connecter</button><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px"><a href="#connexion" data-a="forgot">Mot de passe oublié</a><a href="#connexion" data-a="signup">Créer un compte</a></div><p class="mut" style="font-size:13px">Maquette : n’importe quel mot de passe ouvre la bibliothèque.</p></form></div></div>`;
+}
+function vLib(){
+  if(!CVS.length)return shell(`<div class="wrap"><div class="lhd"><div class="grow"><h1>Mes CV</h1><p class="mut">Aucun CV pour l’instant.</p></div></div><div class="card empty"><div class="sheets"><div></div><div></div><div>${ic('plus',34)}</div></div><div style="display:grid;gap:16px"><h2>Commence par ton CV de base</h2><p class="mut">Il sert de point de départ à chaque variante. Tu peux le composer toi-même ou laisser l’agent le recréer depuis une capture.</p><div class="choices"><button class="choice" data-a="ask">${ic('spark',22)}<span><b>Demander à l’agent</b><br><span class="mut">Joins une capture de ton CV actuel dans Claude Code ou Codex.</span></span></button><button class="choice" data-a="blank">${ic('doc',22)}<span><b>Créer un CV vide</b><br><span class="mut">Ajoute les sections une à une dans l’éditeur.</span></span></button></div></div></div></div>`,'lib');
+  const fresh=CVS.find(c=>last(c).who==='agent'&&c.kind==='var');
+  return shell(`<div class="wrap"><div class="lhd"><div class="grow"><h1>Mes CV</h1><p class="mut">${CVS.length} document${CVS.length>1?'s':''} · le CV de base et ses variantes par candidature</p></div><button class="btn dark" data-a="blank">${ic('plus')} Nouveau CV</button></div>
+  ${fresh?`<div class="agent-note"><span class="av ag">${ic('spark')}</span><p><b>${esc(last(fresh).via)}</b> a enregistré « ${esc(fresh.title)} » ${esc(last(fresh).at.toLowerCase())}. Un point reste à confirmer.</p><button class="btn pri sm" data-a="open" data-id="${fresh.id}">Relire le brouillon</button></div>`:''}
+  <div class="grid">${CVS.map(c=>{const r=last(c);return `<article class="cvc"><button class="thumb" data-a="open" data-id="${c.id}" aria-label="Ouvrir ${esc(c.title)}">${pv(r.doc,{clip:1})}</button><div class="row">${c.kind==='base'?'<span class="chip">CV de base</span>':`<span class="chip plain">Variante</span>`}${c.sent?`<span class="chip ok">${ic('check',13)} ${esc(c.sent)}</span>`:''}${r.who==='agent'&&c.kind==='var'?`<span class="chip warn">${ic('spark',13)} À relire</span>`:''}</div><h3>${esc(c.title)}</h3><p class="mut" style="font-size:13.5px"><span class="mono">r${r.n}</span> · ${r.who==='agent'?esc(r.via):'Alexandre'} · ${esc(r.at)}</p><div class="row"><button class="btn sm" data-a="open" data-id="${c.id}">Ouvrir</button><span class="grow"></span><button class="ib" data-a="hist" data-id="${c.id}" aria-label="Historique de ${esc(c.title)}" title="Historique">${ic('hist')}</button><button class="ib" data-a="dup" data-id="${c.id}" aria-label="Dupliquer ${esc(c.title)}" title="Dupliquer">${ic('copy')}</button><button class="ib" data-a="del" data-id="${c.id}" aria-label="Supprimer ${esc(c.title)}" title="Supprimer">${ic('trash')}</button></div></article>`}).join('')}</div></div>`,'lib');
+}
+function vEditor(){
+  const c=cv(),r=last(c),d=S.doc;
+  const tabs=[['contenu','Contenu'],['page','Mise en page'],['offre',c.offer?'Offre et agent':'Offre']];
+  return `<div class="edtop"><button class="ib" data-go="bibliotheque" aria-label="Retour à la bibliothèque">${ic('back')}</button><div class="ttl grow"><b>${esc(c.title)}</b><span class="mut" style="font-size:13px">${S.dirty?'<span style="color:var(--warn);font-weight:600">Modifications non enregistrées</span>':`<span class="mono">r${r.n}</span> · ${r.who==='agent'?esc(r.via):'Alexandre'} · ${esc(r.at)}`}</span></div><button class="btn sm ghost hide-s" data-go="historique">${ic('hist')} Historique</button><button class="btn sm" data-a="save" ${S.dirty?'':'disabled'}>${ic('save')} Enregistrer</button><button class="btn sm pri" data-a="dlm">${ic('dl')} PDF</button></div>
+  <div class="ed"><aside class="panel"><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div><div class="pbody">${S.tab==='contenu'?pContent(d):S.tab==='page'?pLayout(d.layout):pOffer(c)}</div></aside>
+  <section class="stage">${S.conflict?`<div class="banner">${ic('alert',20)}<p><b>L’agent a enregistré la révision ${r.n} pendant que tu modifiais.</b> Enregistrer créera une nouvelle révision par-dessus la sienne, sans l’effacer.</p><button class="btn sm" data-go="historique">Comparer</button><button class="btn sm dark" data-a="save">Enregistrer quand même</button></div>`:''}<div class="stbar"><span class="chip plain" id="pgs"></span><span class="grow"></span><button class="btn sm ${S.ext?'dark':''}" data-a="ext" aria-pressed="${S.ext}">${ic('text')} Texte extrait</button></div><div id="prev"></div></section></div>`;
+}
+function pContent(d){
+  const h=d.header;
+  return `<div class="grp"><h3>En-tête</h3><div class="f"><label for="hn">Nom</label><input class="in" id="hn" data-p="header.name" value="${esc(h.name)}"></div><div class="f"><label for="hr">Titre</label><input class="in" id="hr" data-p="header.role" value="${esc(h.role)}"></div><div class="f"><label for="hc">Coordonnées, une par ligne</label><textarea class="in" id="hc" data-p="header.contacts">${esc(h.contacts)}</textarea></div></div>
+  ${d.sections.map((s,i)=>{const o=S.open[s.id];return `<div class="sec ${s.vis?'':'off'}"><div class="sech"><b role="button" tabindex="0" data-a="sopen" data-i="${i}" aria-expanded="${!!o}">${esc(s.title)}</b>${d.layout.cols==2?`<span class="chip plain" style="font-size:11.5px">${s.col==='main'?'principale':'latérale'}</span>`:''}<button class="ib" data-a="sup" data-i="${i}" aria-label="Monter ${esc(s.title)}" ${i?'':'disabled'}>${ic('up')}</button><button class="ib" data-a="sdown" data-i="${i}" aria-label="Descendre ${esc(s.title)}" ${i<d.sections.length-1?'':'disabled'}>${ic('down')}</button><button class="ib" data-a="svis" data-i="${i}" aria-label="${s.vis?'Masquer':'Afficher'} ${esc(s.title)}" aria-pressed="${!s.vis}">${ic(s.vis?'eye':'eyeoff')}</button></div>
+  ${o?`<div class="secb"><div class="r2" style="margin-top:10px"><div class="f"><label for="st${i}">Titre de section</label><input class="in" id="st${i}" data-p="sections.${i}.title" value="${esc(s.title)}"></div><div class="f"><label for="sc${i}">Colonne</label><select class="in" id="sc${i}" data-p="sections.${i}.col"><option value="main" ${s.col==='main'?'selected':''}>Principale</option><option value="side" ${s.col==='side'?'selected':''}>Latérale</option></select></div></div>${s.items.map((it,j)=>`<div class="itm"><div class="r2"><div class="f"><label for="i${i}h${j}">Intitulé</label><input class="in" id="i${i}h${j}" data-p="sections.${i}.items.${j}.h" value="${esc(it.h)}"></div><div class="f"><label for="i${i}s${j}">Sous-titre</label><input class="in" id="i${i}s${j}" data-p="sections.${i}.items.${j}.s" value="${esc(it.s)}"></div><div class="f"><label for="i${i}d${j}">Dates</label><input class="in" id="i${i}d${j}" data-p="sections.${i}.items.${j}.d" value="${esc(it.d)}"></div><div class="f"><label for="i${i}l${j}">Lieu</label><input class="in" id="i${i}l${j}" data-p="sections.${i}.items.${j}.l" value="${esc(it.l)}"></div></div><div class="f"><label for="i${i}t${j}">Texte</label><textarea class="in" id="i${i}t${j}" data-p="sections.${i}.items.${j}.t">${esc(it.t)}</textarea></div><div class="f"><label for="i${i}b${j}">Puces, une par ligne</label><textarea class="in" id="i${i}b${j}" data-p="sections.${i}.items.${j}.b">${esc((it.b||[]).join('\n'))}</textarea></div><button class="btn sm ghost danger" data-a="idel" data-i="${i}" data-j="${j}" style="justify-self:start">${ic('trash',16)} Retirer cet élément</button></div>`).join('')}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="iadd" data-i="${i}">${ic('plus',16)} Ajouter un élément</button><button class="btn sm ghost danger" data-a="sdel" data-i="${i}">Supprimer la section</button></div></div>`:''}</div>`}).join('')}
+  <div class="grp"><h3>Ajouter une section</h3><div class="sw">${['Profil','Expériences','Formation','Compétences','Projets','Langues','Certifications','Centres d’intérêt','Section libre'].map(t=>`<button class="btn sm" style="width:auto;height:auto;border-radius:99px" data-a="sadd" data-v="${esc(t)}">${ic('plus',14)} ${esc(t)}</button>`).join('')}</div></div>`;
+}
+function pLayout(L){
+  const seg=(k,opts)=>`<div class="seg" role="group" aria-label="${LBL[k]}">${opts.map(([v,l])=>`<button data-a="lay" data-k="${k}" data-v="${v}" class="${String(L[k])===String(v)?'on':''}" aria-pressed="${String(L[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  const sl=(k,min,max,st,u)=>`<div class="sl"><label for="l-${k}" class="lab">${LBL[k]}</label><output id="o-${k}">${L[k]}${u}</output><input type="range" id="l-${k}" data-l="${k}" data-u="${u}" min="${min}" max="${max}" step="${st}" value="${L[k]}"></div>`;
+  return `<div class="grp"><h3>Document</h3><div class="lab">Format de page</div>${seg('fmt',[['A4','A4'],['Letter','US Letter']])}</div>
+  <div class="grp"><h3>Colonnes</h3>${seg('cols',[[1,'Une colonne'],[2,'Deux colonnes']])}<p class="mut" style="font-size:13px">Le modèle à une colonne garde l’ordre de lecture le plus sûr pour les ATS.</p></div>
+  <div class="grp"><h3>Typographie</h3><div class="lab">Police</div>${seg('font',[['Source Sans 3','Source Sans'],['Inter','Inter'],['Lora','Lora'],['Josefin Sans','Josefin']])}${sl('base',8,12,.5,' pt')}${sl('name',0,20,1,' pt')}${sl('head',0,6,.5,' pt')}</div>
+  <div class="grp"><h3>Espacements</h3>${sl('lh',1,1.6,.02,'')}${sl('gap',2,16,1,' px')}${sl('mx',8,28,1,' mm')}${sl('my',8,28,1,' mm')}</div>
+  <div class="grp"><h3>Entrées</h3><div class="lab">Dates et lieu</div>${seg('datePos',[['below','Sous l’intitulé'],['right','À droite']])}</div>
+  <div class="grp"><h3>Titres de section</h3>${seg('hStyle',[['line','Filet'],['fill','Fond'],['plain','Simple']])}${seg('caps',[[false,'Normal'],[true,'Majuscules']])}</div>
+  <div class="grp"><h3>Couleur</h3><div class="sw" role="group" aria-label="Couleur d’accent">${[['#1A1A1A','Encre'],['#86624A','Sable'],['#2F4B6E','Ardoise'],['#3C5A45','Sapin'],['#7A2E3A','Bordeaux']].map(([v,n])=>`<button style="background:${v}" data-a="lay" data-k="accent" data-v="${v}" class="${L.accent===v?'on':''}" aria-label="${n}" aria-pressed="${L.accent===v}"></button>`).join('')}</div></div>
+  <div class="grp"><h3>En-tête</h3>${seg('align',[['left','Aligné à gauche'],['center','Centré']])}${seg('photo',[[true,'Avec photo'],[false,'Sans photo']])}</div>`;
+}
+function pOffer(c){
+  if(!c.offer)return `<div class="grp"><h3>Aucune offre liée</h3><p class="mut">${c.kind==='base'?'C’est ton CV de base. Duplique-le depuis la bibliothèque, ou colle une offre à l’agent, pour créer une variante liée à une candidature.':'Colle le texte de l’offre pour garder la trace de la candidature.'}</p>${c.kind==='base'?`<button class="btn sm" data-a="dup" data-id="${c.id}">${ic('copy',16)} Créer une variante</button>`:''}</div>`;
+  const o=c.offer;
+  return `<div class="grp"><div style="display:flex;gap:10px;align-items:center"><span class="av ag">${ic('spark')}</span><div><b>${esc(last(c).via||'Agent')}</b><div class="mut" style="font-size:13px">a préparé cette variante</div></div></div><p>J’ai recentré le profil sur le backend Python, resserré Thomyris sur le back et les tests, et masqué Snoroc et les centres d’intérêt pour tenir sur une page.</p></div>
+  <div class="grp"><h3>Ce que l’offre demande</h3><table class="mt"><tbody>${o.match.map(([q,st,why,src],i)=>`<tr><td>${esc(q)}</td><td>${st==='ok'?`<span class="chip ok">${ic('check',13)} Étayé</span>`:st==='yes'?`<span class="chip ok">${ic('check',13)} Confirmé par toi</span>`:st==='no'?`<span class="chip plain">Laissé hors du CV</span>`:`<span class="chip warn">${ic('alert',13)} À confirmer</span>`}<div style="margin-top:6px">${esc(why)}</div><div class="mut" style="font-size:12.5px">Source : ${esc(src)}</div>${st==='ask'?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-a="kyes" data-i="${i}">Je l’ai pratiqué</button><button class="btn sm ghost" data-a="kno" data-i="${i}">Laisser hors du CV</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="grp"><h3>Offre enregistrée</h3><div><b>${esc(o.role)}</b> · ${esc(o.company)}</div><a href="#editeur" class="mono">${esc(o.link)}</a><p class="mut" style="font-size:14px">${esc(o.text)}</p></div>`;
+}
+function renderPrev(){
+  const el=$('#prev');if(!el)return;
+  if(S.ext){el.innerHTML=`<pre class="ext">${esc(extract(S.doc).join('\n'))}</pre>`;$('#pgs').textContent='Ordre de lecture du PDF : en-tête, colonne principale, colonne latérale';return}
+  el.innerHTML=pv(S.doc,{guides:1,shadow:1});const n=mount(el.firstChild);S.pages=n;
+  const b=$('#pgs');b.className='chip '+(n>1?'warn':'plain');b.innerHTML=n>1?`${ic('alert',13)} Déborde sur ${n} pages`:`${S.doc.layout.fmt} · 1 page`;
+}
+function vHist(){
+  const c=cv(),R=c.revs;
+  const sel=R.filter(r=>S.cmp.includes(r.n));
+  let cmp='<div class="card"><p class="mut">Coche deux révisions pour les comparer.</p></div>';
+  if(sel.length===2){const[a,b]=sel,df=diff(extract(a.doc),extract(b.doc));const lay=Object.keys(LBL).filter(k=>String(a.doc.layout[k])!==String(b.doc.layout[k]));
+    let out='',run=0;const flush=()=>{if(run)out+=`<div class="s">${run} ligne${run>1?'s':''} identique${run>1?'s':''}</div>`;run=0};
+    for(const[t,l]of df){if(t===0){run++;continue}flush();out+=`<div class="${t>0?'a':'d'}">${esc(l||' ')}</div>`}flush();
+    const nc=df.filter(x=>x[0]).length;
+    cmp=`<div style="display:grid;gap:16px"><div class="cmp2">${[a,b].map(r=>`<div style="display:grid;gap:8px"><div><b class="mono">r${r.n}</b> <span class="mut">· ${r.who==='agent'?esc(r.via):'Alexandre'} · ${esc(r.at)}</span></div>${pv(r.doc,{clip:1})}</div>`).join('')}</div><div class="card" style="display:grid;gap:10px"><h3>Mise en page</h3>${lay.length?lay.map(k=>`<div class="li" style="padding:6px 0"><span class="grow">${LBL[k]}</span><span class="mono">${esc(a.doc.layout[k])} → ${esc(b.doc.layout[k])}</span></div>`).join(''):'<p class="mut">Aucun réglage modifié.</p>'}</div><div style="display:grid;gap:8px"><h3>Contenu <span class="mut" style="font-family:Inter;font-size:14px;font-weight:400">· ${nc} ligne${nc>1?'s':''} modifiée${nc>1?'s':''}</span></h3><div class="dl">${out}</div></div></div>`}
+  return shell(`<div class="wrap"><div class="lhd"><button class="ib" data-a="open" data-id="${c.id}" aria-label="Retour à l’éditeur">${ic('back')}</button><div class="grow"><h1>Historique</h1><p class="mut">${esc(c.title)} · ${R.length} révisions</p></div><button class="btn sm" data-a="open" data-id="${c.id}">Ouvrir dans l’éditeur</button></div>
+  <div class="hist"><div style="display:grid;gap:10px">${[...R].reverse().map(r=>`<div class="rev ${S.cmp.includes(r.n)?'sel':''}"><span class="av ${r.who==='agent'?'ag':''}">${r.who==='agent'?ic('spark'):'AM'}</span><div><div><b class="mono">r${r.n}</b> ${r===last(c)?'<span class="chip plain">Actuelle</span>':''}</div><div style="font-weight:600">${esc(r.label)}</div><div class="mut" style="font-size:13px">${r.who==='agent'?esc(r.via):'Alexandre · '+esc(r.via)} · ${esc(r.at)}</div></div><div class="acts"><label class="ck"><input type="checkbox" data-a="cmp" data-n="${r.n}" ${S.cmp.includes(r.n)?'checked':''}> Comparer</label><span class="grow"></span><button class="btn sm ghost" data-a="dlr" data-n="${r.n}">${ic('dl',16)} PDF</button>${r===last(c)?'':`<button class="btn sm" data-a="restore" data-n="${r.n}">Restaurer</button>`}</div></div>`).join('')}</div>${cmp}</div></div>`,'lib');
+}
+function vAcc(){
+  return shell(`<div class="wrap"><div class="lhd"><div class="grow"><h1>Compte</h1><p class="mut">Profil, accès des agents et sources qu’ils peuvent lire.</p></div></div><div class="acc">
+  <div class="card" style="display:grid;gap:14px"><h2>Profil</h2><div class="f"><label for="pn">Nom</label><input class="in" id="pn" value="Alexandre Moreau"></div><div class="f"><label for="pe">Adresse e-mail</label><input class="in" id="pe" type="email" value="alexandre.moreau@exemple.fr"></div><button class="btn dark" data-a="tst" data-m="Profil enregistré" style="justify-self:start">Enregistrer</button><div class="li"><span class="grow"><b>Mot de passe</b><br><span class="mut" style="font-size:13px">Modifié il y a 2 mois</span></span><button class="btn sm" data-a="tst" data-m="Lien de changement envoyé à alexandre.moreau@exemple.fr">Changer</button></div></div>
+  <div class="card"><h2 style="margin-bottom:8px">Accès des agents</h2><p class="mut" style="font-size:14px;margin-bottom:8px">Lecture des sources, édition, versionnage et export, depuis les sessions cloud autorisées.</p>${S.agents.map((a,i)=>`<div class="li"><span class="av ag">${ic('spark')}</span><span class="grow"><b>${a.n}</b><br><span class="mut" style="font-size:13px">${a.on?'Dernière utilisation : '+a.u:'Accès révoqué'}</span></span>${a.on?`<button class="btn sm danger" data-a="revoke" data-i="${i}">Révoquer</button>`:`<button class="btn sm" data-a="regen" data-i="${i}">Nouvel accès</button>`}</div>`).join('')}</div>
+  <div class="card"><h2 style="margin-bottom:8px">Sources autorisées</h2>${Object.entries(S.src).map(([k,v])=>`<div class="li"><span class="grow"><b>${k}</b><br><span class="mut" style="font-size:13px">${v?'Lisible par les agents':'Non partagée'}</span></span><button class="tg" data-a="src" data-k="${k}" aria-pressed="${v}" aria-label="Partager ${k}"></button></div>`).join('')}</div>
+  <div class="card" style="display:grid;gap:12px"><h2>Session</h2><button class="btn" data-a="logout" style="justify-self:start">${ic('logout')} Se déconnecter</button><button class="btn ghost danger" data-a="delacc" style="justify-self:start">Supprimer le compte</button></div></div></div>`,'acc');
+}
+/* ---------- parcours téléphone ---------- */
+function vTel(){
+  const c=CVS.find(x=>x.id==='norda');if(!c){CVS=demo();return vTel()}
+  const r=last(c);if(!S.msgs)S.msgs=[];
+  const steps=[['Ouvrir le brouillon','Depuis le lien posté par l’agent dans la session cloud.'],['Relire','Aperçu A4, changements de l’agent, point à confirmer.'],['Récupérer le PDF','Enregistré sur le téléphone, prêt à joindre au formulaire.']];
+  const st=S.mob===0?0:S.mob===1&&!S.msheet?1:2;
+  let scr='';
+  if(S.mob===0)scr=`<div class="mtop"><span class="av ag">${ic('spark')}</span><b>Claude Code · cloud</b></div><div class="mbody"><div class="bub me">Adapte mon CV à cette offre backend chez Norda Énergie. Garde une page si c’est lisible.</div><div class="bub ag">C’est prêt. J’ai créé une variante depuis ton CV de base.<ul><li>Profil recentré sur le backend Python</li><li>Snoroc et centres d’intérêt masqués pour tenir sur une page</li><li>Kubernetes est demandé mais absent de tes sources : je ne l’ai pas ajouté. Tu l’as déjà utilisé ?</li></ul>${S.msgs.length?'':lcard(c,c.revs[1])}</div>${S.msgs.map(m=>m.me?`<div class="bub me">${esc(m.t)}</div>`:`<div class="bub ag">${esc(m.t)}${lcard(c,r)}</div>`).join('')}</div><div class="mbar"><input class="in" placeholder="Répondre à l’agent" aria-label="Répondre à l’agent" style="border-radius:99px"><button class="ib" aria-label="Envoyer" data-a="tst" data-m="Maquette : utilise « Demander une retouche » depuis l’aperçu">${ic('send')}</button></div>`;
+  else scr=`<div class="mtop"><button class="ib" data-a="m" data-s="0" aria-label="Retour à la conversation">${ic('back')}</button><b>${esc(c.title)}</b><span class="chip">${r.who==='agent'?ic('spark',12):''} r${r.n}</span></div><div class="mbody">${S.mext?`<pre class="ext" style="padding:14px;font-size:11.5px">${esc(extract(r.doc).join('\n'))}</pre>`:`<div style="background:var(--sf);padding:10px;border-radius:12px">${pv(r.doc,{shadow:1,guides:1})}</div>`}<button class="btn sm" data-a="mext">${ic('text',16)} ${S.mext?'Voir l’aperçu':'Voir le texte extrait'}</button><div class="card" style="padding:14px;display:grid;gap:6px"><b>Ce que l’agent a changé</b><span class="mut" style="font-size:14px">${r.n===2?'Profil réécrit pour le backend · Thomyris resserré sur 4 puces · Snoroc et centres d’intérêt masqués':esc(r.label)}</span></div><div class="card" style="padding:14px;display:grid;gap:6px;border-color:var(--warn)"><b style="color:var(--warn)">À confirmer : Kubernetes</b><span class="mut" style="font-size:14px">Demandé par l’offre, absent de tes sources. Docker est valorisé à la place.</span></div></div><div class="mbar"><button class="btn" data-a="msheet" data-v="re">Demander une retouche</button><button class="btn pri" data-a="msheet" data-v="pdf">${ic('dl',16)} Récupérer le PDF</button></div>`;
+  if(S.msheet==='pdf')scr+=`<div class="sheet" data-a="mclose"><div data-stop="1"><div class="grab"></div><div style="display:flex;gap:12px;align-items:center"><span class="av ag">${ic('doc')}</span><div><b style="overflow-wrap:anywhere">${esc(fname(c,r))}</b><div class="mut" style="font-size:13px">${S.pages||1} page · texte sélectionnable · 68 Ko</div></div></div><button class="btn pri" data-a="mdl">${ic('dl',16)} Télécharger sur le téléphone</button><button class="btn" data-a="copy" data-v="https://flowcv.exemple.fr/r/norda-r${r.n}">${ic('link',16)} Copier le lien privé</button></div></div>`;
+  if(S.msheet==='done')scr+=`<div class="sheet"><div><div class="grab"></div><span class="av" style="width:52px;height:52px;background:var(--ok);color:#fff;justify-self:center">${ic('check',26)}</span><h3 style="text-align:center">PDF enregistré dans Fichiers</h3><p class="mut" style="text-align:center;font-size:14px">${esc(fname(c,r))}<br>Tu peux le joindre au formulaire de candidature.</p><button class="btn" data-a="mclose">Revenir à l’aperçu</button></div></div>`;
+  if(S.msheet==='re')scr+=`<div class="sheet" data-a="mclose"><div data-stop="1"><div class="grab"></div><h3>Retouche pour l’agent</h3><div class="f"><label for="mre">Ta demande</label><textarea class="in" id="mre">Remets l’expérience Snoroc en version courte, deux puces maximum.</textarea></div><button class="btn pri" data-a="mre">${ic('send',16)} Envoyer à l’agent</button></div></div>`;
+  return `<div class="wrap telwrap"><div class="tel"><div class="intro"><h1>Parcours téléphone</h1><p class="mut" style="margin-top:10px;max-width:52ch">Mac éteint, depuis la session cloud : ouvrir le brouillon de l’agent, le relire, récupérer le PDF. Tout est cliquable dans l’écran de droite ; sur un vrai téléphone il occupe tout l’écran.</p><div class="steps">${steps.map(([t,d],i)=>`<div class="step ${i===st?'on':''} ${i<st?'done':''}"><span class="n">${i<st?ic('check',16):i+1}</span><div><b>${t}</b><div class="mut" style="font-size:14px">${d}</div></div></div>`).join('')}</div><button class="btn sm ghost" style="margin-top:14px" data-a="mreset">Recommencer le parcours</button></div><div class="phone">${scr}</div></div></div>`;
+}
+const lcard=(c,r)=>`<button class="lcard" data-a="m" data-s="1"><span class="av ag">${ic('doc')}</span><span class="grow"><b>flowcv · ${esc(c.title)}</b><br><span class="mut" style="font-size:13px">Révision ${r.n} · aperçu et PDF</span></span>${ic('chev')}</button>`;
+
+function render(){
+  if(!VIEWS.includes(S.view))S.view='connexion';
+  if((S.view==='editeur'||S.view==='historique')&&!cv()){openCv('norda',S.view);return}
+  dk=0;for(const k in DOCS)delete DOCS[k];
+  const v=S.view;
+  $('#app').innerHTML=v==='connexion'?vLogin():v==='bibliotheque'?vLib():v==='editeur'?vEditor():v==='historique'?vHist():v==='compte'?vAcc():vTel();
+  proto();mountAll();if(v==='editeur')renderPrev();
+}
+function modal(h){$('#modal').innerHTML=h?`<div class="ov" data-a="mclose2"><div class="mod" role="dialog" aria-modal="true" data-stop="1">${h}</div></div>`:'';const f=$('#modal .mod button,#modal .mod input');f&&f.focus()}
+function dlModal(c,r,unsaved){
+  modal(`<h2>Télécharger le PDF</h2><div style="display:flex;gap:14px;align-items:center"><span class="av ag">${ic('doc')}</span><div><b style="overflow-wrap:anywhere">${esc(fname(c,r))}</b><div class="mut" style="font-size:13px">Révision ${r.n} · ${r.who==='agent'?esc(r.via):'Alexandre'} · ${esc(r.at)}</div></div></div>${unsaved?`<div class="banner">${ic('alert')}<p>Tes modifications non enregistrées ne sont pas dans ce PDF.</p><button class="btn sm dark" data-a="savedl">Enregistrer d’abord</button></div>`:''}<p class="mut" style="font-size:14px">Généré sur le serveur à partir de cette révision : texte sélectionnable, polices intégrées. Le même fichier reste disponible même si le modèle évolue.</p><div class="copy"><code>https://flowcv.exemple.fr/r/${esc(c.id)}-r${r.n}</code><button class="btn sm" data-a="copy" data-v="https://flowcv.exemple.fr/r/${esc(c.id)}-r${r.n}">${ic('copy',16)} Copier</button></div><div class="acts"><button class="btn" data-a="mclose2">Fermer</button><button class="btn pri" data-a="dlgo" data-f="${esc(fname(c,r))}">${ic('dl')} Télécharger</button></div>`);
+}
+function save(silent){
+  const c=cv(),r=last(c);
+  if(JSON.stringify(r.doc)===JSON.stringify(S.doc)){S.dirty=false;S.conflict=false;render();toast(`Rien à enregistrer : identique à la révision ${r.n}`);return}
+  c.revs.push({n:r.n+1,at:'À l’instant',who:'me',via:'Éditeur web',label:S.conflict?'Modifications enregistrées après la révision de l’agent':'Modifications dans l’éditeur',doc:clone(S.doc)});
+  S.dirty=false;S.conflict=false;render();if(!silent)toast(`Révision ${r.n+1} enregistrée`);
+}
+const setP=(o,p,v)=>{const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v};
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(renderPrev)};
+function markDirty(){if(!S.dirty){S.dirty=true;const t=$('.edtop .ttl span');if(t)t.innerHTML='<span style="color:var(--warn);font-weight:600">Modifications non enregistrées</span>';const b=$('[data-a=save]');if(b)b.disabled=false}}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.p){let v=t.value;if(/\.b$/.test(t.dataset.p))v=v.split('\n').filter(x=>x.trim());setP(S.doc,t.dataset.p,v);markDirty();later();if(t.tagName==='SELECT'){render()}}
+  else if(t.dataset.l){S.doc.layout[t.dataset.l]=+t.value;$('#o-'+t.dataset.l).textContent=t.value+t.dataset.u;markDirty();later()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='login')go('bibliotheque')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)modal('');if((e.key==='Enter'||e.key===' ')&&e.target.matches('b[role=button]')){e.preventDefault();e.target.click()}});
+document.addEventListener('click',e=>{
+  const pr=e.target.closest('[data-proto]');
+  if(pr){const k=pr.dataset.proto;$('#modal').innerHTML='';if(k==='vide'){CVS=[];go('bibliotheque')}else if(k==='bibliotheque'){if(!CVS.length)CVS=demo();go(k)}else if(k==='editeur'||k==='historique')openCv(S.cur&&CVS.find(c=>c.id===S.cur)?S.cur:'norda',k);else go(k);return}
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+  const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.dataset.a.startsWith('mclose')&&e.target.closest('[data-stop]')&&e.target.closest('[data-a]')!==el)return;
+  if((el.dataset.a==='mclose'||el.dataset.a==='mclose2')&&e.target.closest('[data-stop]')&&!e.target.closest('.btn'))return;
+  const a=el.dataset.a,i=+el.dataset.i,d=S.doc,c=cv();
+  const re=()=>{markDirty();render()};
+  switch(a){
+    case 'forgot':e.preventDefault();toast('Lien de réinitialisation envoyé (maquette)');break;
+    case 'signup':e.preventDefault();CVS=[];go('bibliotheque');toast('Compte créé : bibliothèque vide');break;
+    case 'open':openCv(el.dataset.id);break;
+    case 'hist':openCv(el.dataset.id,'historique');break;
+    case 'dup':{const src=CVS.find(x=>x.id===el.dataset.id),id='v'+Date.now(),n={id,title:'Copie de '+src.title,kind:'var',company:'',revs:[{n:1,at:'À l’instant',who:'me',via:'Bibliothèque',label:'Dupliqué depuis « '+src.title+' »',doc:clone(last(src).doc)}]};CVS.splice(CVS.indexOf(src)+1,0,n);modal('');if(S.view!=='bibliotheque')go('bibliotheque');else render();toast('Variante indépendante créée');break}
+    case 'del':{const t=CVS.find(x=>x.id===el.dataset.id);const vars=CVS.filter(x=>x.kind==='var').length;modal(t.kind==='base'&&vars?`<h2>Garder le CV de base</h2><p>Le CV de base sert de point de départ à tes ${vars} variantes. Supprime d’abord les variantes, ou duplique-le avant.</p><div class="acts"><button class="btn" data-a="mclose2">Compris</button></div>`:`<h2>Supprimer « ${esc(t.title)} » ?</h2><p class="mut">Ses ${t.revs.length} révisions et leurs PDF seront supprimés. Le CV de base n’est pas touché.</p><div class="acts"><button class="btn" data-a="mclose2">Annuler</button><button class="btn dark" data-a="delok" data-id="${t.id}">${ic('trash',16)} Supprimer</button></div>`);break}
+    case 'delok':CVS=CVS.filter(x=>x.id!==el.dataset.id);modal('');render();toast('CV supprimé');break;
+    case 'blank':{const id='n'+Date.now();CVS.unshift({id,title:CVS.length?'Nouveau CV':'CV de base',kind:CVS.length?'var':'base',revs:[{n:1,at:'À l’instant',who:'me',via:'Bibliothèque',label:'CV vide créé',doc:{header:{name:'Alexandre Moreau',role:'',contacts:''},layout:{...LAY,cols:1,photo:false},sections:[]}}]});openCv(id);S.tab='contenu';render();break}
+    case 'ask':modal(`<h2>Créer le CV de base avec l’agent</h2><p class="mut">Ouvre une session Claude Code ou Codex sur le dépôt flowcv, joins une capture lisible de ton CV actuel et colle :</p><div class="copy"><code>Crée mon CV de base dans flowcv à partir de cette capture.</code><button class="btn sm" data-a="copy" data-v="Crée mon CV de base dans flowcv à partir de cette capture.">${ic('copy',16)} Copier</button></div><p class="mut" style="font-size:14px">L’agent crée les sections, règle la mise en page et sauvegarde la révision 1. Elle apparaîtra ici.</p><div class="acts"><button class="btn" data-a="mclose2">Fermer</button><button class="btn pri" data-a="simbase">Simuler son arrivée</button></div>`);break;
+    case 'simbase':CVS=demo().filter(x=>x.id==='base');CVS[0].revs=[CVS[0].revs[0]];modal('');render();toast('Codex Cloud a enregistré « CV de base », révision 1');break;
+    case 'tab':S.tab=el.dataset.v;render();break;
+    case 'sopen':{const s=d.sections[i];S.open[s.id]=!S.open[s.id];render();break}
+    case 'sup':[d.sections[i-1],d.sections[i]]=[d.sections[i],d.sections[i-1]];re();break;
+    case 'sdown':[d.sections[i+1],d.sections[i]]=[d.sections[i],d.sections[i+1]];re();break;
+    case 'svis':d.sections[i].vis=!d.sections[i].vis;re();break;
+    case 'sdel':d.sections.splice(i,1);re();break;
+    case 'iadd':d.sections[i].items.push({h:'',t:''});re();break;
+    case 'idel':d.sections[i].items.splice(+el.dataset.j,1);re();break;
+    case 'sadd':{const t=el.dataset.v,id='s'+Date.now();d.sections.push({id,title:t==='Section libre'?'Nouvelle section':t,col:/Langues|Certif|intérêt|Projets/.test(t)?'side':'main',vis:true,items:[{h:'',t:''}]});S.open[id]=true;re();break}
+    case 'lay':{let v=el.dataset.v;if(v==='true'||v==='false')v=v==='true';else if(/^\d+$/.test(v))v=+v;d.layout[el.dataset.k]=v;re();break}
+    case 'ext':S.ext=!S.ext;render();break;
+    case 'save':save();break;
+    case 'savedl':save(true);dlModal(cv(),last(cv()),false);break;
+    case 'dlm':dlModal(c,last(c),S.dirty);break;
+    case 'dlr':dlModal(c,c.revs.find(r=>r.n==el.dataset.n),false);break;
+    case 'dlgo':modal(`<div style="display:grid;gap:12px;justify-items:center;text-align:center"><span class="av" style="width:56px;height:56px;background:var(--ok);color:#fff">${ic('check',28)}</span><h2>PDF prêt</h2><p class="mut"><span class="mono">${esc(el.dataset.f)}</span><br>Sur ordinateur, le navigateur l’enregistre dans Téléchargements. La maquette ne génère pas de vrai fichier.</p><button class="btn" data-a="mclose2">Fermer</button></div>`);break;
+    case 'copy':navigator.clipboard?.writeText(el.dataset.v).then(()=>toast('Copié'),()=>toast('Copie refusée par le navigateur'));break;
+    case 'mclose2':modal('');break;
+    case 'cmp':{const n=+el.dataset.n;S.cmp=S.cmp.includes(n)?S.cmp.filter(x=>x!==n):[...S.cmp,n].slice(-2);render();break}
+    case 'restore':{const r=c.revs.find(x=>x.n==el.dataset.n),n=last(c).n+1;c.revs.push({n,at:'À l’instant',who:'me',via:'Historique',label:`Restauration de la révision ${r.n}`,doc:clone(r.doc)});S.doc=clone(r.doc);S.dirty=false;S.cmp=[r.n,n];render();toast(`Révision ${r.n} restaurée en révision ${n}, rien n’est effacé`);break}
+    case 'kyes':case 'kno':{c.offer.match[i][1]=a==='kyes'?'yes':'no';if(a==='kyes'){const k=d.sections.find(s=>s.id==='comp');const it=k&&k.items.find(x=>/Docker/.test(x.h));if(it&&!/Kubernetes/.test(it.t)){it.t+=' Déploiements sur Kubernetes.';markDirty()}c.offer.match[i][2]='Ajouté à « Docker / CI/CD » sur ta confirmation.'}render();break}
+    case 'sim':{const r=last(c),doc=clone(r.doc);const p=doc.sections.find(s=>s.id==='profil');if(p)p.items[0].t=p.items[0].t.replace(/, en autonomie ou (en|au sein d’une) équipe\.$/,'.')+(p.items[0].t.includes('Retouche agent')?'':'');if(p&&!/Disponible/.test(p.items[0].t))p.items[0].t+=' Disponible pour un démarrage rapide.';c.revs.push({n:r.n+1,at:'À l’instant',who:'agent',via:'Claude Code Cloud',label:'Retouche demandée dans le chat : disponibilité ajoutée au profil',doc});if(S.dirty){S.conflict=true;render()}else{S.doc=clone(doc);render();toast(`L’agent a enregistré la révision ${r.n+1} : l’aperçu est à jour`)}break}
+    case 'tst':toast(el.dataset.m);break;
+    case 'revoke':S.agents[i].on=false;render();toast(S.agents[i].n+' ne peut plus accéder au service');break;
+    case 'regen':S.agents[i].on=true;S.agents[i].u='jamais';render();toast('Nouvel accès créé : ajoute-le au gestionnaire de secrets du fournisseur');break;
+    case 'src':S.src[el.dataset.k]=!S.src[el.dataset.k];render();break;
+    case 'logout':go('connexion');toast('Déconnecté');break;
+    case 'delacc':modal(`<h2>Supprimer le compte ?</h2><p class="mut">Tous tes CV, révisions et PDF seront supprimés et les accès agents révoqués. Cette action est définitive.</p><div class="acts"><button class="btn" data-a="mclose2">Annuler</button><button class="btn dark" data-a="tst" data-m="Maquette : suppression non simulée">Supprimer définitivement</button></div>`);break;
+    case 'm':S.mob=+el.dataset.s;S.msheet=null;S.mext=false;render();break;
+    case 'mext':S.mext=!S.mext;render();break;
+    case 'msheet':S.msheet=el.dataset.v;render();break;
+    case 'mclose':S.msheet=null;render();break;
+    case 'mdl':S.msheet='done';render();break;
+    case 'mre':{const t=$('#mre').value.trim()||'Retouche';const n=CVS.find(x=>x.id==='norda'),r=last(n);n.revs.push({n:r.n+1,at:'À l’instant',who:'agent',via:'Claude Code Cloud',label:'Snoroc réaffichée en version courte',doc:clone(NORDA3)});S.msgs.push({me:1,t},{t:`Fait : Snoroc est revenue avec deux puces. Le CV ${'tient'} toujours sur une page. Révision ${r.n+1} enregistrée.`});S.mob=0;S.msheet=null;render();break}
+    case 'mreset':CVS=demo();S.msgs=[];S.mob=0;S.msheet=null;S.mext=false;render();break;
+  }
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.view&&VIEWS.includes(h)){S.view=h;render()}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{mountAll();if(S.view==='editeur')renderPrev()},120)});
+const h0=location.hash.slice(1);S.view=VIEWS.includes(h0)?h0:'connexion';
+render();
+document.fonts&&document.fonts.ready.then(()=>{mountAll();if(S.view==='editeur')renderPrev()});
+}
+</script>
+</body>
+</html>
