@@ -1,11 +1,13 @@
 import { eq } from 'drizzle-orm'
-import { cvs, users } from '../db/schema'
+import { applications, cvs, revisions, users } from '../db/schema'
+import { parseCvDocument } from '@flowcv/cv'
 import type { CvDocument } from '@flowcv/cv'
 import { hashPassword } from '../domain/auth'
 import type { AppDatabase } from '../db/database'
 import { camilleBase, camilleVariant, louisBase } from './documents'
 
-type SeedCv = { id: string; title: string; kind: 'base' | 'variant'; document: CvDocument }
+type SeedApplication = { company: string; role: string; link: string | null; text: string }
+type SeedCv = { id: string; title: string; kind: 'base' | 'variant'; sourceCvId?: string; document: CvDocument; application?: SeedApplication }
 type SeedAccount = { id: string; email: string; password: string; cvs: SeedCv[] }
 
 // Fixed ids make the seed idempotent; demo passwords are fictitious and local-only.
@@ -25,7 +27,14 @@ export const seedAccounts: SeedAccount[] = [
         id: '00000000-0000-4000-8000-0000000000a2',
         title: 'Front-end · Atelier Exemple',
         kind: 'variant',
-        document: camilleVariant
+        sourceCvId: '00000000-0000-4000-8000-0000000000a1',
+        document: camilleVariant,
+        application: {
+          company: 'Atelier Exemple',
+          role: 'Développeuse front-end',
+          link: null,
+          text: 'Nous cherchons une développeuse front-end pour construire des interfaces accessibles dans une équipe fictive.'
+        }
       }
     ]
   },
@@ -65,15 +74,47 @@ export function seed(db: AppDatabase) {
       }
 
       account.cvs.forEach((cv, index) => {
+        const cvCreatedAt = new Date(Date.parse(createdAt) - index * 1000).toISOString()
+        const revisionId = cv.id
+        const parsed = parseCvDocument(cv.document)
+        if (!parsed.ok) throw new Error(`Invalid seed document for CV ${cv.id}`)
         tx.insert(cvs).values({
           id: cv.id,
           ownerId,
           title: cv.title,
           kind: cv.kind,
-          document: JSON.stringify(cv.document),
+          sourceCvId: cv.sourceCvId ?? null,
+          currentRevisionId: revisionId,
           // Distinct timestamps keep the base CV first in the library.
-          createdAt: new Date(Date.parse(createdAt) - index * 1000).toISOString()
+          createdAt: cvCreatedAt,
+          updatedAt: cvCreatedAt
         }).onConflictDoNothing().run()
+        tx.insert(revisions).values({
+          id: revisionId,
+          cvId: cv.id,
+          ownerId,
+          number: 1,
+          document: JSON.stringify(parsed.data),
+          author: 'user',
+          via: 'Bibliothèque',
+          label: 'Version initiale',
+          baseRevisionId: null,
+          restoredFromId: null,
+          idempotencyKey: null,
+          createdAt: cvCreatedAt
+        }).onConflictDoNothing().run()
+        if (cv.application) {
+          tx.insert(applications).values({
+            id: `${cv.id}:application`,
+            cvId: cv.id,
+            ownerId,
+            company: cv.application.company,
+            role: cv.application.role,
+            link: cv.application.link,
+            text: cv.application.text,
+            createdAt: cvCreatedAt
+          }).onConflictDoNothing().run()
+        }
       })
     }
   })

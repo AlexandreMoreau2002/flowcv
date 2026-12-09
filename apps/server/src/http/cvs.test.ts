@@ -1,6 +1,6 @@
 import { createApp } from './app'
 import { seed } from '../seed/seed'
-import { cvs, users } from '../db/schema'
+import { applications, cvs, revisions, users } from '../db/schema'
 import { createDatabase } from '../db/database'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -30,6 +30,15 @@ async function loginAs(app: ReturnType<typeof createApp>, email: string, passwor
   return { cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' }
 }
 
+async function signupAs(app: ReturnType<typeof createApp>, email: string) {
+  const response = await app.request('/api/auth/signup', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password: 'demo-test' })
+  })
+  return { cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' }
+}
+
 describe('seed', () => {
   it('creates two fictitious accounts and stays idempotent', () => {
     const { database } = setup()
@@ -42,6 +51,150 @@ describe('seed', () => {
 })
 
 describe('CV API', () => {
+  it('creates a base CV first and a variant CV afterwards', async () => {
+    const { app, database } = setup()
+    const session = await signupAs(app, 'create.demo@exemple.fr')
+
+    const baseResponse = await app.request('/api/cvs', { method: 'POST', headers: session })
+    const variantResponse = await app.request('/api/cvs', { method: 'POST', headers: session })
+    const base = (await baseResponse.json()).cv
+    const variant = (await variantResponse.json()).cv
+
+    expect(baseResponse.status).toBe(201)
+    expect(base.kind).toBe('base')
+    expect(base.title).toBe('CV de base')
+    expect(base.revision.number).toBe(1)
+    expect(base.document.sections).toEqual([])
+    expect(variant.kind).toBe('variant')
+    expect(variant.title).toBe('Nouveau CV')
+    expect(database.select().from(revisions).all()).toHaveLength(5)
+  })
+
+  it('duplicates independently and records a distinct application for each offer', async () => {
+    const { app, database } = setup()
+    const session = await loginAs(app, 'camille.demo@exemple.fr', 'demo-camille')
+
+    const firstResponse = await app.request(`/api/cvs/${CAMILLE_CV}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Front-end · Société A', application: { company: 'Société A', role: 'Front-end', text: 'Offre A' } })
+    })
+    const secondResponse = await app.request(`/api/cvs/${CAMILLE_CV}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Front-end · Société B', application: { company: 'Société B', role: 'Front-end', text: 'Offre B' } })
+    })
+    const first = (await firstResponse.json()).cv
+    const second = (await secondResponse.json()).cv
+
+    expect(firstResponse.status).toBe(201)
+    expect(secondResponse.status).toBe(201)
+    expect(first.sourceCvId).toBe(CAMILLE_CV)
+    expect(first.document).toEqual(second.document)
+    expect(first.application.company).toBe('Société A')
+    expect(second.application.company).toBe('Société B')
+    expect(database.select().from(applications).all()).toHaveLength(3)
+
+    const renamed = await app.request(`/api/cvs/${first.id}`, {
+      method: 'PATCH',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Version A' })
+    })
+    const deleted = await app.request(`/api/cvs/${first.id}`, { method: 'DELETE', headers: session })
+    const remaining = await app.request(`/api/cvs/${second.id}`, { headers: session })
+
+    expect(renamed.status).toBe(200)
+    expect(deleted.status).toBe(204)
+    expect(remaining.status).toBe(200)
+    expect((await remaining.json()).cv.application.company).toBe('Société B')
+  })
+
+  it('rejects empty titles and empty application text with French validation errors', async () => {
+    const { app } = setup()
+    const session = await loginAs(app, 'camille.demo@exemple.fr', 'demo-camille')
+    const emptyTitle = await app.request(`/api/cvs/${CAMILLE_CV}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: '   ' })
+    })
+    const emptyText = await app.request(`/api/cvs/${CAMILLE_CV}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Offre', application: { company: 'Entreprise', text: ' ' } })
+    })
+    const rename = await app.request(`/api/cvs/${CAMILLE_CV}`, {
+      method: 'PATCH',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: '' })
+    })
+
+    expect(emptyTitle.status).toBe(400)
+    expect((await emptyTitle.json()).error.message).toBe('Le titre est obligatoire')
+    expect(emptyText.status).toBe(400)
+    expect((await emptyText.json()).error.message).toBe('Le texte de l’offre est obligatoire')
+    expect(rename.status).toBe(400)
+  })
+
+  it('protects the base CV while variants exist and allows deleting the last variant', async () => {
+    const { app } = setup()
+    const session = await loginAs(app, 'camille.demo@exemple.fr', 'demo-camille')
+    const conflict = await app.request(`/api/cvs/${CAMILLE_CV}`, { method: 'DELETE', headers: session })
+    const deleted = await app.request('/api/cvs/00000000-0000-4000-8000-0000000000a2', { method: 'DELETE', headers: session })
+
+    expect(conflict.status).toBe(409)
+    expect((await conflict.json()).error.message).toBe('Le CV de base sert de point de départ à tes variantes. Supprime d’abord les variantes.')
+    expect(deleted.status).toBe(204)
+  })
+
+  it('deletes a variant that another variant was duplicated from, and keeps the copy', async () => {
+    const { app } = setup()
+    const session = await loginAs(app, 'camille.demo@exemple.fr', 'demo-camille')
+    const source = '00000000-0000-4000-8000-0000000000a2'
+    const copy = await app.request(`/api/cvs/${source}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Copie' })
+    })
+    const copyId = (await copy.json()).cv.id
+    const deleted = await app.request(`/api/cvs/${source}`, { method: 'DELETE', headers: session })
+    const kept = await app.request(`/api/cvs/${copyId}`, { headers: session })
+
+    expect(deleted.status).toBe(204)
+    expect(kept.status).toBe(200)
+    expect((await kept.json()).cv.sourceCvId).toBeNull()
+  })
+
+  it('protects the base CV while a blank variant exists', async () => {
+    const { app } = setup()
+    const session = await loginAs(app, 'louis.demo@exemple.fr', 'demo-louis')
+    await app.request('/api/cvs', { method: 'POST', headers: session })
+    const conflict = await app.request(`/api/cvs/${LOUIS_CV}`, { method: 'DELETE', headers: session })
+
+    expect(conflict.status).toBe(409)
+  })
+
+  it('returns 404 and makes no changes for another account on duplicate, rename, and delete', async () => {
+    const { app, database } = setup()
+    const session = await loginAs(app, 'louis.demo@exemple.fr', 'demo-louis')
+    const before = database.select().from(cvs).all()
+    const duplicate = await app.request(`/api/cvs/${CAMILLE_CV}/duplicate`, {
+      method: 'POST',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Intrus' })
+    })
+    const rename = await app.request(`/api/cvs/${CAMILLE_CV}`, {
+      method: 'PATCH',
+      headers: { ...session, 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Intrus' })
+    })
+    const deleted = await app.request(`/api/cvs/${CAMILLE_CV}`, { method: 'DELETE', headers: session })
+
+    expect(duplicate.status).toBe(404)
+    expect(rename.status).toBe(404)
+    expect(deleted.status).toBe(404)
+    expect(database.select().from(cvs).all()).toEqual(before)
+  })
+
   it('lists only the CVs owned by the signed-in account', async () => {
     const { app } = setup()
     const camille = await loginAs(app, 'camille.demo@exemple.fr', 'demo-camille')

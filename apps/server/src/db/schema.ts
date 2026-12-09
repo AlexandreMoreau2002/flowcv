@@ -1,4 +1,5 @@
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -19,12 +20,45 @@ export const cvs = sqliteTable('cvs', {
   ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
   kind: text('kind').notNull(),
+  sourceCvId: text('source_cv_id').references((): AnySQLiteColumn => cvs.id, { onDelete: 'set null' }),
+  currentRevisionId: text('current_revision_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull()
+})
+
+export const revisions = sqliteTable('revisions', {
+  id: text('id').primaryKey(),
+  cvId: text('cv_id').notNull().references(() => cvs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(),
+  number: integer('number').notNull(),
   document: text('document').notNull(),
+  author: text('author').notNull(),
+  via: text('via').notNull(),
+  label: text('label').notNull(),
+  baseRevisionId: text('base_revision_id'),
+  restoredFromId: text('restored_from_id'),
+  idempotencyKey: text('idempotency_key'),
+  createdAt: text('created_at').notNull()
+}, (table) => ({
+  cvNumberUnique: uniqueIndex('revisions_cv_number_unique').on(table.cvId, table.number),
+  cvIdempotencyUnique: uniqueIndex('revisions_cv_idempotency_key_unique').on(table.cvId, table.idempotencyKey)
+}))
+
+export const applications = sqliteTable('applications', {
+  id: text('id').primaryKey(),
+  cvId: text('cv_id').notNull().unique().references(() => cvs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(),
+  company: text('company'),
+  role: text('role'),
+  link: text('link'),
+  text: text('text').notNull(),
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs }
+export const schema = { users, sessions, cvs, revisions, applications }
 
 export type User = typeof users.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Cv = typeof cvs.$inferSelect
+export type Revision = typeof revisions.$inferSelect
+export type Application = typeof applications.$inferSelect

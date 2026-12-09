@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Hono } from 'hono'
 import { config } from '../config'
-import { getCv, listCvs } from '../domain/cvs'
+import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv } from '../domain/cvs'
 import type { Context } from 'hono'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
@@ -16,6 +16,20 @@ const credentials = z.object({
   password: z.string()
 })
 
+const titleInput = z.object({
+  title: z.string().trim().min(1, 'Le titre est obligatoire')
+})
+
+const duplicateInput = z.object({
+  title: z.string().trim().min(1, 'Le titre est obligatoire'),
+  application: z.object({
+    company: z.string().optional(),
+    role: z.string().optional(),
+    link: z.string().optional(),
+    text: z.string().trim().min(1, 'Le texte de l’offre est obligatoire')
+  }).optional()
+})
+
 const errorStatuses = {
   VALIDATION: 400,
   UNAUTHORIZED: 401,
@@ -27,6 +41,15 @@ type Env = { Variables: { user: ReturnType<typeof getSessionUser> } }
 
 async function parseCredentials(c: Context) {
   const parsed = credentials.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? 'Données invalides'
+    throw new DomainError('VALIDATION', message)
+  }
+  return parsed.data
+}
+
+async function parseBody<T extends z.ZodType>(c: Context, schema: T): Promise<z.output<T>> {
+  const parsed = schema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? 'Données invalides'
     throw new DomainError('VALIDATION', message)
@@ -75,6 +98,19 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
   app.get('/api/me', (c) => c.json({ user: c.get('user') }))
   app.get('/api/cvs', (c) => c.json({ cvs: listCvs(database, c.get('user')) }))
   app.get('/api/cvs/:id', (c) => c.json({ cv: getCv(database, c.get('user'), c.req.param('id')) }))
+  app.post('/api/cvs', (c) => c.json({ cv: createCv(database, c.get('user')) }, 201))
+  app.post('/api/cvs/:id/duplicate', async (c) => {
+    const input = await parseBody(c, duplicateInput)
+    return c.json({ cv: duplicateCv(database, c.get('user'), c.req.param('id'), input) }, 201)
+  })
+  app.patch('/api/cvs/:id', async (c) => {
+    const { title } = await parseBody(c, titleInput)
+    return c.json({ cv: renameCv(database, c.get('user'), c.req.param('id'), title) })
+  })
+  app.delete('/api/cvs/:id', (c) => {
+    deleteCv(database, c.get('user'), c.req.param('id'))
+    return c.body(null, 204)
+  })
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {
