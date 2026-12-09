@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { fixtureCvDocument } from './fixture'
 
 const layoutSchema = z.object({
   fmt: z.string(),
@@ -49,6 +50,15 @@ export type CvDocument = z.infer<typeof cvDocumentSchema>
 export type CvParseResult =
   | { ok: true; data: CvDocument }
   | { ok: false; issues: { path: (string | number)[]; message: string }[] }
+
+export function createBlankDocument(): CvDocument {
+  return {
+    schemaVersion: 1,
+    header: { name: '', role: '', contacts: '' },
+    layout: { ...fixtureCvDocument.layout },
+    sections: []
+  }
+}
 
 export function parseCvDocument(input: unknown): CvParseResult {
   const parsed = cvDocumentSchema.safeParse(input)
