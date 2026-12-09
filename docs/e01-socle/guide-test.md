@@ -40,7 +40,7 @@ npx playwright install chromium
 6. Attendu : trois segments, un seul rempli en rouge, « Faible · accepté » et un conseil. Le bouton « Créer mon compte » reste actif.
 7. Remplacer par une longue phrase variée, par exemple `Bloc-8a-au-Sappey!`.
 8. Attendu : trois segments verts, « Fort ».
-9. Cliquer sur « Afficher » : le mot de passe devient lisible ; « Masquer » le recache.
+9. Cliquer sur l’œil à droite du champ : le mot de passe devient lisible ; l’œil barré le recache.
 10. Cliquer sur « Créer mon compte ».
 11. Attendu : le bouton se désactive pendant l’envoi, puis la bibliothèque vide s’affiche.
 

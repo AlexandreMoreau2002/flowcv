@@ -6,7 +6,7 @@ const louis = { email: 'louis.demo@exemple.fr', password: 'demo-louis' }
 async function login(page: Page, account: { email: string; password: string }) {
   await page.goto('/connexion')
   await page.getByLabel('Adresse e-mail').fill(account.email)
-  await page.getByLabel('Mot de passe').fill(account.password)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(page).toHaveURL(/bibliotheque/)
 }

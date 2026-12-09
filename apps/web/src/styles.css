@@ -67,8 +67,11 @@ button { cursor: pointer; }
 .f label { color: var(--mut); font-size: 13px; }
 .in { width: 100%; min-height: 46px; padding: 12px 16px; border: 0; border-radius: 14px; background: var(--sf2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 16px; }
 .in:focus { outline: 0; box-shadow: inset 0 0 0 1px var(--ac), 0 0 0 4px var(--acs); }
-.password-field { display: flex; gap: 8px; }
-.password-toggle { border: 0; background: transparent; color: var(--act); }
+.password-field { position: relative; }
+.password-field .in { width: 100%; padding-right: 44px; }
+.password-toggle { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--mut); cursor: pointer; transform: translateY(-50%); }
+.password-toggle:hover { color: var(--ink); background: var(--line); }
+.password-toggle:focus-visible { outline: 2px solid var(--act); outline-offset: 1px; }
 .auth-links { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .form-error { padding: 12px 16px; border-radius: 14px; background: var(--errs); color: var(--err); }
 .password-help, .password-strength p { margin: 4px 0 0; color: var(--mut); font-size: 13px; }

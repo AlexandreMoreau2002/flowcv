@@ -7,7 +7,7 @@ function email() {
 async function createAccount(page: import('@playwright/test').Page, address = email()) {
   await page.goto('/inscription')
   await page.getByLabel('Adresse e-mail').fill(address)
-  await page.getByLabel('Mot de passe').fill('Bloc-8a-au-Sappey!')
+  await page.getByLabel('Mot de passe', { exact: true }).fill('Bloc-8a-au-Sappey!')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
   await expect(page).toHaveURL(/bibliotheque/)
   return address
@@ -36,11 +36,11 @@ test('a visitor is redirected from the library to login', async ({ page }) => {
 
 test('password strength changes from weak to strong without blocking signup', async ({ page }) => {
   await page.goto('/inscription')
-  await page.getByLabel('Mot de passe').fill('abcde')
+  await page.getByLabel('Mot de passe', { exact: true }).fill('abcde')
 
   await expect(page.getByText(/Faible/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Créer mon compte' })).toBeEnabled()
-  await page.getByLabel('Mot de passe').fill('Bloc-8a-au-Sappey!')
+  await page.getByLabel('Mot de passe', { exact: true }).fill('Bloc-8a-au-Sappey!')
 
   await expect(page.getByText('Fort')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Créer mon compte' })).toBeEnabled()
@@ -74,7 +74,7 @@ test('wrong password shows an alert and keeps the email', async ({ page }) => {
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page).toHaveURL(/connexion/)
   await page.getByLabel('Adresse e-mail').fill(address)
-  await page.getByLabel('Mot de passe').fill('wrong-password')
+  await page.getByLabel('Mot de passe', { exact: true }).fill('wrong-password')
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   await expect(page.getByRole('alert')).toContainText('E-mail ou mot de passe incorrect')
@@ -86,7 +86,7 @@ test('double-clicking login sends one request', async ({ page }) => {
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page).toHaveURL(/connexion/)
   await page.getByLabel('Adresse e-mail').fill(address)
-  await page.getByLabel('Mot de passe').fill('Bloc-8a-au-Sappey!')
+  await page.getByLabel('Mot de passe', { exact: true }).fill('Bloc-8a-au-Sappey!')
   let requests = 0
   page.on('request', (request) => { if (request.url().endsWith('/api/auth/login')) requests += 1 })
 

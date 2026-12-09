@@ -78,12 +78,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 value={password}
               />
               <button
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 aria-pressed={showPassword}
                 className="password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
+                title={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 type="button"
               >
-                {showPassword ? 'Masquer' : 'Afficher'}
+                <EyeIcon off={showPassword} />
               </button>
             </div>
             {isSignup && <PasswordStrength password={password} />}
@@ -100,5 +102,25 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </form>
       </section>
     </main>
+  )
+}
+
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
+        {off ? (
+          <>
+            <path d="M3 3l18 18" />
+            <path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+          </>
+        ) : (
+          <>
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </>
+        )}
+      </g>
+    </svg>
   )
 }
