@@ -1,0 +1,57 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Alexandre gère ses CV et leurs offres depuis la bibliothèque"
+description = "Créer un CV vierge, le dupliquer en variante liée à une offre collée, renommer, ouvrir et supprimer après confirmation sans toucher au CV de base (F10, F2)."
+verify = "Dupliquer le CV de base en deux variantes pour deux offres au même intitulé, supprimer l’une après confirmation : le CV de base et l’autre variante restent intacts."
+invariants = ["INV-1", "INV-3"]
+after = ["epic-socle"]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Alexandre retouche un CV avec l’aperçu A4 et chaque sauvegarde devient une révision"
+description = "L’éditeur modifie textes, ordre et visibilité des sections, typographie, marges et espacements avec un aperçu A4 fidèle ; chaque sauvegarde crée une révision, une base périmée est signalée et une reprise ne crée pas de doublon (F4, F5)."
+verify = "Modifier une date et déplacer une section : l’aperçu suit, la révision n+1 existe ; deux onglets sur la même base : le second reçoit l’alerte de conflit ; rejouer la même sauvegarde ne crée qu’une révision."
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Alexandre exporte un PDF figé et vérifie son texte extrait"
+description = "Le serveur rend le PDF avec le même gabarit que l’aperçu, le fige au premier export de la révision et montre le texte extrait et un débordement de page avant téléchargement (F6, F7 ordinateur)."
+verify = "Exporter une révision, retoucher, réexporter : le premier PDF se retélécharge avec le même SHA-256 ; le texte extrait lit coordonnées, dates et rubriques dans l’ordre ; un CV trop long affiche l’alerte de seconde page."
+invariants = ["INV-1", "INV-4"]
+after = [2]
+hitl = true
+risk = "high"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Alexandre parcourt l’historique, compare et restaure une révision"
+description = "Depuis un CV, la liste des révisions datées montre l’auteur ; deux révisions se comparent et restaurer en crée une nouvelle, les PDF déjà exportés restant consultables."
+verify = "Restaurer la révision 1 crée la révision 3 ; la comparaison 1/2 montre les différences ; les PDF des révisions 1 et 2 se téléchargent encore."
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [3]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true

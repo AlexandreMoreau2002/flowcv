@@ -1,0 +1,32 @@
+# Épopées de la V1 locale de flowcv. L’ordre des tables est l’ordre de construction.
+
+[[epic]]
+id = 1
+slug = "epic-socle"
+title = "Socle et comptes"
+description = "Alexandre s’inscrit, se connecte et voit sa bibliothèque ; un second compte ne voit rien de ses CV."
+covers = ["E01"]
+
+[[epic]]
+id = 2
+slug = "epic-coeur"
+title = "Configurateur, révisions et PDF"
+description = "Alexandre crée et retouche ses CV dans l’éditeur avec aperçu A4, retrouve chaque révision et télécharge un PDF figé."
+covers = ["E02"]
+after = [{ epic = 1, needs = "comptes, schéma CV et squelette serveur et éditeur" }]
+
+[[epic]]
+id = 3
+slug = "epic-agents"
+title = "Agents locaux par MCP"
+description = "Claude Code et Codex, sur le Mac, créent le CV de base et des variantes sourcées par MCP, et renvoient le lien de la révision."
+covers = ["E03"]
+after = [{ epic = 2, needs = "opérations métier de révision et d’export" }]
+
+[[epic]]
+id = 4
+slug = "epic-finitions"
+title = "Finitions et recette"
+description = "Le compte est complet, le trajet mobile fonctionne et le premier essai de bout en bout passe en local."
+covers = ["E04"]
+after = [{ epic = 3, needs = "parcours agent complet" }]

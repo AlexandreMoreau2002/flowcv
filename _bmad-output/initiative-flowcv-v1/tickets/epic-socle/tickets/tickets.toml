@@ -1,0 +1,28 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Alexandre crée son compte et ouvre sa bibliothèque"
+description = "Sur un Mac propre, pnpm dev lance serveur et éditeur ; Alexandre s’inscrit, se déconnecte, se reconnecte et voit sa bibliothèque vide. Pose le monorepo, le schéma CV, la base, les sessions et la CI locale."
+verify = "pnpm install && pnpm dev, puis dans le navigateur : inscription, rechargement, déconnexion, reconnexion, bibliothèque vide affichée ; pnpm check passe."
+invariants = ["INV-3", "INV-5"]
+after = []
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Un second compte ne voit rien du premier"
+description = "Un jeu de CV fictifs se charge par commande, la bibliothèque liste et ouvre les CV de son propriétaire, et tout autre compte reçoit 404, même par URL."
+verify = "pnpm seed crée deux comptes fictifs ; le compte B voit ses CV et reçoit 404 sur l’URL d’un CV de A ; le test d’isolation passe dans pnpm check."
+invariants = ["INV-1", "INV-5"]
+after = [1]
+hitl = true
+risk = "low"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true

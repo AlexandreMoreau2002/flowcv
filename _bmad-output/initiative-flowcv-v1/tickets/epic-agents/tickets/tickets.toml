@@ -1,0 +1,41 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Un agent local lit la bibliothèque par MCP avec un jeton révocable"
+description = "Alexandre crée un jeton agent dans l’éditeur ; Claude Code se connecte au MCP local et liste puis lit ses CV ; un jeton révoqué est refusé."
+verify = "Ajouter le serveur MCP à Claude Code avec le jeton, demander la liste des CV : elle s’affiche ; révoquer le jeton : l’appel suivant échoue en 401."
+invariants = ["INV-1", "INV-5"]
+after = ["epic-coeur"]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "L’agent crée, retouche et exporte des CV par MCP en renvoyant le lien"
+description = "Les outils MCP d’écriture appellent les mêmes opérations que l’éditeur : créer un CV ou une variante avec offre, sauvegarder une révision signée par l’agent, exporter et renvoyer le lien de la révision (F4, AD-8, AD-10)."
+verify = "Depuis Claude Code, demander de déplacer une section : la révision apparaît dans l’éditeur avec l’agent comme auteur, et le lien renvoyé ouvre cette révision."
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Le skill de candidature produit un CV de base et une variante sourcée"
+description = "Le skill flowcv-candidature, mis à jour pour le MCP local, recrée un CV de base depuis une capture et rapproche une offre des expériences sourcées, en signalant les exigences sans preuve (F1, F3)."
+verify = "Avec Claude Code puis Codex : capture d’un CV fictif → CV de base éditable ; offre Kubernetes + expérience Docker → Docker valorisé, Kubernetes signalé à confirmer."
+invariants = ["INV-5"]
+after = [2]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true

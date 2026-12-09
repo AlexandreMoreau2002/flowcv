@@ -1,0 +1,41 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Alexandre gère son profil et récupère son accès"
+description = "Modifier son profil, changer son mot de passe et réinitialiser un accès oublié par un lien à usage unique affiché dans la console (F9)."
+verify = "Changer le mot de passe puis se reconnecter ; demander une récupération, suivre le lien de la console, définir un nouveau mot de passe ; le lien ne sert qu’une fois."
+invariants = ["INV-1", "INV-5"]
+after = []
+hitl = true
+risk = "low"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Sur téléphone, Alexandre ouvre le lien d’une révision et récupère le PDF"
+description = "L’éditeur est utilisable sur mobile : lien de révision → aperçu → téléchargement du PDF ; un lien ouvert hors session demande la connexion (F7)."
+verify = "Depuis un téléphone sur le réseau local, ouvrir le lien renvoyé par l’agent, relire l’aperçu, télécharger et joindre le PDF ; en navigation privée, le lien redirige vers la connexion."
+invariants = ["INV-1", "INV-4"]
+after = ["epic-agents"]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Le premier essai de bout en bout passe en local"
+description = "La checklist du PRD, adaptée au local, est automatisée là où c’est possible (Playwright) et jouée par Alexandre avec Claude Code puis Codex ; les écarts deviennent des tickets."
+verify = "Alexandre coche chaque point de la checklist locale avec les deux agents ; pnpm check, dont le parcours Playwright complet, passe."
+invariants = ["INV-1", "INV-2", "INV-4", "INV-5"]
+after = [1, 2]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "design — docs/DESIGN.md", "design — maquette/index.html"]
+context = ["_bmad-output/initiative-flowcv-v1/arch-spine-flowcv/arch-spine-flowcv.md", "docs/DESIGN.md", "maquette/index.html"]
+refine = true
