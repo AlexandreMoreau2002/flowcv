@@ -1,0 +1,26 @@
+{
+  "name": "flowcv",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w apps/server\" \"npm run dev -w apps/web\"",
+    "typecheck": "tsc -b",
+    "lint": "oxlint apps packages e2e playwright.config.ts",
+    "test": "vitest run packages apps",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run e2e",
+    "seed": "echo 'Seed is reserved for story 1.2'"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "concurrently": "10.1.0",
+    "oxlint": "1.97.0",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
