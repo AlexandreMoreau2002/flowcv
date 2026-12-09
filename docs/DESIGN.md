@@ -128,7 +128,7 @@ Sous le champ « Mot de passe » de l’inscription (et du changement de mot de 
 
 - **Calcul** : un point à 8 caractères, un autre à 12 ; un point si le mot de passe mêle 2 familles (minuscules, majuscules, chiffres, symboles), un autre à 3. 0 ou 1 point : faible ; 2 : moyen ; 3 ou 4 : fort. Sous 5 caractères, pas de niveau mais le nombre de caractères manquants, en `--mut`.
 - **Forme** : trois segments de 4 px sur une piste `--line`, écart 4 px. Faible : 1 segment `--err` ; moyen : 2 segments `--warn` ; fort : 3 segments `--ok`. En dessous, une ligne de 13 px : le niveau en gras dans sa couleur, puis « · accepté » et un conseil. Le mot porte le sens, jamais la couleur seule.
-- **Accessibilité** : la ligne est reliée au champ par `aria-describedby` et annoncée en `aria-live="polite"` ; les segments sont `aria-hidden`. Un bouton « Afficher / Masquer » en `aria-pressed` accompagne le champ.
+- **Accessibilité** : la ligne est reliée au champ par `aria-describedby` et annoncée en `aria-live="polite"` ; les segments sont `aria-hidden`. Une icône d’œil, placée à droite dans le champ, affiche ou masque le mot de passe : bouton en `aria-pressed`, nommé « Afficher le mot de passe » ou « Masquer le mot de passe », œil barré quand le mot de passe est visible.
 - **Mouvement** : les segments changent de couleur en 240 ms, sans transition sous `prefers-reduced-motion`.
 
 ## Accents du CV
