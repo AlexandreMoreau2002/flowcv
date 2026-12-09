@@ -33,6 +33,13 @@ export function CvPage() {
           <p className="mut">{cv.kind === 'base' ? 'CV de base' : 'Variante'} · lecture seule</p>
         </div>
       </div>
+      {cv.application && (
+        <section aria-label="Offre liée" className="card offer">
+          <h2>{[cv.application.role, cv.application.company].filter(Boolean).join(' · ') || 'Offre enregistrée'}</h2>
+          {cv.application.link && <a className="mono" href={cv.application.link} rel="noreferrer" target="_blank">{cv.application.link}</a>}
+          <p className="mut">{cv.application.text}</p>
+        </section>
+      )}
       <div className="stage">
         <CvPreview className="shadow" document={cv.document} />
       </div>

@@ -238,3 +238,34 @@ a.btn { text-decoration: none; }
   font: 300 44px "Josefin Sans", sans-serif;
 }
 .not-found h1 { font-size: 28px; }
+
+/* Story 2.1 · actions de la bibliothèque, modales, toasts, offre */
+.ib { display: inline-grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--mut); transition: all 140ms var(--ease); }
+.ib:hover { background: var(--acs); color: var(--ink); }
+.ib:disabled { cursor: default; opacity: .35; }
+.cvc .offer-line { margin-top: -6px; }
+.r2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+textarea.in { min-height: 96px; resize: vertical; font: inherit; line-height: 1.5; }
+.field-error { margin: 4px 0 0; color: var(--err); font-size: 13px; }
+.in[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--err); }
+
+.ov { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(26, 26, 26, .45); animation: fade-in 240ms var(--ease); }
+.mod { display: grid; gap: 16px; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 24px; background: var(--sf); box-shadow: var(--shl); }
+.mod-form { display: grid; gap: 14px; }
+.mod .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+@keyframes fade-in { from { opacity: 0; } }
+
+.toast-ok { position: fixed; z-index: 60; bottom: 24px; left: 50%; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 99px; background: var(--ink); box-shadow: var(--shl); color: var(--bg); font-size: 14px; font-weight: 500; transform: translateX(-50%); }
+.toast-ok:empty { display: none; }
+.toasts { position: fixed; z-index: 61; right: 24px; bottom: 24px; display: grid; gap: 10px; width: min(400px, calc(100% - 16px)); }
+.toast-err { display: flex; gap: 12px; padding: 16px; border-radius: 14px; background: var(--ink); box-shadow: var(--shl); color: var(--bg); animation: toast-in 240ms var(--ease); }
+.toast-err p { margin-top: 2px; font-size: 14px; opacity: .85; }
+.toast-icon { color: light-dark(#f2a1a1, #9b2c2c); }
+.toast-acts { display: flex; gap: 8px; margin-top: 10px; }
+.toast-err .btn { background: transparent; box-shadow: inset 0 0 0 1px rgba(247, 245, 241, .3); color: inherit; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+.offer { display: grid; gap: 8px; max-width: 760px; margin: 0 auto 24px; }
+.offer h2 { font-size: 22px; }
+.offer p { white-space: pre-line; }
+@media (max-width: 600px) { .r2 { grid-template-columns: minmax(0, 1fr); } .toasts { right: 8px; } }

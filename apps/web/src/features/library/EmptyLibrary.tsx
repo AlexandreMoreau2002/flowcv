@@ -1,4 +1,7 @@
+import { useCreateCv } from './useCreateCv'
+
 export function EmptyLibrary() {
+  const createCv = useCreateCv()
   return (
     <main className="wrap">
       <div className="lhd">
@@ -28,7 +31,13 @@ export function EmptyLibrary() {
                 <span className="mut">Joins une capture de ton CV actuel dans Claude Code ou Codex.</span>
               </span>
             </button>
-            <button className="choice" type="button">
+            <button
+              aria-busy={createCv.isPending}
+              className="choice"
+              disabled={createCv.isPending}
+              onClick={createCv.run}
+              type="button"
+            >
               <span aria-hidden="true">□</span>
               <span>
                 <b>Créer un CV vide</b>
