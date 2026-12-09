@@ -19,7 +19,7 @@ npm install
 npx playwright install chromium
 ```
 
-- Pour partir d’une base vide, supprimer le dossier `data/` s’il existe (il est ignoré par git).
+- Pour partir d’une base vide, supprimer le dossier `apps/server/data/` s’il existe (il est ignoré par git).
 - Navigateur : Chrome ou Safari, avec une fenêtre normale et une fenêtre privée.
 - Optionnel : l’extension VS Code REST Client pour [http/e01-socle.http](../../http/e01-socle.http).
 
