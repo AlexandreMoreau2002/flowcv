@@ -118,3 +118,120 @@ button { cursor: pointer; }
 @media (max-width: 980px) { .login { grid-template-columns: 1fr; } .lpic { border-right: 0; border-bottom: 1px solid var(--line); } }
 @media (max-width: 720px) { .empty { grid-template-columns: 1fr; } .nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Story 1.2 · cartes, aperçu A4, page CV, CV introuvable */
+a.btn { text-decoration: none; }
+.btn.dark { background: var(--ink); color: var(--bg); box-shadow: none; }
+.btn.sm { min-height: 36px; padding: 0 14px; font-size: 13.5px; border-radius: 12px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--acs);
+  color: var(--act);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip.plain { background: var(--sf); color: var(--mut); border: 1px solid var(--line); }
+
+.cvc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--sf);
+  box-shadow: var(--sh1);
+  transition: all 240ms var(--ease);
+}
+.cvc:hover { box-shadow: var(--sh); transform: translateY(-2px); }
+.cvc .thumb {
+  display: block;
+  width: 100%;
+  padding: 16px 16px 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.cvc .thumb .pv { border-radius: 4px 4px 0 0; box-shadow: var(--sh); }
+.cvc h3 { margin: 0; font-size: 19px; font-family: "Josefin Sans", Inter, sans-serif; font-weight: 400; }
+.cvc .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cvc .meta { margin: 0; font-size: 13.5px; }
+
+.pv { position: relative; overflow: hidden; }
+.pv .sc { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.pv.shadow .pg { box-shadow: var(--shl); }
+.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }
+.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }
+.cv-hd > div { flex: 1; }
+.cv-hd.center { text-align: center; }
+.cv-hd.center .cv-c { justify-content: center; }
+.cv-ph {
+  order: 2;
+  display: grid;
+  flex: none !important;
+  width: 112px;
+  height: 136px;
+  place-items: center;
+  background: linear-gradient(150deg, #d2ba9c, #b28c6e);
+  color: #fff;
+  font: 600 34px "Josefin Sans";
+}
+.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }
+.cv-r { margin-top: 2px; font-size: 1.15em; }
+.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }
+.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }
+.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }
+.cv-h {
+  margin: 0 0 calc(var(--cv-gap) * .8);
+  padding-bottom: 2px;
+  color: var(--cv-ac);
+  font-family: inherit;
+  font-size: var(--cv-h);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.cv-h.line { border-bottom: 2px solid var(--cv-ac); }
+.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }
+.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }
+.cv-i { margin-bottom: var(--cv-gap); }
+.cv-i p { margin: 0; }
+.cv-ih { display: flex; flex-direction: column; }
+.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }
+.cv-ih.right .cv-d { white-space: nowrap; }
+.cv-i i { font-style: italic; }
+.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }
+.cv-k { color: #555; }
+
+.cv-view .back { display: inline-block; margin-bottom: 8px; font-size: 13.5px; text-decoration: none; }
+.cv-view h1 { font-size: 32px; }
+.stage .pv { width: 100%; max-width: 760px; margin: 0 auto; }
+.skeleton-title { width: 40%; height: 32px; margin-bottom: 24px; border-radius: 8px; background: var(--skel); }
+.preview-skeleton {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  aspect-ratio: 794 / 1123;
+  border-radius: 4px;
+  background: var(--skel);
+  box-shadow: var(--sh);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.not-found { display: grid; justify-items: center; gap: 16px; padding-top: 64px; text-align: center; }
+.not-found-sheet {
+  display: grid;
+  width: 150px;
+  height: 200px;
+  place-items: center;
+  border: 2px dashed var(--ac);
+  border-radius: 6px;
+  color: var(--act);
+  font: 300 44px "Josefin Sans", sans-serif;
+}
+.not-found h1 { font-size: 28px; }
