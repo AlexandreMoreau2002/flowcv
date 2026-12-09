@@ -5,6 +5,7 @@
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "dev": "tsx watch src/index.ts",
+    "seed": "tsx src/seed/index.ts",
     "start": "tsx src/index.ts",
     "test": "vitest run"
   },

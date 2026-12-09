@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Hono } from 'hono'
 import { config } from '../config'
-import { listCvs } from '../domain/cvs'
+import { getCv, listCvs } from '../domain/cvs'
 import type { Context } from 'hono'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
@@ -74,6 +74,7 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
 
   app.get('/api/me', (c) => c.json({ user: c.get('user') }))
   app.get('/api/cvs', (c) => c.json({ cvs: listCvs(database, c.get('user')) }))
+  app.get('/api/cvs/:id', (c) => c.json({ cv: getCv(database, c.get('user'), c.req.param('id')) }))
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {

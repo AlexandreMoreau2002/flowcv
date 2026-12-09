@@ -12,7 +12,7 @@
     "test": "vitest run packages apps",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run e2e",
-    "seed": "echo 'Seed is reserved for story 1.2'"
+    "seed": "npm run seed -w apps/server"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
