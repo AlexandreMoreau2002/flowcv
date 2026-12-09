@@ -4,7 +4,7 @@ title: "Finitions et recette"
 parent: "initiative-flowcv-v1"
 covers: ["E04"]
 okrs: []
-invariants: [INV-1, INV-2, INV-4, INV-5]
+invariants: [INV-1, INV-2, INV-4, INV-5, INV-6]
 sources:
   - docs/PRD.md
   - _bmad-output/initiative-flowcv-v1/initiative-flowcv-v1.md
@@ -29,7 +29,7 @@ Le compte est complet, le trajet mobile fonctionne et le premier essai de bout e
 
 ## Invariants
 
-Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-4, INV-5.
+Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-4, INV-5, INV-6.
 
 ## Done when
 

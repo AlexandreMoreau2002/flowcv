@@ -66,7 +66,7 @@ Le serveur n’appelle aucun modèle. Le raisonnement (lecture de l’offre, rap
 ### AD-1 — TypeScript de bout en bout, un seul dépôt `[ADOPTED]`
 - **Binds:** all
 - **Prevents:** deux définitions du CV qui divergent entre l’éditeur, l’API, le PDF et le MCP.
-- **Rule:** Le code de flowcv est en TypeScript strict, dans un espace de travail pnpm à trois paquets (`packages/cv`, `apps/server`, `apps/web`).
+- **Rule:** Le code de flowcv est en TypeScript strict, dans un espace de travail npm (workspaces) à trois paquets (`packages/cv`, `apps/server`, `apps/web`).
 - **Why:** choix d’Alexandre ; un seul écosystème pour Codex.
 
 ### AD-2 — Un schéma de document unique
@@ -150,7 +150,7 @@ Versions relevées sur npm et nodejs.org le 9 décembre 2026.
 | Name | Version |
 |---|---|
 | Node.js (LTS « Lithium ») | 26.15 |
-| pnpm | 12.28 |
+| npm (workspaces) | fourni avec Node 26 |
 | TypeScript | 7.0 |
 | React | 19.3 |
 | Vite | 8.4 |
@@ -168,7 +168,7 @@ Node 22.13 est installé sur le Mac : passer en 26 LTS via nvm, avec un `.nvmrc`
 
 
 ## Structural seed and operations
-- **Environnement** : uniquement local en V1. `pnpm dev` lance le serveur et Vite (avec un proxy vers l’API). `pnpm build && pnpm start` sert l’éditeur compilé depuis le serveur, sur un seul port.
+- **Environnement** : uniquement local en V1. `npm run dev` lance le serveur et Vite (avec un proxy vers l’API). `npm run build && npm run start` sert l’éditeur compilé depuis le serveur, sur un seul port.
 - **Données** : `data/flowcv.sqlite` et `data/exports/`. La sauvegarde consiste à copier `data/`. Migrations Drizzle versionnées dans `apps/server/drizzle/`.
 - **Coûts** : aucun service payant.
 - **Vérification avant chaque passe** : typecheck, tests Vitest, et le parcours Playwright de la passe au vert. Ensuite, test manuel d’Alexandre.

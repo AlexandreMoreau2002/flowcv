@@ -4,7 +4,7 @@ title: "Configurateur, révisions et PDF"
 parent: "initiative-flowcv-v1"
 covers: ["E02"]
 okrs: []
-invariants: [INV-1, INV-2, INV-3, INV-4]
+invariants: [INV-1, INV-2, INV-3, INV-4, INV-6]
 sources:
   - docs/PRD.md
   - _bmad-output/initiative-flowcv-v1/initiative-flowcv-v1.md
@@ -29,7 +29,7 @@ Alexandre gère ses CV depuis la bibliothèque, les édite avec un aperçu A4, r
 
 ## Invariants
 
-Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-3, INV-4.
+Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-3, INV-4, INV-6.
 
 ## Done when
 

@@ -42,6 +42,7 @@ Projet personnel sans indicateur chiffré. La preuve de réussite est la checkli
 - **INV-3 — Schéma unique:** IF un document ne respecte pas le schéma de `packages/cv`, THEN le serveur shall refuser l’écriture.
 - **INV-4 — PDF figé:** Le serveur shall servir le fichier PDF enregistré au premier export d’une révision, sans le régénérer.
 - **INV-5 — Données hors dépôt:** Le dépôt shall contenir uniquement des données de démonstration et de test fictives, sans secret.
+- **INV-6 — États d’interface:** Chaque vue qui charge des données shall afficher un état de chargement, un état d’erreur et, pour une liste, un état vide.
 
 ## Done when
 
@@ -66,5 +67,6 @@ Projet personnel sans indicateur chiffré. La preuve de réussite est la checkli
 ## Notes
 
 - Decision: 2026-12-09 — quatre passes E01 à E04 fixées par Alexandre ; Codex implémente, Alexandre teste à la fin de chaque passe et fait une revue finale.
+- Decision: 2026-12-09 — npm workspaces au lieu de pnpm.
 - Decision: 2026-12-09 — connexion réelle dès E01 (AD-12).
 - Decision: 2026-12-09 — projet personnel : pas de PRD par épopée ni de passage par Sally ; la maquette et DESIGN.md font foi pour l’interface.

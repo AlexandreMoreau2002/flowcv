@@ -4,7 +4,7 @@ title: "Agents locaux par MCP"
 parent: "initiative-flowcv-v1"
 covers: ["E03"]
 okrs: []
-invariants: [INV-1, INV-2, INV-3, INV-5]
+invariants: [INV-1, INV-2, INV-3, INV-5, INV-6]
 sources:
   - docs/PRD.md
   - _bmad-output/initiative-flowcv-v1/initiative-flowcv-v1.md
@@ -29,7 +29,7 @@ Claude Code et Codex, sur le Mac, créent le CV de base depuis une capture et de
 
 ## Invariants
 
-Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-3, INV-5.
+Hérités de l’[initiative](../../initiative-flowcv-v1.md#invariants) : INV-1, INV-2, INV-3, INV-5, INV-6.
 
 ## Done when
 
