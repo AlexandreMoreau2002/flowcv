@@ -4,6 +4,7 @@ import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
   email: text('email').notNull().unique(),
+  name: text('name'),
   passwordHash: text('password_hash').notNull(),
   createdAt: text('created_at').notNull()
 })
@@ -22,6 +23,15 @@ export const sessions = sqliteTable('sessions', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   expiresAt: text('expires_at').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const passwordResets = sqliteTable('password_resets', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: text('expires_at').notNull(),
+  usedAt: text('used_at'),
   createdAt: text('created_at').notNull()
 })
 
@@ -78,7 +88,7 @@ export const exports = sqliteTable('exports', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens }
+export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens, passwordResets }
 
 export type User = typeof users.$inferSelect
 export type AgentToken = typeof agentTokens.$inferSelect

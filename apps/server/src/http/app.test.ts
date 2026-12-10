@@ -156,4 +156,78 @@ describe('auth API', () => {
     expect(revoked.status).toBe(200)
     expect((await revoked.json()).access.revokedAt).toBeTruthy()
   })
+
+  it('updates the profile and changes the password while keeping the current session', async () => {
+    const { app, database } = setup()
+    const session = cookie(await signup(app, 'profile@a.fr', 'abcde'))
+    const profile = await app.request('/api/me', { headers: { cookie: session } })
+    const profileBody = await profile.json() as { user: { id: string; name: string | null } }
+    const updated = await app.request('/api/me', {
+      method: 'PATCH',
+      headers: { cookie: session, ...jsonHeaders },
+      body: JSON.stringify({ name: 'Alexandre', email: 'profile-new@a.fr' })
+    })
+    const changed = await app.request('/api/me/password', {
+      method: 'POST',
+      headers: { cookie: session, ...jsonHeaders },
+      body: JSON.stringify({ currentPassword: 'abcde', newPassword: 'new-password' })
+    })
+    const oldLogin = await app.request('/api/auth/login', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: 'profile-new@a.fr', password: 'abcde' }) })
+    const newLogin = await app.request('/api/auth/login', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: 'profile-new@a.fr', password: 'new-password' }) })
+
+    expect(profileBody.user).toMatchObject({ name: null })
+    expect(updated.status).toBe(200)
+    expect((await updated.json()).user).toMatchObject({ id: profileBody.user.id, name: 'Alexandre', email: 'profile-new@a.fr' })
+    expect(changed.status).toBe(204)
+    expect((await app.request('/api/me', { headers: { cookie: session } })).status).toBe(200)
+    expect(oldLogin.status).toBe(401)
+    expect(newLogin.status).toBe(200)
+    expect(database.$client.prepare('SELECT id FROM sessions').all()).toHaveLength(2)
+  })
+
+  it('validates profile and password inputs', async () => {
+    const { app } = setup()
+    const session = cookie(await signup(app, 'validation@a.fr', 'abcde'))
+    const invalidEmail = await app.request('/api/me', { method: 'PATCH', headers: { cookie: session, ...jsonHeaders }, body: JSON.stringify({ name: '', email: 'not-an-email' }) })
+    const longName = await app.request('/api/me', { method: 'PATCH', headers: { cookie: session, ...jsonHeaders }, body: JSON.stringify({ name: 'a'.repeat(81), email: 'validation@a.fr' }) })
+    const wrongPassword = await app.request('/api/me/password', { method: 'POST', headers: { cookie: session, ...jsonHeaders }, body: JSON.stringify({ currentPassword: 'wrong', newPassword: 'new-password' }) })
+    const shortPassword = await app.request('/api/me/password', { method: 'POST', headers: { cookie: session, ...jsonHeaders }, body: JSON.stringify({ currentPassword: 'abcde', newPassword: 'abcd' }) })
+
+    expect(invalidEmail.status).toBe(400)
+    expect(longName.status).toBe(400)
+    expect(wrongPassword.status).toBe(400)
+    expect((await wrongPassword.json()).error.message).toBe('Le mot de passe actuel est incorrect')
+    expect(shortPassword.status).toBe(400)
+  })
+
+  it('does not enumerate reset accounts and logs only known reset links', async () => {
+    const logs: string[] = []
+    const { database } = setup()
+    const loggedApp = createApp(database, { log: (message) => logs.push(message) })
+    await signup(loggedApp, 'known-reset@a.fr', 'abcde')
+    const known = await loggedApp.request('/api/auth/password-reset', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: 'known-reset@a.fr' }) })
+    const unknown = await loggedApp.request('/api/auth/password-reset', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: 'unknown-reset@a.fr' }) })
+
+    expect(known.status).toBe(202)
+    expect(unknown.status).toBe(202)
+    expect(await known.json()).toEqual(await unknown.json())
+    expect(logs).toHaveLength(1)
+    expect(logs[0]).toMatch(/Lien de réinitialisation pour known-reset@a\.fr : .*\/reinitialiser\?jeton=/)
+  })
+
+  it('rejects a reset token after it was used', async () => {
+    const logs: string[] = []
+    const { database } = setup()
+    const app = createApp(database, { log: (message) => logs.push(message) })
+    const session = cookie(await signup(app, 'confirm@a.fr', 'abcde'))
+    await app.request('/api/auth/password-reset', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: 'confirm@a.fr' }) })
+    const token = logs[0].split('jeton=')[1]
+    const first = await app.request('/api/auth/password-reset/confirm', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ token, password: 'new-password' }) })
+    const second = await app.request('/api/auth/password-reset/confirm', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ token, password: 'new-password' }) })
+
+    expect(first.status).toBe(204)
+    expect(second.status).toBe(400)
+    expect((await second.json()).error.message).toBe('Ce lien n’est plus valable. Demande un nouveau lien.')
+    expect((await app.request('/api/me', { headers: { cookie: session } })).status).toBe(401)
+  })
 })

@@ -10,16 +10,35 @@ import type { AppDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { exportRevision, readExportFile } from '../domain/exports'
-import { getSessionUser, login, logout, signup } from '../domain/auth'
 import { createAgentToken, listAgentTokens, revokeAgentToken } from '../domain/agentTokens'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
+import { getSessionUser, login, logout, requestPasswordReset, resetPassword, signup, updateProfile, changePassword } from '../domain/auth'
 
 const SESSION_COOKIE = 'flowcv_session'
-const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/render/fonts.css'])
+const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/auth/password-reset', '/api/auth/password-reset/confirm', '/api/render/fonts.css'])
 
 const credentials = z.object({
   email: z.string().email('Adresse e-mail invalide'),
+  password: z.string()
+})
+
+const profileInput = z.object({
+  name: z.string().trim().max(80, 'Le nom doit contenir au maximum 80 caractères'),
+  email: z.string().email('Adresse e-mail invalide')
+})
+
+const passwordInput = z.object({
+  currentPassword: z.string(),
+  newPassword: z.string()
+})
+
+const passwordResetRequestInput = z.object({
+  email: z.string().email('Adresse e-mail invalide')
+})
+
+const passwordResetConfirmInput = z.object({
+  token: z.string().min(1),
   password: z.string()
 })
 
@@ -66,6 +85,7 @@ const errorStatuses = {
 } as const
 
 type Env = { Variables: { user: ReturnType<typeof getSessionUser> } }
+type AppOptions = ExportDependencies & { log?: (message: string) => void }
 
 async function parseCredentials(c: Context) {
   const parsed = credentials.safeParse(await c.req.json().catch(() => null))
@@ -94,8 +114,9 @@ function openSession(c: Context, sessionId: string) {
   })
 }
 
-export function createApp(database: AppDatabase = createDatabase(`${config.dataDir}/flowcv.sqlite`), options: ExportDependencies = {}) {
-  const exportDependencies = { dataDir: config.dataDir, ...options }
+export function createApp(database: AppDatabase = createDatabase(`${config.dataDir}/flowcv.sqlite`), options: AppOptions = {}) {
+  const { log = console.info, ...dependencies } = options
+  const exportDependencies = { dataDir: config.dataDir, ...dependencies }
   const app = new Hono<Env>()
 
   app.use('/api/*', async (c, next) => {
@@ -116,6 +137,19 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
     const result = login(database, email, password, config.sessionDays)
     openSession(c, result.session.id)
     return c.json({ user: result.user })
+  })
+
+  app.post('/api/auth/password-reset', async (c) => {
+    const { email } = await parseBody(c, passwordResetRequestInput)
+    const token = requestPasswordReset(database, email)
+    if (token) log(`Lien de réinitialisation pour ${email.toLowerCase()} : ${config.webUrl}/reinitialiser?jeton=${token}`)
+    return c.json({ message: 'Si un compte correspond à cette adresse, un lien de réinitialisation a été créé.' }, 202)
+  })
+
+  app.post('/api/auth/password-reset/confirm', async (c) => {
+    const { token, password } = await parseBody(c, passwordResetConfirmInput)
+    resetPassword(database, token, password)
+    return c.body(null, 204)
   })
 
   app.post('/api/auth/logout', (c) => {
@@ -141,6 +175,15 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   })
 
   app.get('/api/me', (c) => c.json({ user: c.get('user') }))
+  app.patch('/api/me', async (c) => {
+    const { name, email } = await parseBody(c, profileInput)
+    return c.json({ user: updateProfile(database, c.get('user'), name, email) })
+  })
+  app.post('/api/me/password', async (c) => {
+    const { currentPassword, newPassword } = await parseBody(c, passwordInput)
+    changePassword(database, c.get('user'), getCookie(c, SESSION_COOKIE) ?? '', currentPassword, newPassword)
+    return c.body(null, 204)
+  })
   app.get('/api/cvs', (c) => c.json({ cvs: listCvs(database, c.get('user')) }))
   app.get('/api/cvs/:id', (c) => c.json({ cv: getCv(database, c.get('user'), c.req.param('id')) }))
   app.post('/api/cvs', (c) => c.json({ cv: createCv(database, c.get('user')) }, 201))

@@ -1,5 +1,5 @@
-import { DomainError } from './errors'
 import type { AuthUser } from './auth'
+import { DomainError } from './errors'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { AppDatabase } from '../db/database'
 import { agentTokens, users } from '../db/schema'
@@ -90,9 +90,9 @@ export function authenticateAgentToken(db: AppDatabase, bearer: string) {
     .get()
   if (!access) throw new DomainError('UNAUTHORIZED', 'Le jeton agent est invalide ou révoqué')
 
-  const user = db.select({ id: users.id, email: users.email }).from(users).where(eq(users.id, access.ownerId)).get()
+  const user = db.select({ id: users.id, email: users.email, name: users.name }).from(users).where(eq(users.id, access.ownerId)).get()
   if (!user) throw new DomainError('UNAUTHORIZED', 'Le jeton agent est invalide ou révoqué')
   const lastUsedAt = now()
   db.update(agentTokens).set({ lastUsedAt }).where(eq(agentTokens.id, access.id)).run()
-  return { user: { id: user.id, email: user.email }, access: toAccess({ ...access, lastUsedAt }) }
+  return { user: { id: user.id, email: user.email, name: user.name }, access: toAccess({ ...access, lastUsedAt }) }
 }

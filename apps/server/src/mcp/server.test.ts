@@ -5,8 +5,8 @@ import { createAgentToken } from '../domain/agentTokens'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const databases: ReturnType<typeof createDatabase>[] = []
-const camille = { id: 'camille', email: 'camille@exemple.fr' }
-const louis = { id: 'louis', email: 'louis@exemple.fr' }
+const camille = { id: 'camille', email: 'camille@exemple.fr', name: null }
+const louis = { id: 'louis', email: 'louis@exemple.fr', name: null }
 
 afterEach(() => {
   databases.splice(0).forEach((database) => database.$client.close())
@@ -16,9 +16,9 @@ function setup() {
   const database = createDatabase(':memory:')
   databases.push(database)
   const createdAt = new Date().toISOString()
-  const insertUser = database.$client.prepare('INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)')
-  insertUser.run(camille.id, camille.email, 'unused', createdAt)
-  insertUser.run(louis.id, louis.email, 'unused', createdAt)
+  const insertUser = database.$client.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)')
+  insertUser.run(camille.id, camille.email, camille.name, 'unused', createdAt)
+  insertUser.run(louis.id, louis.email, louis.name, 'unused', createdAt)
   const camilleCv = createCv(database, camille)
   const louisCv = createCv(database, louis)
   const access = createAgentToken(database, camille, 'Claude Code')
@@ -155,7 +155,7 @@ describe('MCP server', () => {
 
   it('rejects the next call after revocation', async () => {
     const { app, access, database } = setup()
-    const user = { id: camille.id, email: camille.email }
+    const user = { id: camille.id, email: camille.email, name: camille.name }
     const initialized = await mcp(app, access.token, initialize)
     const revoke = database.$client.prepare('UPDATE agent_tokens SET revoked_at = ? WHERE id = ?').run(new Date().toISOString(), access.access.id)
     const call = await mcp(app, access.token, { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'list_cvs', arguments: {} } })
