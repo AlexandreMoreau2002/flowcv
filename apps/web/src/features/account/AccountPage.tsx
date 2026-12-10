@@ -6,7 +6,7 @@ export function AccountPage() {
       <div className="lhd">
         <div className="grow">
           <h1>Compte</h1>
-          <p className="mut">Gère les accès qui peuvent lire ta bibliothèque.</p>
+          <p className="mut">Gère les accès des agents qui lisent et retouchent tes CV.</p>
         </div>
       </div>
       <AgentAccess />

@@ -87,7 +87,7 @@ export function AgentAccess() {
       <div className="agent-heading">
         <div>
           <h2>Accès des agents</h2>
-          <p className="mut">Lecture de tes CV depuis Claude Code ou Codex sur ton Mac.</p>
+          <p className="mut">Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton.</p>
         </div>
         <button className="btn pri" disabled={create.isPending} onClick={() => setCreateOpen(true)} type="button">
           <Icon name="plus" />
@@ -98,7 +98,7 @@ export function AgentAccess() {
         <div className="agent-empty" role="status">
           <span aria-hidden="true" className="agent-empty-mark"><Icon name="spark" size={22} /></span>
           <b>Aucun accès agent</b>
-          <p className="mut">Crée un accès pour permettre à ton agent de lire ta bibliothèque.</p>
+          <p className="mut">Crée un accès pour que ton agent lise, retouche et exporte tes CV.</p>
         </div>
       ) : (
         <div className="agent-list">
@@ -152,7 +152,7 @@ export function AgentAccess() {
       )}
       {toRevoke && (
         <Modal onClose={() => setToRevoke(null)} title={`Révoquer l’accès ${toRevoke.client} ?`}>
-          <p className="mut">Les appels suivants avec ce jeton recevront une erreur 401. Cette action est réversible uniquement en créant un nouvel accès.</p>
+          <p className="mut">L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès.</p>
           <div className="acts">
             <button className="btn" onClick={() => setToRevoke(null)} type="button">Annuler</button>
             <button className="btn dark" disabled={revoke.isPending} onClick={() => revoke.mutate(toRevoke.id)} type="button">Révoquer</button>
