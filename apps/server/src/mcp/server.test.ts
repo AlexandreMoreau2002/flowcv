@@ -1,8 +1,8 @@
 import { createApp } from '../http/app'
 import { createCv } from '../domain/cvs'
 import { createDatabase } from '../db/database'
-import { afterEach, describe, expect, it } from 'vitest'
 import { createAgentToken } from '../domain/agentTokens'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const databases: ReturnType<typeof createDatabase>[] = []
 const camille = { id: 'camille', email: 'camille@exemple.fr' }
@@ -22,7 +22,27 @@ function setup() {
   const camilleCv = createCv(database, camille)
   const louisCv = createCv(database, louis)
   const access = createAgentToken(database, camille, 'Claude Code')
-  return { app: createApp(database), database, access, camilleCv, louisCv }
+  return { app: createApp(database, { dataDir: '/tmp/flowcv-mcp-test', render: async () => testPdf() }), database, access, camilleCv, louisCv }
+}
+
+function testPdf() {
+  const content = 'BT /F1 12 Tf 72 720 Td (Camille Exemple) Tj ET'
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+  ]
+  let output = '%PDF-1.4\n'
+  const offsets = [0]
+  objects.forEach((object, index) => {
+    offsets.push(output.length)
+    output += `${index + 1} 0 obj\n${object}\nendobj\n`
+  })
+  const start = output.length
+  output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n `).join('\n')}\ntrailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`
+  return Buffer.from(output)
 }
 
 async function mcp(app: ReturnType<typeof createApp>, token: string | undefined, message: unknown) {
@@ -66,7 +86,7 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'save_revision', 'export_pdf'])
   })
 
   it('lists owned CVs and reads a current CV as JSON text', async () => {
@@ -90,6 +110,47 @@ describe('MCP server', () => {
 
     expect(other.body.result).toMatchObject({ isError: true, content: [{ text: 'Ce CV est introuvable' }] })
     expect(unknown.body.result).toEqual(other.body.result)
+  })
+
+  it('creates a CV and a variant with links and revision summaries', async () => {
+    const { app, access, camilleCv } = setup()
+    const created = await mcp(app, access.token, { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'create_cv', arguments: { title: 'CV fictif agent' } } })
+    const createdPayload = JSON.parse(created.body.result.content[0].text) as { cv: { id: string; title: string }; revision: { number: number }; links: { revision: string } }
+    const variant = await mcp(app, access.token, { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'create_variant', arguments: { sourceCvId: camilleCv.id, title: 'Variante fictive', application: { company: 'Entreprise exemple', role: 'Développeur', text: 'Offre fictive' } } } })
+    const variantPayload = JSON.parse(variant.body.result.content[0].text) as { cv: { kind: string; title: string }; revision: { number: number } }
+
+    expect(createdPayload).toMatchObject({ cv: { title: 'CV fictif agent' }, revision: { number: 1 } })
+    expect(createdPayload.links.revision).toContain('/historique?revision=')
+    expect(variantPayload).toMatchObject({ cv: { kind: 'variant', title: 'Variante fictive' }, revision: { number: 1 } })
+  })
+
+  it('saves an agent revision, rejects invalid and stale writes, and does not create revisions on failure', async () => {
+    const { app, access, database, camilleCv } = setup()
+    const current = await mcp(app, access.token, { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'get_cv', arguments: { cvId: camilleCv.id } } })
+    const payload = JSON.parse(current.body.result.content[0].text) as { document: Record<string, unknown>; revision: { id: string } }
+    const document = { ...payload.document, header: { ...(payload.document.header as Record<string, string>), role: 'Rôle fictif déplacé' } }
+    const saved = await mcp(app, access.token, { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: payload.revision.id, document, label: 'Section déplacée' } } })
+    const savedPayload = JSON.parse(saved.body.result.content[0].text) as { revision: { number: number; author: string; via: string; label: string }; links: { revision: string } }
+    const invalid = await mcp(app, access.token, { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: savedPayload.revision.number.toString(), document: {}, label: 'Document invalide' } } })
+    const stale = await mcp(app, access.token, { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: payload.revision.id, document, label: 'Base périmée' } } })
+    const revisions = database.$client.prepare('SELECT id, number FROM revisions WHERE cv_id = ? ORDER BY number').all(camilleCv.id) as Array<{ id: string; number: number }>
+
+    expect(savedPayload).toMatchObject({ revision: { number: 2, author: 'agent', via: 'Claude Code', label: 'Section déplacée' } })
+    expect(savedPayload.links.revision).toContain(savedPayload.revision.number.toString().length > 0 ? '/historique?revision=' : '')
+    expect(invalid.body.result).toMatchObject({ isError: true, content: [{ text: 'Le document du CV est invalide' }] })
+    expect(stale.body.result).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('Une autre session a enregistré une révision plus récente.') }] })
+    expect(stale.body.result.content[0].text).toContain('Révision courante :')
+    expect(revisions).toHaveLength(2)
+  })
+
+  it('exports the current revision and returns stable links without PDF bytes', async () => {
+    const { app, access, camilleCv } = setup()
+    const result = await mcp(app, access.token, { jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'export_pdf', arguments: { cvId: camilleCv.id } } })
+    const payload = JSON.parse(result.body.result.content[0].text) as { revision: { number: number }; links: { pdf: string; revision: string } }
+
+    expect(payload.revision.number).toBe(1)
+    expect(payload.links.pdf).toContain(`/api/cvs/${camilleCv.id}/revisions/${camilleCv.revision.id}/pdf`)
+    expect(payload.links.revision).toContain(`/historique?revision=${camilleCv.revision.id}`)
   })
 
   it('rejects the next call after revocation', async () => {

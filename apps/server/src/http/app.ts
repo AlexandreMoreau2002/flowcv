@@ -188,7 +188,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
     return c.body(null, 204)
   })
 
-  app.all('/mcp', async (c) => createMcpHandler(database)(c.req.raw))
+  app.all('/mcp', async (c) => createMcpHandler(database, config.webUrl, exportDependencies)(c.req.raw))
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {
