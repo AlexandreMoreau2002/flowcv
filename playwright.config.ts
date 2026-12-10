@@ -19,7 +19,7 @@ export default defineConfig({
       url: 'http://127.0.0.1:8787/api/me',
       reuseExistingServer: false,
       timeout: 30_000,
-      env: { FLOWCV_PORT: '8787', FLOWCV_DATA_DIR: dataDir }
+      env: { FLOWCV_PORT: '8787', FLOWCV_DATA_DIR: dataDir, FLOWCV_WEB_URL: 'http://127.0.0.1:5173' }
     },
     {
       command: 'npm run build -w apps/web && npm run preview -w apps/web',

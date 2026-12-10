@@ -7,7 +7,7 @@ const mcpHeaders = (token: string) => ({
   'content-type': 'application/json'
 })
 
-test('crée un accès agent, lit la bibliothèque par MCP puis le révoque', async ({ page, request }) => {
+test('crée, retouche et ouvre une révision agent par MCP', async ({ page, request }) => {
   await createAccount(page)
   await page.goto('/compte')
   await expect(page.getByRole('heading', { name: 'Accès des agents' })).toBeVisible()
@@ -17,6 +17,11 @@ test('crée un accès agent, lit la bibliothèque par MCP puis le révoque', asy
   const token = await page.getByRole('dialog', { name: 'Copie ton jeton maintenant' }).locator('code').first().textContent()
   expect(token).toMatch(/^fcv_[A-Za-z0-9_-]{43}$/)
   await page.getByRole('button', { name: 'J’ai copié le jeton' }).click()
+
+  const createdCv = await page.evaluate(async () => {
+    const response = await fetch('/api/cvs', { method: 'POST' })
+    return await response.json() as { cv: { id: string } }
+  })
 
   const initialize = await request.post('http://127.0.0.1:8787/mcp', {
     data: {
@@ -43,8 +48,48 @@ test('crée un accès agent, lit la bibliothèque par MCP puis le révoque', asy
 
   expect(initialize.status()).toBe(200)
   expect(list.status()).toBe(200)
-  expect((await list.json()).result.content[0].text).toBe('[]')
+  const listed = JSON.parse((await list.json()).result.content[0].text) as Array<{ id: string }>
+  expect(listed).toHaveLength(1)
+  expect(listed[0].id).toBe(createdCv.cv.id)
 
+  const read = await request.post('http://127.0.0.1:8787/mcp', {
+    data: {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'get_cv', arguments: { cvId: createdCv.cv.id } }
+    },
+    headers: mcpHeaders(token ?? '')
+  })
+  const current = JSON.parse((await read.json()).result.content[0].text) as { document: { header: { name: string } }; revision: { id: string } }
+  const saved = await request.post('http://127.0.0.1:8787/mcp', {
+    data: {
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: {
+        name: 'save_revision',
+        arguments: {
+          cvId: createdCv.cv.id,
+          baseRevisionId: current.revision.id,
+          document: { ...current.document, header: { ...current.document.header, name: 'Camille Agent' } },
+          label: 'Nom ajusté par l’agent'
+        }
+      }
+    },
+    headers: mcpHeaders(token ?? '')
+  })
+  const savedPayload = JSON.parse((await saved.json()).result.content[0].text) as { links: { revision: string }; revision: { via: string; label: string } }
+
+  expect(saved.status()).toBe(200)
+  expect(savedPayload.revision).toMatchObject({ via: 'Claude Code', label: 'Nom ajusté par l’agent' })
+  await page.goto(savedPayload.links.revision)
+  const revisionRow = page.locator('[aria-current="true"]')
+  await expect(revisionRow).toBeVisible()
+  await expect(revisionRow).toContainText('Claude Code')
+  await expect(revisionRow).toContainText('Nom ajusté par l’agent')
+
+  await page.goto('/compte')
   await page.getByRole('button', { name: 'Révoquer' }).click()
   await page.getByRole('dialog', { name: /Révoquer l’accès Claude Code/ }).getByRole('button', { name: 'Révoquer' }).click()
   await expect(page.getByText(/· Accès révoqué/)).toBeVisible()
@@ -52,7 +97,7 @@ test('crée un accès agent, lit la bibliothèque par MCP puis le révoque', asy
   const afterRevoke = await request.post('http://127.0.0.1:8787/mcp', {
     data: {
       jsonrpc: '2.0',
-      id: 3,
+      id: 5,
       method: 'tools/call',
       params: { name: 'list_cvs', arguments: {} }
     },
