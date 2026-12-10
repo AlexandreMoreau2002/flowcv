@@ -12,7 +12,7 @@
 1. Connecte-toi en Camille, puis ouvre « Compte ».
 2. La carte « Profil » montre le nom et l’adresse e-mail. Remplace le nom par « Camille Essai », puis « Enregistrer ».
 3. Recharge la page : le nouveau nom est toujours là, et l’en-tête le reprend.
-4. Remplace l’adresse par `louis.demo@exemple.fr`, puis « Enregistrer » : le message « Cette adresse est déjà utilisée » s’affiche et rien ne change.
+4. Remplace l’adresse par `louis.demo@exemple.fr`, puis « Enregistrer » : un toast « Enregistrement impossible · Cette adresse est déjà utilisée » s’affiche et rien n’est enregistré.
 
 ## Scénario 2 · Changer son mot de passe
 

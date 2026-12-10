@@ -171,7 +171,7 @@ La page Compte porte la carte « Accès des agents » ; le profil et le mot de p
 
 | Composant | Où | Forme et tokens |
 |---|---|---|
-| Carte « Profil » | Compte, au-dessus des accès | Carte `--sf`, titre Josefin « Profil », phrase `--mut` « Ces informations apparaissent dans ton espace flowcv. ». Champs « Nom » et « Adresse e-mail » côte à côte, bouton principal « Enregistrer » aligné à droite ; sous 600 px, les champs s’empilent et le bouton prend toute la largeur. Erreur sous le formulaire (`.form-error`, `role="alert"`), succès par toast. |
+| Carte « Profil » | Compte, au-dessus des accès | Carte `--sf`, titre Josefin « Profil », phrase `--mut` « Ces informations apparaissent dans ton espace flowcv. ». Champs « Nom » et « Adresse e-mail » côte à côte, bouton principal « Enregistrer » aligné à droite ; sous 600 px, les champs s’empilent et le bouton prend toute la largeur. Erreur et succès par toast (« Enregistrement impossible », « Profil enregistré »). |
 | Carte « Mot de passe » | Compte, entre Profil et accès | Carte `--sf`, titre Josefin « Mot de passe », phrase `--mut`, bouton secondaire « Changer le mot de passe » ; sous 600 px, une seule colonne. |
 | Fenêtre « Changer le mot de passe » | Compte | Modale rayon 22 : « Mot de passe actuel », « Nouveau mot de passe » avec l’indicateur de robustesse, puis « Annuler » et le bouton principal. Une erreur garde la fenêtre ouverte. |
 | Lien « Mot de passe oublié » | Connexion | Lien `--mut` sous le champ mot de passe, absent de l’inscription. |
