@@ -20,6 +20,7 @@ test('two variants for the same role keep their own offer, deleting one spares t
   await expect(page.getByRole('heading', { name: `${role} · Linea Exemple` })).toBeVisible()
 
   await page.getByRole('link', { name: `Ouvrir ${role} · Linea Exemple` }).click()
+  await page.getByRole('tab', { name: 'Offre' }).click()
   await expect(page.getByRole('region', { name: 'Offre liée' })).toContainText('Services Node.js, PostgreSQL.')
 })
 

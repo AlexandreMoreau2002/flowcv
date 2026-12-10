@@ -25,7 +25,7 @@ test('each account lists only its own CVs as maquette cards', async ({ browser }
   await expect(louisPage.getByText('Front-end · Atelier Exemple')).toHaveCount(0)
 })
 
-test('opening an owned CV shows its title and a read-only preview', async ({ page }) => {
+test('opening an owned CV shows its title, the editor and the preview', async ({ page }) => {
   await login(page, camille)
 
   await page.getByRole('link', { name: 'Ouvrir Front-end · Atelier Exemple' }).click()
@@ -33,7 +33,7 @@ test('opening an owned CV shows its title and a read-only preview', async ({ pag
   await expect(page).toHaveURL(/\/cv\//)
   await expect(page.getByRole('heading', { name: 'Front-end · Atelier Exemple' })).toBeVisible()
   await expect(page.locator('.stage .cv-n')).toHaveText('Camille Exemple')
-  await expect(page.locator('main').locator('input, textarea, [contenteditable="true"]')).toHaveCount(0)
+  await expect(page.getByLabel('Nom')).toHaveValue('Camille Exemple')
 })
 
 test('a CV URL copied from another account shows the not-found page', async ({ browser }) => {
