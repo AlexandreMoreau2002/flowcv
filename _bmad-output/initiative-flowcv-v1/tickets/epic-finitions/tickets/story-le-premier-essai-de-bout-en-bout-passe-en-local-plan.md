@@ -3,14 +3,14 @@ title: 'Le premier essai de bout en bout passe en local'
 type: feature
 ticket: '3'
 created: '2026-12-10'
-status: planned
+status: built
 baseline_revision: '000a808fd2937a70ab40bde76a77f19c98b680a8'
 route: full
 route_source: auto
 risk: medium
 review: quick
 review_source: pinned
-lenses_ran: []
+lenses_ran: [codex-review]
 review_loop_iteration: 0
 context:
   - docs/PRD.md
@@ -50,16 +50,23 @@ La checklist « Premier essai de bout en bout » du PRD suppose le cloud et le M
 
 ## Tasks & Acceptance
 
-- [ ] `e2e/journey.spec.ts` passe dans `npm run check`.
-- [ ] Checklist locale rédigée et liée depuis le PRD.
+- [x] `e2e/journey.spec.ts` passe dans `npm run check`.
+- [x] Checklist locale rédigée et liée depuis le PRD.
 - [ ] Alexandre joue la checklist avec Claude puis Codex ; les écarts deviennent des tickets (après la passe).
 - Acceptation : verify du ticket.
 
 ## Implementation Notes
 
+- Exécuté par Codex (après une relance : il s’était arrêté pour demander la validation du design).
+- Corrigé à la relecture : `toBeGreater` (inexistant) → `toBeGreaterThan` ; téléchargement depuis la fenêtre et non la page ; bouton de section « Profil » ambigu avec le bouton de mise en page ; le contrôle 404 du second compte visait l’URL web (toujours 200, SPA) au lieu de l’API.
+- La zone du texte extrait de la page révision reçoit `aria-label="Texte extrait"` (accessibilité, sélecteur stable).
+- La troisième tâche (jouer la checklist avec Claude puis Codex) revient à Alexandre.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Revue Codex (`review --base 546babd --scope branch`) : aucun constat. `npm run check` vert (66 unitaires, 32 e2e).
 
 ## Design Notes
 
