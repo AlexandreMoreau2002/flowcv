@@ -30,3 +30,14 @@ export type CvSummary = {
   revision: RevisionSummary
   application: Application | null
 }
+
+export type CvExport = {
+  revisionId: string
+  revisionNumber: number
+  fileName: string
+  sha256: string
+  size: number
+  pageCount: number
+  text: string
+  createdAt: string
+}

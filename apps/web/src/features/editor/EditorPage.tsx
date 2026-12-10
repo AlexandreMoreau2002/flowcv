@@ -1,6 +1,8 @@
 import { OfferPanel } from './OfferPanel'
 import { LayoutPanel } from './LayoutPanel'
+import { extractCvText } from '@flowcv/cv'
 import type { CvDocument } from '@flowcv/cv'
+import { ExportDialog } from './ExportDialog'
 import { Icon } from '../../components/Icon'
 import { ContentPanel } from './ContentPanel'
 import { Modal } from '../../components/Modal'
@@ -28,6 +30,8 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   const [pages, setPages] = useState(1)
   const [leaving, setLeaving] = useState(false)
   const [generation, setGeneration] = useState(0)
+  const [exporting, setExporting] = useState(false)
+  const [showText, setShowText] = useState(false)
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved.document), [draft, saved])
   const update = useCallback((change: (document: CvDocument) => CvDocument) => setDraft(change), [])
@@ -76,7 +80,8 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
               : <><span className="mono">r{revision.number}</span> · {authorName(revision)} · {formatShortDate(revision.createdAt)}</>}
           </span>
         </div>
-        <button className="btn sm dark" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name="save" size={16} /> Enregistrer</button>
+        <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name="save" size={16} /> Enregistrer</button>
+        <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> PDF</button>
       </div>
 
       <div className="ed">
@@ -103,13 +108,25 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
             </div>
           )}
           <div className="stbar">
-            <span className={`chip ${pages > 1 ? 'warn' : 'plain'}`} role="status">
-              {pages > 1 ? <><Icon name="alert" size={13} /> Déborde sur {pages} pages</> : `${draft.layout.fmt} · 1 page`}
-            </span>
+            {showText
+              ? <span className="chip plain">Ordre de lecture du PDF : en-tête, colonne principale, colonne latérale</span>
+              : (
+                <span className={`chip ${pages > 1 ? 'warn' : 'plain'}`} role="status">
+                  {pages > 1 ? <><Icon name="alert" size={13} /> Déborde sur {pages} pages</> : `${draft.layout.fmt} · 1 page`}
+                </span>
+              )}
+            <span className="grow" />
+            <button aria-pressed={showText} className={`btn sm ${showText ? 'dark' : ''}`} onClick={() => setShowText((value) => !value)} type="button"><Icon name="text" size={16} /> Texte extrait</button>
           </div>
-          <CvPreview className="shadow" document={draft} onPages={setPages} />
+          {showText
+            ? <pre aria-label="Texte extrait" className="ext">{extractCvText(draft).join('\n')}</pre>
+            : <CvPreview className="shadow" document={draft} onPages={setPages} />}
         </section>
       </div>
+
+      {exporting && (
+        <ExportDialog cv={saved} onClose={() => setExporting(false)} onSaveFirst={() => submit(saved)} saving={save.isPending} unsaved={dirty} />
+      )}
 
       {leaving && (
         <Modal onClose={() => setLeaving(false)} title="Quitter sans enregistrer ?">

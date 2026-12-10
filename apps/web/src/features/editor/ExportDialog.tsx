@@ -1,0 +1,70 @@
+import { api } from '../../lib/api'
+import { Icon } from '../../components/Icon'
+import { Modal } from '../../components/Modal'
+import { useQuery } from '@tanstack/react-query'
+import type { CvExport, CvSummary } from '../../lib/types'
+import { authorName, formatShortDate } from '../../lib/format'
+
+type Props = { cv: CvSummary; unsaved: boolean; saving: boolean; onSaveFirst: () => void; onClose: () => void }
+
+// The first export of a revision is frozen on the server; reopening the dialog returns the same file.
+export function ExportDialog({ cv, unsaved, saving, onSaveFirst, onClose }: Props) {
+  const { revision } = cv
+  const exported = useQuery({
+    queryKey: ['export', revision.id],
+    queryFn: () => api<{ export: CvExport }>(`/api/cvs/${cv.id}/revisions/${revision.id}/export`, { method: 'POST' }),
+    staleTime: Infinity
+  })
+  const file = exported.data?.export
+  const href = `/api/cvs/${cv.id}/revisions/${revision.id}/pdf`
+
+  return (
+    <Modal onClose={onClose} title="Télécharger le PDF">
+      <div className="exhd">
+        <span className="av ag"><Icon name="doc" /></span>
+        <div>
+          <b className="any">{file?.fileName ?? 'Génération du PDF…'}</b>
+          <div className="mut small">Révision {revision.number} · {authorName(revision)} · {formatShortDate(revision.createdAt)}</div>
+        </div>
+      </div>
+
+      {unsaved && (
+        <div className="banner" role="alert">
+          <Icon name="alert" size={20} />
+          <p>Tes modifications non enregistrées ne sont pas dans ce PDF.</p>
+          <button className="btn sm dark" disabled={saving} onClick={onSaveFirst} type="button">Enregistrer d’abord</button>
+        </div>
+      )}
+
+      {exported.isPending && <p aria-live="polite" className="mut small">Génération sur le serveur…</p>}
+      {exported.isError && (
+        <div className="banner" role="alert">
+          <Icon name="alert" size={20} />
+          <p>Le PDF n’a pas pu être généré. {exported.error.message}</p>
+          <button className="btn sm" onClick={() => void exported.refetch()} type="button">Réessayer</button>
+        </div>
+      )}
+
+      {file && (
+        <>
+          <span className={`chip start ${file.pageCount > 1 ? 'warn' : 'plain'}`} role="status">
+            {file.pageCount > 1 ? <><Icon name="alert" size={13} /> Déborde sur {file.pageCount} pages</> : `${cv.document.layout.fmt} · 1 page`}
+          </span>
+          <p className="mut small">Généré sur le serveur à partir de cette révision : texte sélectionnable, polices intégrées. Le même fichier reste disponible même si le modèle évolue.</p>
+          <details className="exd">
+            <summary>Texte extrait du PDF</summary>
+            <pre className="ext" aria-label="Texte extrait du PDF">{file.text.trim() || 'Aucun texte : le CV est vide.'}</pre>
+          </details>
+          <p className="mono small mut any">SHA-256 {file.sha256.slice(0, 16)}…</p>
+        </>
+      )}
+
+      <div className="acts">
+        <button className="btn" onClick={onClose} type="button">Fermer</button>
+        {file
+          ? <a className="btn pri" download={file.fileName} href={href}><Icon name="dl" size={16} /> Télécharger</a>
+          : <button className="btn pri" disabled type="button"><Icon name="dl" size={16} /> Télécharger</button>}
+      </div>
+    </Modal>
+  )
+}
