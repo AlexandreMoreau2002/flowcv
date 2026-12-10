@@ -131,6 +131,28 @@ Sous le champ « Mot de passe » de l’inscription (et du changement de mot de 
 - **Accessibilité** : la ligne est reliée au champ par `aria-describedby` et annoncée en `aria-live="polite"` ; les segments sont `aria-hidden`. Une icône d’œil, placée à droite dans le champ, affiche ou masque le mot de passe : bouton en `aria-pressed`, nommé « Afficher le mot de passe » ou « Masquer le mot de passe », œil barré quand le mot de passe est visible.
 - **Mouvement** : les segments changent de couleur en 240 ms, sans transition sous `prefers-reduced-motion`.
 
+## Écrans de la passe 2 (bibliothèque, éditeur, PDF, historique)
+
+Écarts et précisions par rapport à la maquette, reportés aussi dans la planche des écrans.
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Actions de carte | Bibliothèque | Trois boutons icône 36 px sous la vignette : Dupliquer, Renommer, Supprimer, nommés « Dupliquer <titre> »… Le clic sur la vignette ouvre le CV. |
+| Fenêtres de la bibliothèque | Bibliothèque | Modale rayon 22 : « Créer une variante » (entreprise, poste, lien facultatif, texte de l’offre, titre proposé), « Renommer le CV », « Supprimer « titre » ? » (rappelle le nombre de révisions et de PDF supprimés, bouton sombre `--ink`), « Garder le CV de base » quand des variantes en dépendent (un seul bouton « Compris »). |
+| Toast de succès | Partout | Pilule `--ink` sur `--bg`, ombre `--shl`, centrée en bas à 24 px, une phrase (« Révision 3 enregistrée », « CV renommé »). Disparaît seule. `role="status"`. |
+| Barre de l’éditeur | Éditeur | Retour, titre, badge mono `rN`, puis trois boutons `sm` : « Historique » (fantôme, masqué sous 640 px), « Enregistrer » (secondaire), « PDF » (principal `--act`). L’alerte « Modifications non enregistrées » est une puce `warn`. |
+| Onglets | Éditeur | Contenu, Mise en page, Offre. Ne rétrécissent jamais : la rangée défile horizontalement sur petit écran. Onglet actif `--ink`. |
+| Curseurs de taille | Mise en page | La valeur des tailles relatives s’affiche signée, `+9 pt`, pour dire qu’elle s’ajoute à la taille du texte. |
+| Bandeau de conflit | Éditeur | Bandeau `--warns`, rayon 14, icône alerte, phrase qui nomme qui a enregistré quelle révision et rassure (« sans l’effacer »), boutons « Recharger » (secondaire) et « Enregistrer quand même » (sombre). `role="alert"`. |
+| Puce de pages | Aperçu, fenêtre PDF | « A4 · 1 page » en `plain` ; « Déborde sur N pages » en `warn`. Annoncée en `role="status"`. |
+| Bascule Texte extrait | Barre de l’aperçu | Bouton `aria-pressed`. Actif, l’aperçu laisse place à un bloc mono 13 px `--sf2`, rayon 14, et la puce dit « Ordre de lecture du PDF : en-tête, colonne principale, colonne latérale ». |
+| Fenêtre « Télécharger le PDF » | Éditeur, historique | En-tête : pastille d’auteur, nom du fichier en gras, « Révision n · auteur · date » en `--mut`. Puis, si besoin, le bandeau « Tes modifications non enregistrées ne sont pas dans ce PDF. » avec « Enregistrer d’abord ». Puce de pages, phrase d’explication, « Texte extrait du PDF » repliable (`details`), début de l’empreinte en mono, « Fermer » et « Télécharger » (principal). Pendant la génération : « Génération sur le serveur… ». |
+| Offre liée | Onglet Offre | Groupe `--sf2` nommé « Offre liée », titre « Offre enregistrée » : poste en gras · entreprise, lien en mono, texte de l’offre en `--mut`, bouton « Modifier l’offre » qui rouvre le formulaire. Sur le CV de base sans offre : « Aucune offre liée » et un lien vers la bibliothèque pour dupliquer. |
+| Alerte de sortie | Éditeur | Modale « Quitter sans enregistrer ? », boutons « Rester » et « Quitter sans enregistrer » (sombre). Même alerte pour Retour et Historique. |
+| Page Historique | Historique | En-tête : retour, titre Josefin « Historique », « titre · N révisions », bouton « Ouvrir dans l’éditeur ». Deux colonnes (420 px et le reste, une seule sous 980 px). |
+| Carte de révision | Historique | Carte `--sf`, rayon 14, ombre `--sh1` : rond d’auteur (crayon, étincelle pour l’agent), `rN` mono et puce « Actuelle », libellé en gras, « auteur · canal · date ». Actions sur une ligne : case « Comparer rN » (18 px, accent umber), « PDF » fantôme, « Restaurer » secondaire (absent sur l’actuelle). Sélectionnée : filet `--ac` et halo `--acs` de 4 px. |
+| Comparaison | Historique | Les deux feuilles côte à côte, la plus ancienne à gauche (l’une sous l’autre sur téléphone). Carte « Mise en page » : une ligne par réglage modifié, valeur mono `a → b`, ou « Aucun réglage modifié. ». « Contenu · N lignes modifiées » : bloc mono `--sf2`, ajout sur fond `--ok` à 13 % avec `+`, retrait barré sur fond rouge pâle avec `−`, lignes identiques regroupées en italique `--mut`. Sans sélection : « Coche deux révisions pour les comparer. ». |
+
 ## Accents du CV
 
 Le PDF généré n’est pas l’interface : il propose ses propres couleurs d’accent (encre `#1A1A1A`, sable `#86624A`, ardoise `#2F4B6E`, sapin `#3C5A45`, bordeaux `#7A2E3A`). Voir la maquette.
