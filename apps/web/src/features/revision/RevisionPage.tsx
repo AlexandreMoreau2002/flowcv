@@ -70,7 +70,7 @@ export function RevisionPage() {
         </button>
         {showText && exported.isPending && <p aria-live="polite" className="mut small">Génération du texte extrait…</p>}
         {showText && exported.isError && <p className="form-error" role="alert">Le texte extrait n’est pas disponible. {exported.error.message}</p>}
-        {showText && exported.data && <pre className="ext revision-text">{exported.data.export.text.trim() || 'Aucun texte : le CV est vide.'}</pre>}
+        {showText && exported.data && <pre aria-label="Texte extrait" className="ext revision-text">{exported.data.export.text.trim() || 'Aucun texte : le CV est vide.'}</pre>}
       </section>
 
       <section aria-labelledby="revision-change-title" className="card revision-change">
