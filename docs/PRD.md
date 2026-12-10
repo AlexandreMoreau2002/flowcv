@@ -95,8 +95,8 @@ Le choix proposé pour la première version est de garder la conversation dans C
 1. **PRD** — définir les parcours et leurs critères de recette.
 2. **Maquette interactive (artefact)** — le 9 décembre 2026, Alexandre prévoit de demander à Claude de relever les parcours de FlowCV à partir de captures d’écran. Utiliser ces références pour comprendre les interactions, puis dessiner des écrans originaux dans la direction artistique d’Alexandre. Recueillir ses références de DA au début de la séance.
 3. **Implémentation** — partir de la maquette retenue pour construire les comptes, le CRUD des CV, l’historique, le configurateur et l’export PDF. Exposer aux agents les mêmes opérations métier que dans l’interface.
-4. **Tests** — vérifier les parcours sur ordinateur et téléphone, la séparation entre comptes, la restauration d’une révision et le rendu PDF. Rejouer le scénario de candidature dans chacun des deux environnements cloud.
-5. **Déploiement** — publier sur le serveur d’Alexandre, configurer le domaine et les accès des agents, puis vérifier depuis le téléphone qu’un CV de test peut être créé, retrouvé et téléchargé.
+4. **Tests** — vérifier les parcours sur ordinateur et téléphone, la séparation entre comptes, la restauration d’une révision et le rendu PDF.
+5. **Déploiement** — publier sur le serveur d’Alexandre, configurer le domaine et les accès des agents, puis vérifier depuis le téléphone qu’un CV de test peut être créé, retrouvé et téléchargé. Rejouer ensuite le scénario de candidature dans chacun des deux environnements cloud, qui n’atteignent le service qu’une fois celui-ci en ligne.
 
 **Décision du 10 décembre 2026 : tout en local jusqu’à la fin de la passe 4.** Le produit se termine sur le Mac d’Alexandre : app web, serveur, MCP et agents de l’app Claude (onglet Code) ou de l’app Codex, branchés sur `localhost`. L’étape 5, le déploiement sur le serveur d’Alexandre et l’accès depuis les sessions cloud et le téléphone, vient après la passe 4. Le code y est préparé : `FLOWCV_WEB_URL` et `FLOWCV_MCP_URL` donneront les adresses publiques.
 
