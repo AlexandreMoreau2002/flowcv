@@ -1,5 +1,5 @@
 import { api } from '../lib/api'
-import { Link, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 
 function LogoutIcon() {
   return (
@@ -17,6 +17,8 @@ function LogoutIcon() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const inLibrary = pathname.startsWith('/bibliotheque') || pathname.startsWith('/cv/')
   const logout = async () => {
     await api('/api/auth/logout', { method: 'POST' })
     navigate('/connexion')
@@ -30,8 +32,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           flowcv
         </Link>
         <nav className="nav">
-          <Link className="on" to="/bibliotheque">Bibliothèque</Link>
-          <Link to="/compte">Compte</Link>
+          <Link aria-current={inLibrary ? 'page' : undefined} className={inLibrary ? 'on' : undefined} to="/bibliotheque">Bibliothèque</Link>
+          <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">Compte</NavLink>
         </nav>
         <span className="grow" />
         <button className="btn ghost logout" onClick={logout} type="button">
