@@ -45,7 +45,7 @@ Le cookie de session porte l’attribut `Secure` dès que `FLOWCV_WEB_URL` comme
 
 ## Limites connues
 
-- **Sauvegarde** : le volume SQLite n’est pas encore dans le backup nocturne du VPS, qui ne découvre que Postgres et MySQL.
+- **Sauvegarde** : depuis le 2026-12-10, le backup nocturne du VPS (03:00 UTC) copie la base SQLite et les PDF, puis les envoie chiffrés hors site. La procédure de restauration est dans le repo cloudbreak, `docs/sauvegardes/guide-test.md`.
 - **Inscription ouverte** : n’importe qui connaissant l’adresse peut créer un compte.
 - **Mot de passe oublié** : pas d’e-mail. Le lien est écrit dans les logs du conteneur `server`.
 
