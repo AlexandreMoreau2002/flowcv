@@ -156,7 +156,7 @@ Sous le champ « Mot de passe » de l’inscription (et du changement de mot de 
 
 ## Écrans de la passe 3 (page Compte, accès des agents)
 
-La page Compte ne porte pour l’instant que la carte « Accès des agents » ; profil, mot de passe et sources viendront avec E04.
+La page Compte porte la carte « Accès des agents » ; le profil et le mot de passe arrivent avec la passe 4 (voir plus bas).
 
 | Composant | Où | Forme et tokens |
 |---|---|---|
@@ -165,7 +165,21 @@ La page Compte ne porte pour l’instant que la carte « Accès des agents » ; 
 | Fenêtre « Créer un accès agent » | Compte | Modale rayon 22 : deux choix pleine largeur, Claude Code et Codex ; le choix actif prend le filet `--ac` et le halo `--acs` de 4 px. Bouton principal « Créer l’accès ». |
 | Fenêtre « Branche … à flowcv » | Compte | Titre au nom du client, une ligne `--mut` « Le jeton ne sera plus affiché après cette fenêtre. ». Liste numérotée (chiffres `--mut` en gras) de trois étapes courtes : « Colle ce message dans une conversation de l’app … », « Ouvre une nouvelle conversation. », « Demande « Liste mes CV flowcv. » ». Sous la première, un bloc `--sf2` (filet `--line`, rayon 12) montre seulement la commande, mono 12 px `--mut`, jeton masqué après 8 caractères ; le bouton `sm` « Copier le message » copie le message complet pour l’agent (consigne, commande et vérification). Le jeton complet reste dans un `details` « Afficher le jeton ». Un seul bouton « C’est fait ». |
 | Fenêtre « Révoquer l’accès … ? » | Compte | « L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès. », boutons « Annuler » et « Révoquer » (sombre `--ink`). Toast de succès « Accès révoqué ». |
-| Révision ouverte depuis un lien | Historique | Avec `?revision=<id>`, la carte de révision défile au centre et prend un filet `--act` de 2 px et le halo `--acs` de 4 px ; `aria-current="true"`. La carte d’une révision d’agent montre l’étincelle et « Claude Code » ou « Codex » comme canal. |
+| Révision ouverte depuis un lien | Historique | Ancien format de lien, toujours accepté. Avec `?revision=<id>`, la carte de révision défile au centre et prend un filet `--act` de 2 px et le halo `--acs` de 4 px ; `aria-current="true"`. La carte d’une révision d’agent montre l’étincelle et « Claude Code » ou « Codex » comme canal. |
+
+## Écrans de la passe 4 (profil, récupération, téléphone)
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Carte « Profil » | Compte, au-dessus des accès | Carte `--sf`, titre Josefin « Profil », phrase `--mut` « Ces informations apparaissent dans ton espace flowcv. ». Champs « Nom » et « Adresse e-mail » côte à côte, bouton principal « Enregistrer » aligné à droite ; sous 600 px, les champs s’empilent et le bouton prend toute la largeur. Erreur sous le formulaire (`.form-error`, `role="alert"`), succès par toast. |
+| Carte « Mot de passe » | Compte, entre Profil et accès | Carte `--sf`, titre Josefin « Mot de passe », phrase `--mut`, bouton secondaire « Changer le mot de passe » ; sous 600 px, une seule colonne. |
+| Fenêtre « Changer le mot de passe » | Compte | Modale rayon 22 : « Mot de passe actuel », « Nouveau mot de passe » avec l’indicateur de robustesse, puis « Annuler » et le bouton principal. Une erreur garde la fenêtre ouverte. |
+| Lien « Mot de passe oublié » | Connexion | Lien `--mut` sous le champ mot de passe, absent de l’inscription. |
+| Pages « Mot de passe oublié » et « Nouveau mot de passe » | Hors session | Même carte que la connexion. Réponse neutre en `.form-success` (`role="status"`), qui ne dit jamais si le compte existe ; lien refusé en `.form-error`. Sans jeton, le bouton est désactivé. |
+| Nom dans l’en-tête | En-tête | Le nom, sinon l’adresse ; masqué sous 600 px. |
+| Fiche d’une révision | `/cv/:id/revisions/:rid` | Colonne unique, largeur max 900 px. En-tête : retour vers l’historique, titre Josefin, « Révision N » `--mut`, puce `rN` (étincelle pour un agent). Aperçu dans une carte `--sf2` ajusté à la largeur, bouton « Voir le texte extrait » (zone défilante de 360 px max), carte « Ce qui a changé » (libellé, puis auteur ou outil et date en `--mut`). Actions : « Télécharger le PDF » (principal) et « Ouvrir dans l’éditeur » ; sous 600 px, elles prennent toute la largeur. |
+| Retour après connexion | Connexion | Une page protégée ouverte sans session redirige vers `/connexion?suite=<chemin>` ; seuls les chemins internes sont suivis. |
+| Passe mobile | Toutes les pages | À 375 px, aucune page ne défile horizontalement. Sous 640 px, l’éditeur masque « Historique » (`hide-s`), un écart relevé pour la suite. |
 
 ## Accents du CV
 

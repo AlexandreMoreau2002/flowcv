@@ -1,0 +1,113 @@
+### flowcv · passe 4 (E04 · les finitions)
+# À ouvrir avec l’extension VS Code REST Client.
+# Prérequis : `npm run seed` puis `npm run dev` (ou `npm run dev:lan` pour le téléphone).
+# Les routes /api passent par le proxy Vite (5173). REST Client garde les cookies entre requêtes.
+# Le parcours crée un compte jetable : il ne touche pas aux mots de passe des comptes de démonstration.
+# Jouer les requêtes dans l’ordre. Données fictives uniquement.
+
+@baseUrl = http://localhost:5173/api
+@email = jeanne.essai@exemple.fr
+@password = essai-jeanne
+@newPassword = essai-jeanne-2
+@resetPassword = essai-jeanne-3
+@emailB = louis.demo@exemple.fr
+@passwordB = demo-louis
+# Le lien de récupération s’affiche dans la console du serveur : copier ici la valeur après « jeton= »
+@resetToken = colle-ici-le-jeton-de-la-console
+
+### 1. Créer un compte jetable
+# @name signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 2. Lire le profil (nom vide au départ)
+GET {{baseUrl}}/me
+
+### 3. Modifier le nom et l’adresse
+PATCH {{baseUrl}}/me
+Content-Type: application/json
+
+{ "name": "Jeanne Essai", "email": "{{email}}" }
+
+### 4. Adresse déjà utilisée par un autre compte → 409 « Cette adresse est déjà utilisée »
+PATCH {{baseUrl}}/me
+Content-Type: application/json
+
+{ "name": "Jeanne Essai", "email": "{{emailB}}" }
+
+### 5. Mauvais mot de passe actuel → 400 « Le mot de passe actuel est incorrect »
+POST {{baseUrl}}/me/password
+Content-Type: application/json
+
+{ "currentPassword": "pas-le-bon", "newPassword": "{{newPassword}}" }
+
+### 6. Changer le mot de passe → 204 (les autres sessions sont fermées, pas celle-ci)
+POST {{baseUrl}}/me/password
+Content-Type: application/json
+
+{ "currentPassword": "{{password}}", "newPassword": "{{newPassword}}" }
+
+### 7. La session courante reste ouverte → 200
+GET {{baseUrl}}/me
+
+### 8. Se déconnecter
+POST {{baseUrl}}/auth/logout
+
+### 9. L’ancien mot de passe est refusé → 401
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 10. Le nouveau mot de passe ouvre la session → 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{newPassword}}" }
+
+### 11. Se déconnecter avant la récupération
+POST {{baseUrl}}/auth/logout
+
+### 12. Demander un lien de récupération → 202 (le lien s’affiche dans la console du serveur)
+POST {{baseUrl}}/auth/password-reset
+Content-Type: application/json
+
+{ "email": "{{email}}" }
+
+### 13. Adresse inconnue → même 202, même réponse (aucune énumération)
+POST {{baseUrl}}/auth/password-reset
+Content-Type: application/json
+
+{ "email": "personne@exemple.fr" }
+
+### 14. Jeton inventé → 400 « Ce lien n’est plus valable. Demande un nouveau lien. »
+POST {{baseUrl}}/auth/password-reset/confirm
+Content-Type: application/json
+
+{ "token": "jeton-invente", "password": "{{resetPassword}}" }
+
+### 15. Jeton copié depuis la console → 204 (toutes les sessions sont fermées)
+POST {{baseUrl}}/auth/password-reset/confirm
+Content-Type: application/json
+
+{ "token": "{{resetToken}}", "password": "{{resetPassword}}" }
+
+### 16. Le même jeton une seconde fois → 400 (usage unique)
+POST {{baseUrl}}/auth/password-reset/confirm
+Content-Type: application/json
+
+{ "token": "{{resetToken}}", "password": "{{resetPassword}}" }
+
+### 17. Se connecter avec le mot de passe choisi au lien → 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{resetPassword}}" }
+
+### 18. Le CV de Louis reste introuvable pour Jeanne → 404 « introuvable » (INV-1)
+GET {{baseUrl}}/cvs/00000000-0000-4000-8000-0000000000b1
+
+### 19. Se déconnecter
+POST {{baseUrl}}/auth/logout
