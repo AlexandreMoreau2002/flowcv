@@ -55,10 +55,24 @@ export const applications = sqliteTable('applications', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications }
+export const exports = sqliteTable('exports', {
+  id: text('id').primaryKey(),
+  revisionId: text('revision_id').notNull().unique().references(() => revisions.id, { onDelete: 'cascade' }),
+  cvId: text('cv_id').notNull(),
+  ownerId: text('owner_id').notNull(),
+  path: text('path').notNull(),
+  sha256: text('sha256').notNull(),
+  size: integer('size').notNull(),
+  pageCount: integer('page_count').notNull(),
+  text: text('text').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const schema = { users, sessions, cvs, revisions, applications, exports }
 
 export type User = typeof users.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Cv = typeof cvs.$inferSelect
 export type Revision = typeof revisions.$inferSelect
 export type Application = typeof applications.$inferSelect
+export type Export = typeof exports.$inferSelect

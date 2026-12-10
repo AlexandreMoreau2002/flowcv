@@ -2,15 +2,18 @@ import { z } from 'zod'
 import { Hono } from 'hono'
 import { config } from '../config'
 import type { Context } from 'hono'
+import { fontCss } from '../render/fonts'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
+import type { ExportDependencies } from '../domain/exports'
 import { saveRevisionWithStatus } from '../domain/revisions'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
+import { exportRevision, readExportFile } from '../domain/exports'
 import { getSessionUser, login, logout, signup } from '../domain/auth'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 
 const SESSION_COOKIE = 'flowcv_session'
-const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login'])
+const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/render/fonts.css'])
 
 const credentials = z.object({
   email: z.string().email('Adresse e-mail invalide'),
@@ -80,7 +83,8 @@ function openSession(c: Context, sessionId: string) {
   })
 }
 
-export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sqlite`)) {
+export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sqlite`), options: ExportDependencies = {}) {
+  const exportDependencies = { dataDir: config.dataDir, ...options }
   const app = new Hono<Env>()
 
   app.use('/api/*', async (c, next) => {
@@ -109,6 +113,12 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
     return c.body(null, 204)
   })
 
+  app.get('/api/render/fonts.css', (c) => {
+    c.header('Content-Type', 'text/css; charset=UTF-8')
+    c.header('Cache-Control', 'public, max-age=86400')
+    return c.body(fontCss())
+  })
+
   app.get('/api/me', (c) => c.json({ user: c.get('user') }))
   app.get('/api/cvs', (c) => c.json({ cvs: listCvs(database, c.get('user')) }))
   app.get('/api/cvs/:id', (c) => c.json({ cv: getCv(database, c.get('user'), c.req.param('id')) }))
@@ -130,6 +140,16 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
       label: 'Modifications dans l’éditeur'
     })
     return c.json({ cv: result.cv }, result.replayed ? 200 : 201)
+  })
+  app.post('/api/cvs/:id/revisions/:revisionId/export', async (c) => {
+    const result = await exportRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), exportDependencies)
+    return c.json(result, result.created ? 201 : 200)
+  })
+  app.get('/api/cvs/:id/revisions/:revisionId/pdf', async (c) => {
+    const result = await readExportFile(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), exportDependencies)
+    c.header('Content-Type', 'application/pdf')
+    c.header('Content-Disposition', `attachment; filename="${result.export.fileName}"`)
+    return c.body(result.bytes)
   })
   app.put('/api/cvs/:id/application', async (c) => {
     const input = await parseBody(c, applicationInput)
