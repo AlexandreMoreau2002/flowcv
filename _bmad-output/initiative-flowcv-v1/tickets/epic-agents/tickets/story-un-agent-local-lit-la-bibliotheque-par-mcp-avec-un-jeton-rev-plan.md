@@ -75,13 +75,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `apps/server/src/db/schema.ts` + `apps/server/drizzle/0003_*` -- table `agent_tokens` et migration -- stockage des accès.
-- [ ] `apps/server/src/domain/agentTokens.ts` -- `createAgentToken(db, user, client)` → `{ token, access }` ; `listAgentTokens(db, user)` ; `revokeAgentToken(db, user, id)` (404 hors propriétaire, idempotent) ; `authenticateAgentToken(db, bearer)` → `{ user, access }` ou `UNAUTHORIZED`, met à jour `lastUsedAt` -- règles des jetons dans le domaine (AD-8).
-- [ ] `apps/server/src/mcp/server.ts` -- `createMcpHandler(db)` : lit `Authorization: Bearer`, authentifie, crée un `McpServer` par requête avec `list_cvs` et `get_cv` (entrées Zod, sorties texte JSON), transport sans état ; 401 JSON avant tout traitement MCP -- façade MCP mince.
-- [ ] `apps/server/src/http/app.ts` + `config.ts` -- `GET/POST /api/agent-tokens`, `POST /api/agent-tokens/:id/revoke` ; `app.all('/mcp', …)` ; `webUrl` -- câblage.
-- [ ] `apps/server/src/mcp/server.test.ts` + `apps/server/src/domain/agentTokens.test.ts` -- chaque ligne de la matrice, via `app.request('/mcp')` en JSON-RPC (`initialize`, `tools/list`, `tools/call`) -- preuve des règles.
-- [ ] `apps/web/src/features/account/AccountPage.tsx` + `AgentAccess.tsx` + `App.tsx` + `Shell.tsx` + `styles.css` -- page « Compte », carte « Accès des agents » : liste (client, créé le, dernière utilisation ou « Jamais utilisé », « Accès révoqué »), « Créer un accès » (fenêtre : choix Claude Code ou Codex), puis fenêtre « Copie ton jeton maintenant » avec le jeton, la commande `claude mcp add` prête à copier et « Il ne sera plus affiché » ; « Révoquer » avec confirmation -- interface.
-- [ ] `e2e/agents.spec.ts` -- créer un accès, appeler `/mcp` avec le jeton (`list_cvs` répond), révoquer, l’appel suivant reçoit 401 -- vérification du ticket de bout en bout.
+- [x] `apps/server/src/db/schema.ts` + `apps/server/drizzle/0003_*` -- table `agent_tokens` et migration -- stockage des accès.
+- [x] `apps/server/src/domain/agentTokens.ts` -- `createAgentToken(db, user, client)` → `{ token, access }` ; `listAgentTokens(db, user)` ; `revokeAgentToken(db, user, id)` (404 hors propriétaire, idempotent) ; `authenticateAgentToken(db, bearer)` → `{ user, access }` ou `UNAUTHORIZED`, met à jour `lastUsedAt` -- règles des jetons dans le domaine (AD-8).
+- [x] `apps/server/src/mcp/server.ts` -- `createMcpHandler(db)` : lit `Authorization: Bearer`, authentifie, crée un `McpServer` par requête avec `list_cvs` et `get_cv` (entrées Zod, sorties texte JSON), transport sans état ; 401 JSON avant tout traitement MCP -- façade MCP mince.
+- [x] `apps/server/src/http/app.ts` + `config.ts` -- `GET/POST /api/agent-tokens`, `POST /api/agent-tokens/:id/revoke` ; `app.all('/mcp', …)` ; `webUrl` -- câblage.
+- [x] `apps/server/src/mcp/server.test.ts` + `apps/server/src/domain/agentTokens.test.ts` -- chaque ligne de la matrice, via `app.request('/mcp')` en JSON-RPC (`initialize`, `tools/list`, `tools/call`) -- preuve des règles.
+- [x] `apps/web/src/features/account/AccountPage.tsx` + `AgentAccess.tsx` + `App.tsx` + `Shell.tsx` + `styles.css` -- page « Compte », carte « Accès des agents » : liste (client, créé le, dernière utilisation ou « Jamais utilisé », « Accès révoqué »), « Créer un accès » (fenêtre : choix Claude Code ou Codex), puis fenêtre « Copie ton jeton maintenant » avec le jeton, la commande `claude mcp add` prête à copier et « Il ne sera plus affiché » ; « Révoquer » avec confirmation -- interface.
+- [x] `e2e/agents.spec.ts` -- créer un accès, appeler `/mcp` avec le jeton (`list_cvs` répond), révoquer, l’appel suivant reçoit 401 -- vérification du ticket de bout en bout.
 
 **Acceptance Criteria:**
 - WHEN Alexandre crée un accès, the system shall afficher le jeton une seule fois et ne plus jamais le renvoyer par l’API.
