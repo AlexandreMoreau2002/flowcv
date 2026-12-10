@@ -68,7 +68,10 @@ button { cursor: pointer; }
 .copy-line { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sf2); }
 .setup-steps { display: grid; gap: 14px; margin: 0; padding-left: 22px; list-style: decimal; }
 .setup-steps li::marker { color: var(--mut); font-weight: 600; }
-.setup-steps .copy-line code { white-space: pre-wrap; }
+.setup-steps { gap: 10px; }
+.copy-block { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sf2); }
+.copy-block pre { margin: 0; overflow-x: auto; font: 12px/1.6 "JetBrains Mono", monospace; color: var(--mut); }
+.copy-block .btn { justify-self: start; }
 .setup-steps li { display: grid; gap: 8px; padding-left: 4px; }
 .setup-token summary { cursor: pointer; color: var(--mut); font-size: 13px; }
 .setup-token .copy-line { margin-top: 8px; }

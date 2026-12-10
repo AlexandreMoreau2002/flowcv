@@ -36,7 +36,13 @@ function setupMessage(client: AgentClient, token: string, mcpUrl: string) {
   return `Branche le serveur MCP flowcv à ${client} pour tous mes projets. Lance exactement cette commande dans un terminal, puis vérifie avec \`${check}\` et dis-moi si flowcv est bien enregistré :\n\n${setupCommand(client, token, mcpUrl)}`
 }
 
-const APP_NAME: Record<AgentClient, string> = { 'Claude Code': 'l’app Claude (onglet Code)', Codex: 'l’app Codex' }
+const APP_NAME: Record<AgentClient, string> = { 'Claude Code': 'l’app Claude, onglet Code', Codex: 'l’app Codex' }
+
+function setupPreview(client: AgentClient, token: string, mcpUrl: string) {
+  const masked = `${token.slice(0, 8)}…`
+  if (client === 'Codex') return `[mcp_servers.flowcv]\nurl = "${mcpUrl}"\nhttp_headers = { Authorization = "Bearer ${masked}" }`
+  return `claude mcp add --scope user --transport http \\\n  flowcv ${mcpUrl} \\\n  --header "Authorization: Bearer ${masked}"`
+}
 
 export function AgentAccess() {
   const queryClient = useQueryClient()
@@ -151,18 +157,20 @@ export function AgentAccess() {
       )}
       {created && (
         <Modal onClose={() => setCreated(null)} title={`Branche ${created.access.client} à flowcv`}>
-          <p className="mut">Fais-le maintenant : le message contient ton jeton, qui ne sera plus affiché après cette fenêtre.</p>
+          <p className="mut">Le jeton ne sera plus affiché après cette fenêtre.</p>
           <ol className="setup-steps">
             <li>
-              <span>Copie ce message et colle-le dans une conversation de {APP_NAME[created.access.client]}. L’agent lance la commande et te confirme que flowcv est branché.</span>
-              <div className="copy-line"><code>{message}</code><button className="btn sm" onClick={() => copy(message)} type="button">Copier</button></div>
+              <span>Colle ce message dans une conversation de {APP_NAME[created.access.client]}.</span>
+              <div className="copy-block">
+                <pre>{setupPreview(created.access.client, created.token, created.mcpUrl)}</pre>
+                <button className="btn sm" onClick={() => copy(message)} type="button">Copier le message</button>
+              </div>
             </li>
-            <li>Ouvre une nouvelle conversation : un agent ne voit flowcv qu’au démarrage.</li>
-            <li>Demande « Liste mes CV flowcv. » La première fois, l’app te demande d’autoriser l’outil flowcv.</li>
+            <li>Ouvre une nouvelle conversation.</li>
+            <li>Demande « Liste mes CV flowcv. »</li>
           </ol>
-          <p className="mut">Le jeton reste dans cette conversation. Si tu la partages, révoque l’accès ici et crée-en un autre.</p>
           <details className="setup-token">
-            <summary>Afficher le jeton seul</summary>
+            <summary>Afficher le jeton</summary>
             <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
           </details>
           <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">C’est fait</button></div>
