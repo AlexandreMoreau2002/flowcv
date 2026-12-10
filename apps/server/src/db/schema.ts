@@ -1,11 +1,21 @@
-import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   createdAt: text('created_at').notNull()
+})
+
+export const agentTokens = sqliteTable('agent_tokens', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  client: text('client').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  createdAt: text('created_at').notNull(),
+  lastUsedAt: text('last_used_at'),
+  revokedAt: text('revoked_at')
 })
 
 export const sessions = sqliteTable('sessions', {
@@ -68,9 +78,10 @@ export const exports = sqliteTable('exports', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications, exports }
+export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens }
 
 export type User = typeof users.$inferSelect
+export type AgentToken = typeof agentTokens.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Cv = typeof cvs.$inferSelect
 export type Revision = typeof revisions.$inferSelect
