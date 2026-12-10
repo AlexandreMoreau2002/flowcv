@@ -2,9 +2,9 @@
 
 ## Prérequis
 
-- `npm run dev` lancé (web sur http://localhost:5173, serveur et MCP sur http://localhost:8787).
+- `npm run dev` lancé (web sur http://localhost:5173, serveur et MCP sur http://localhost:8787). L’adresse MCP donnée aux agents vient de `FLOWCV_MCP_URL` (par défaut `http://localhost:<FLOWCV_PORT>/mcp`).
 - Compte fictif : `camille.demo@exemple.fr` / `demo-camille` (seed). Second compte : `louis.demo@exemple.fr` / `demo-louis`.
-- L’app Claude (onglet Code), et l’app Codex si tu veux tester les deux. Une seule commande à coller dans l’app Terminal pour chacune.
+- L’app Claude (onglet Code), et l’app Codex si tu veux tester les deux. Un seul message à coller dans une conversation pour chacune.
 - Tu peux jouer `http/e03-agents.http` (REST Client) pour vérifier l’API sans agent.
 
 ## Scénario 1 · Créer un accès et brancher l’app Claude
@@ -13,8 +13,8 @@
 2. La carte « Accès des agents » affiche « Aucun accès agent ».
 3. « Créer un accès » → choisis « Claude Code » → « Créer l’accès ».
 4. La fenêtre « Branche Claude Code à flowcv » donne trois étapes. Suis-les :
-   - copie la commande, colle-la dans l’app Terminal, Entrée ;
-   - dans l’app Claude, onglet Code, ouvre une nouvelle session ;
+   - copie le message et colle-le dans une conversation de l’app Claude (onglet Code) : l’agent lance la commande et confirme que flowcv est enregistré ;
+   - ouvre une nouvelle conversation ;
    - demande « Liste mes CV flowcv. »
 5. « C’est fait », puis recharge la page : la ligne « Claude Code » est là, et le jeton n’apparaît plus nulle part.
 
@@ -39,8 +39,8 @@
 
 ## Scénario 5 · L’app Codex
 
-1. Page Compte → « Créer un accès » → « Codex ». La fenêtre « Branche Codex à flowcv » donne une commande qui ajoute flowcv à `~/.codex/config.toml`.
-2. Colle-la dans l’app Terminal, puis quitte l’app Codex (⌘Q) et relance-la. Demande « Liste mes CV flowcv. »
+1. Page Compte → « Créer un accès » → « Codex ». La fenêtre « Branche Codex à flowcv » donne un message dont la commande ajoute flowcv à `~/.codex/config.toml`.
+2. Colle-le dans une conversation de l’app Codex, puis ouvre une nouvelle conversation (relance l’app si flowcv n’y apparaît pas). Demande « Liste mes CV flowcv. »
 3. Refais le scénario 4.2 avec Codex : la révision est signée « Codex » dans l’historique.
 
 ## Scénario 6 · Révoquer
