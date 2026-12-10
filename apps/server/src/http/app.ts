@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { Hono } from 'hono'
 import { config } from '../config'
-import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv } from '../domain/cvs'
 import type { Context } from 'hono'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
+import { saveRevisionWithStatus } from '../domain/revisions'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { getSessionUser, login, logout, signup } from '../domain/auth'
+import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 
 const SESSION_COOKIE = 'flowcv_session'
 const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login'])
@@ -28,6 +29,19 @@ const duplicateInput = z.object({
     link: z.string().optional(),
     text: z.string().trim().min(1, 'Le texte de l’offre est obligatoire')
   }).optional()
+})
+
+const revisionInput = z.object({
+  baseRevisionId: z.string().min(1),
+  document: z.unknown(),
+  idempotencyKey: z.string().min(1).max(100).optional()
+})
+
+const applicationInput = z.object({
+  company: z.string().optional(),
+  role: z.string().optional(),
+  link: z.string().optional(),
+  text: z.string().trim().min(1, 'Le texte de l’offre est obligatoire')
 })
 
 const errorStatuses = {
@@ -107,6 +121,20 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
     const { title } = await parseBody(c, titleInput)
     return c.json({ cv: renameCv(database, c.get('user'), c.req.param('id'), title) })
   })
+  app.post('/api/cvs/:id/revisions', async (c) => {
+    const input = await parseBody(c, revisionInput)
+    const result = saveRevisionWithStatus(database, c.get('user'), c.req.param('id'), {
+      ...input,
+      author: 'user',
+      via: 'Éditeur web',
+      label: 'Modifications dans l’éditeur'
+    })
+    return c.json({ cv: result.cv }, result.replayed ? 200 : 201)
+  })
+  app.put('/api/cvs/:id/application', async (c) => {
+    const input = await parseBody(c, applicationInput)
+    return c.json({ cv: setApplication(database, c.get('user'), c.req.param('id'), input) })
+  })
   app.delete('/api/cvs/:id', (c) => {
     deleteCv(database, c.get('user'), c.req.param('id'))
     return c.body(null, 204)
@@ -114,7 +142,7 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {
-      const body = { error: { code: error.code, message: error.message } }
+      const body = { error: { code: error.code, message: error.message }, ...error.details }
       return c.json(body, errorStatuses[error.code])
     }
     const body = { error: { code: 'INTERNAL', message: 'Une erreur interne est survenue' } }

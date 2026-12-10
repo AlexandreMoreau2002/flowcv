@@ -1,6 +1,6 @@
 import { DomainError } from './errors'
-import { randomUUID } from 'node:crypto'
 import type { AuthUser } from './auth'
+import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import type { AppDatabase } from '../db/database'
 import { applications, cvs, revisions } from '../db/schema'
@@ -35,8 +35,8 @@ function findCv(db: AppDatabase, user: AuthUser, id: string) {
   return cv
 }
 
-function toCvDto(db: AppDatabase, cv: typeof cvs.$inferSelect) {
-  const revision = db.select().from(revisions).where(eq(revisions.id, cv.currentRevisionId ?? '')).get()
+function toCvDto(db: AppDatabase, cv: typeof cvs.$inferSelect, revisionId = cv.currentRevisionId) {
+  const revision = db.select().from(revisions).where(and(eq(revisions.id, revisionId ?? ''), eq(revisions.cvId, cv.id))).get()
   if (!revision) throw new Error(`Current revision for CV ${cv.id} is missing`)
   const application = db.select().from(applications).where(eq(applications.cvId, cv.id)).get()
 
@@ -78,6 +78,38 @@ export function listCvs(db: AppDatabase, user: AuthUser) {
 
 export function getCv(db: AppDatabase, user: AuthUser, id: string) {
   return toCvDto(db, findCv(db, user, id))
+}
+
+export function getCvAtRevision(db: AppDatabase, user: AuthUser, id: string, revisionId: string) {
+  return toCvDto(db, findCv(db, user, id), revisionId)
+}
+
+export function setApplication(db: AppDatabase, user: AuthUser, id: string, input: ApplicationInput) {
+  const cv = findCv(db, user, id)
+  const text = input.text.trim()
+  if (!text) throw new DomainError('VALIDATION', 'Le texte de l’offre est obligatoire')
+
+  const createdAt = now()
+  db.insert(applications).values({
+    id: randomUUID(),
+    cvId: cv.id,
+    ownerId: user.id,
+    company: input.company?.trim() || null,
+    role: input.role?.trim() || null,
+    link: input.link?.trim() || null,
+    text,
+    createdAt
+  }).onConflictDoUpdate({
+    target: applications.cvId,
+    set: {
+      company: input.company?.trim() || null,
+      role: input.role?.trim() || null,
+      link: input.link?.trim() || null,
+      text
+    }
+  }).run()
+
+  return getCv(db, user, cv.id)
 }
 
 export function createCv(db: AppDatabase, user: AuthUser) {
