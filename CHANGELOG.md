@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v1.1.0 · 10 décembre 2026
+
+Mise en production de flowcv (passe 5) sur https://flowcv.51.178.37.35.nip.io.
+
+### Passe 5 · Déploiement
+- Images Docker du serveur et de l’app web (nginx), compose Dokploy et script `scripts/deploy-prod.sh`.
+- Le serveur écoute sur `FLOWCV_HOST` ; le cookie de session est `Secure` en HTTPS.
+- Smoke test en production : inscription, CV, export PDF, jeton agent, MCP `initialize` puis `list_cvs`.
+- Documentation dans `docs/e05-deploiement/`.
+
 ## v1.0.0 · 10 décembre 2026
 
 Première version complète de flowcv, terminée et vérifiée en local (passes 1 à 4 du PRD). Le déploiement sur le serveur d’Alexandre fait l’objet de la passe 5.
