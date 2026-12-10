@@ -140,7 +140,8 @@ describe('auth API', () => {
       headers: { cookie: session, ...jsonHeaders },
       body: JSON.stringify({ client: 'Claude Code' })
     })
-    const createdBody = await created.json() as { access: { id: string }; token: string }
+    const createdBody = await created.json() as { access: { id: string }; token: string; mcpUrl: string }
+    expect(createdBody.mcpUrl).toMatch(/\/mcp$/)
     const listed = await app.request('/api/agent-tokens', { headers: { cookie: session } })
     const listBody = await listed.json() as { accesses: Array<Record<string, unknown>> }
     const revoked = await app.request(`/api/agent-tokens/${createdBody.access.id}/revoke`, {

@@ -127,7 +127,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   app.get('/api/agent-tokens', (c) => c.json({ accesses: listAgentTokens(database, c.get('user')) }))
   app.post('/api/agent-tokens', async (c) => {
     const { client } = await parseBody(c, agentTokenInput)
-    return c.json(createAgentToken(database, c.get('user'), client), 201)
+    return c.json({ ...createAgentToken(database, c.get('user'), client), mcpUrl: config.mcpUrl }, 201)
   })
   app.post('/api/agent-tokens/:id/revoke', (c) => {
     const access = revokeAgentToken(database, c.get('user'), c.req.param('id'))

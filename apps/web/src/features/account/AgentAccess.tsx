@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AgentAccess as AgentAccessType, AgentClient } from '../../lib/types'
 
 type AccessResponse = { accesses: AgentAccessType[] }
-type CreatedAccess = { token: string; access: AgentAccessType }
+type CreatedAccess = { token: string; access: AgentAccessType; mcpUrl: string }
 
 const clients: AgentClient[] = ['Claude Code', 'Codex']
 
@@ -23,20 +23,20 @@ function accessDate(access: AgentAccessType) {
   return access.lastUsedAt ? `Dernière utilisation : ${formatDate(access.lastUsedAt)}` : 'Jamais utilisé'
 }
 
-const MCP_URL = 'http://localhost:8787/mcp'
-
-function setupCommand(client: AgentClient, token: string) {
+function setupCommand(client: AgentClient, token: string, mcpUrl: string) {
   if (client === 'Codex') {
-    const block = `\\n[mcp_servers.flowcv]\\nurl = "${MCP_URL}"\\nhttp_headers = { Authorization = "Bearer ${token}" }\\n`
+    const block = `\\n[mcp_servers.flowcv]\\nurl = "${mcpUrl}"\\nhttp_headers = { Authorization = "Bearer ${token}" }\\n`
     return `mkdir -p ~/.codex && touch ~/.codex/config.toml && sed -i '' -e '/^\\[mcp_servers\\.flowcv\\]$/{N;N;d;}' ~/.codex/config.toml && printf '${block}' >> ~/.codex/config.toml`
   }
-  return `claude mcp remove --scope user flowcv 2>/dev/null; claude mcp add --scope user --transport http flowcv ${MCP_URL} --header "Authorization: Bearer ${token}"`
+  return `claude mcp remove --scope user flowcv 2>/dev/null; claude mcp add --scope user --transport http flowcv ${mcpUrl} --header "Authorization: Bearer ${token}"`
 }
 
-const SETUP_STEPS: Record<AgentClient, { app: string, restart: string }> = {
-  'Claude Code': { app: 'Claude Code', restart: 'Dans l’app Claude, onglet Code, ouvre une nouvelle session : celles déjà ouvertes ne voient pas flowcv.' },
-  Codex: { app: 'Codex', restart: 'Quitte l’app Codex (⌘Q) et relance-la pour qu’elle relise ses réglages.' }
+function setupMessage(client: AgentClient, token: string, mcpUrl: string) {
+  const check = client === 'Codex' ? 'codex mcp list' : 'claude mcp get flowcv'
+  return `Branche le serveur MCP flowcv à ${client} pour tous mes projets. Lance exactement cette commande dans un terminal, puis vérifie avec \`${check}\` et dis-moi si flowcv est bien enregistré :\n\n${setupCommand(client, token, mcpUrl)}`
 }
+
+const APP_NAME: Record<AgentClient, string> = { 'Claude Code': 'l’app Claude (onglet Code)', Codex: 'l’app Codex' }
 
 export function AgentAccess() {
   const queryClient = useQueryClient()
@@ -89,7 +89,7 @@ export function AgentAccess() {
   if (query.isPending) return visible ? <SkeletonCard /> : null
   if (query.isError) return <PageError retry={() => query.refetch()} />
 
-  const command = created ? setupCommand(created.access.client, created.token) : ''
+  const message = created ? setupMessage(created.access.client, created.token, created.mcpUrl) : ''
   return (
     <section aria-busy={query.isFetching} className="card agent-access">
       <div className="agent-heading">
@@ -151,15 +151,16 @@ export function AgentAccess() {
       )}
       {created && (
         <Modal onClose={() => setCreated(null)} title={`Branche ${created.access.client} à flowcv`}>
-          <p className="mut">Fais-le maintenant : la commande contient ton jeton, qui ne sera plus affiché après cette fenêtre.</p>
+          <p className="mut">Fais-le maintenant : le message contient ton jeton, qui ne sera plus affiché après cette fenêtre.</p>
           <ol className="setup-steps">
             <li>
-              <span>Ouvre l’app Terminal (⌘ Espace, tape « Terminal »), colle cette commande et appuie sur Entrée. Elle enregistre flowcv dans les réglages de {SETUP_STEPS[created.access.client].app}.</span>
-              <div className="copy-line"><code>{command}</code><button className="btn sm" onClick={() => copy(command)} type="button">Copier</button></div>
+              <span>Copie ce message et colle-le dans une conversation de {APP_NAME[created.access.client]}. L’agent lance la commande et te confirme que flowcv est branché.</span>
+              <div className="copy-line"><code>{message}</code><button className="btn sm" onClick={() => copy(message)} type="button">Copier</button></div>
             </li>
-            <li>{SETUP_STEPS[created.access.client].restart}</li>
+            <li>Ouvre une nouvelle conversation : un agent ne voit flowcv qu’au démarrage.</li>
             <li>Demande « Liste mes CV flowcv. » La première fois, l’app te demande d’autoriser l’outil flowcv.</li>
           </ol>
+          <p className="mut">Le jeton reste dans cette conversation. Si tu la partages, révoque l’accès ici et crée-en un autre.</p>
           <details className="setup-token">
             <summary>Afficher le jeton seul</summary>
             <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
