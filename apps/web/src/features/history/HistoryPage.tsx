@@ -1,19 +1,21 @@
-import { useState } from 'react'
 import { api } from '../../lib/api'
+import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { CvNotFound } from '../cv/CvNotFound'
 import { useToast } from '../../components/Toast'
 import { RevisionCompare } from './RevisionCompare'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
-import { Link, Navigate, useParams } from 'react-router'
 import { authorName, formatLongDate } from '../../lib/format'
 import { isNotFound, isUnauthorized } from '../../lib/errors'
 import type { CvSummary, RevisionListItem } from '../../lib/types'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export function HistoryPage() {
   const { id = '' } = useParams()
+  const [searchParams] = useSearchParams()
+  const targetRevisionId = searchParams.get('revision')
   const toast = useToast()
   const queryClient = useQueryClient()
   const [compared, setCompared] = useState<string[]>([])
@@ -49,6 +51,11 @@ export function HistoryPage() {
     }
   })
 
+  useEffect(() => {
+    if (!targetRevisionId) return
+    document.getElementById(`revision-${targetRevisionId}`)?.scrollIntoView({ block: 'center' })
+  }, [targetRevisionId, history.data])
+
   const error = cv.error ?? history.error
   if (isUnauthorized(error)) return <Navigate replace to="/connexion" />
   if (isNotFound(error)) return <CvNotFound />
@@ -56,6 +63,8 @@ export function HistoryPage() {
   if (cv.isPending || history.isPending) return <div aria-busy="true" className="wrap"><div className="sk-block" style={{ height: 320 }} /></div>
 
   const revisions = history.data.revisions
+
+
   const toggle = (revisionId: string) => setCompared((current) => (
     current.includes(revisionId) ? current.filter((value) => value !== revisionId) : [...current, revisionId].slice(-2)
   ))
@@ -76,7 +85,7 @@ export function HistoryPage() {
       <div className="hist">
         <ol aria-label="Révisions" className="revs">
           {revisions.map((revision) => (
-            <li className={`rev ${compared.includes(revision.id) ? 'sel' : ''}`} key={revision.id}>
+            <li aria-current={revision.id === targetRevisionId ? 'true' : undefined} className={`rev ${compared.includes(revision.id) ? 'sel' : ''} ${revision.id === targetRevisionId ? 'highlight' : ''}`} id={`revision-${revision.id}`} key={revision.id}>
               <span className={`av ${revision.author === 'agent' ? 'ag' : ''}`}><Icon name={revision.author === 'agent' ? 'spark' : 'edit'} size={16} /></span>
               <div>
                 <div><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">Actuelle</span>}</div>
