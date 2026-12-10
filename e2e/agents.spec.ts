@@ -83,11 +83,11 @@ test('crée, retouche et ouvre une révision agent par MCP', async ({ page, requ
 
   expect(saved.status()).toBe(200)
   expect(savedPayload.revision).toMatchObject({ via: 'Claude Code', label: 'Nom ajusté par l’agent' })
+  expect(savedPayload.links.revision).toMatch(new RegExp(`/cv/${createdCv.cv.id}/revisions/`))
   await page.goto(savedPayload.links.revision)
-  const revisionRow = page.locator('[aria-current="true"]')
-  await expect(revisionRow).toBeVisible()
-  await expect(revisionRow).toContainText('Claude Code')
-  await expect(revisionRow).toContainText('Nom ajusté par l’agent')
+  const change = page.getByRole('region', { name: 'Ce qui a changé' })
+  await expect(change).toContainText('Claude Code')
+  await expect(change).toContainText('Nom ajusté par l’agent')
 
   await page.goto('/compte')
   await page.getByRole('button', { name: 'Révoquer' }).click()
