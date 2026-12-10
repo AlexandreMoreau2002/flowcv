@@ -6,10 +6,10 @@ import { fontCss } from '../render/fonts'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
-import { saveRevisionWithStatus } from '../domain/revisions'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { exportRevision, readExportFile } from '../domain/exports'
 import { getSessionUser, login, logout, signup } from '../domain/auth'
+import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 
 const SESSION_COOKIE = 'flowcv_session'
@@ -38,6 +38,10 @@ const revisionInput = z.object({
   baseRevisionId: z.string().min(1),
   document: z.unknown(),
   idempotencyKey: z.string().min(1).max(100).optional()
+})
+
+const restoreRevisionInput = z.object({
+  baseRevisionId: z.string().min(1)
 })
 
 const applicationInput = z.object({
@@ -140,6 +144,13 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
       label: 'Modifications dans l’éditeur'
     })
     return c.json({ cv: result.cv }, result.replayed ? 200 : 201)
+  })
+  app.get('/api/cvs/:id/revisions', (c) => c.json({ revisions: listRevisions(database, c.get('user'), c.req.param('id')) }))
+  app.get('/api/cvs/:id/revisions/:revisionId', (c) => c.json({ revision: getRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId')) }))
+  app.post('/api/cvs/:id/revisions/:revisionId/restore', async (c) => {
+    const input = await parseBody(c, restoreRevisionInput)
+    const cv = restoreRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), input)
+    return c.json({ cv }, 201)
   })
   app.post('/api/cvs/:id/revisions/:revisionId/export', async (c) => {
     const result = await exportRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), exportDependencies)
