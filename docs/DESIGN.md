@@ -121,6 +121,7 @@ Toujours dans cet ordre : un dessin léger (pastille `--acs` 48 px avec une icô
 | Historique sans révision | Colonne de l’historique | Icône historique, « Pas encore de révision », phrase sur comparer et restaurer, bouton secondaire « Retour à l’éditeur ». |
 | Aucune offre liée | Onglet Offre d’une variante | Icône lien, « Aucune offre liée », phrase sur l’usage par l’agent, bouton secondaire « Lier une offre ». Sur la carte de CV, une simple ligne « Aucune offre » en `--mut`. Jamais sur le CV de base. |
 | Résultat de recherche vide | Recherche de la bibliothèque | Sans dessin : le champ reste visible au-dessus, titre « Aucun CV pour « saisie » », conseil de recherche, bouton secondaire « Effacer la recherche ». Le nombre de résultats est annoncé en `role="status"`. |
+| Aucun accès agent | Carte « Accès des agents », page Compte | Pastille `--acs` 48 px avec l’étincelle `--mut`, « Aucun accès agent », phrase sur ce que l’agent pourra faire. L’action reste « Créer un accès » dans l’en-tête de la carte. |
 
 ### Indicateur de robustesse du mot de passe
 
@@ -152,6 +153,19 @@ Sous le champ « Mot de passe » de l’inscription (et du changement de mot de 
 | Page Historique | Historique | En-tête : retour, titre Josefin « Historique », « titre · N révisions », bouton « Ouvrir dans l’éditeur ». Deux colonnes (420 px et le reste, une seule sous 980 px). |
 | Carte de révision | Historique | Carte `--sf`, rayon 14, ombre `--sh1` : rond d’auteur (crayon, étincelle pour l’agent), `rN` mono et puce « Actuelle », libellé en gras, « auteur · canal · date ». Actions sur une ligne : case « Comparer rN » (18 px, accent umber), « PDF » fantôme, « Restaurer » secondaire (absent sur l’actuelle). Sélectionnée : filet `--ac` et halo `--acs` de 4 px. |
 | Comparaison | Historique | Les deux feuilles côte à côte, la plus ancienne à gauche (l’une sous l’autre sur téléphone). Carte « Mise en page » : une ligne par réglage modifié, valeur mono `a → b`, ou « Aucun réglage modifié. ». « Contenu · N lignes modifiées » : bloc mono `--sf2`, ajout sur fond `--ok` à 13 % avec `+`, retrait barré sur fond rouge pâle avec `−`, lignes identiques regroupées en italique `--mut`. Sans sélection : « Coche deux révisions pour les comparer. ». |
+
+## Écrans de la passe 3 (page Compte, accès des agents)
+
+La page Compte ne porte pour l’instant que la carte « Accès des agents » ; profil, mot de passe et sources viendront avec E04.
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Lien « Compte » | En-tête | Lien de navigation à côté de la bibliothèque, même style que les autres liens d’en-tête. |
+| Carte « Accès des agents » | Compte | Carte `--sf`, titre Josefin « Accès des agents », phrase `--mut` « Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton. », bouton principal « Créer un accès » à droite. Lignes séparées par un filet `--line` : nom du client en gras, puis « Créé le … · Dernière utilisation : … » (ou « Jamais utilisé », « Accès révoqué ») en `--mut`, bouton « Révoquer » sur les accès actifs. Chargement : squelette de carte ; erreur : bloc « Réessayer ». |
+| Fenêtre « Créer un accès agent » | Compte | Modale rayon 22 : deux choix pleine largeur, Claude Code et Codex ; le choix actif prend le filet `--ac` et le halo `--acs` de 4 px. Bouton principal « Créer l’accès ». |
+| Fenêtre « Copie ton jeton maintenant » | Compte | Rappel `--mut` « Il ne sera plus affiché après cette fenêtre. », puis deux lignes à copier (fond `--sf2`, filet `--line`, rayon 12, mono 13 px, bouton `sm` « Copier ») : le jeton, puis la commande d’installation propre au client (`claude mcp add …` ou `export FLOWCV_TOKEN=… && codex mcp add …`). Pour Codex, une phrase rappelle de garder la variable dans le terminal qui lance Codex. Un seul bouton « J’ai copié le jeton ». |
+| Fenêtre « Révoquer l’accès … ? » | Compte | « L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès. », boutons « Annuler » et « Révoquer » (sombre `--ink`). Toast de succès « Accès révoqué ». |
+| Révision ouverte depuis un lien | Historique | Avec `?revision=<id>`, la carte de révision défile au centre et prend un filet `--act` de 2 px et le halo `--acs` de 4 px ; `aria-current="true"`. La carte d’une révision d’agent montre l’étincelle et « Claude Code » ou « Codex » comme canal. |
 
 ## Accents du CV
 
