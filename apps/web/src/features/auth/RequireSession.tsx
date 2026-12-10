@@ -20,5 +20,5 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   if (isUnauthorized(query.error)) return <Navigate replace to="/connexion" />
   if (query.isError) return <PageError retry={() => query.refetch()} />
 
-  return <Shell>{children}</Shell>
+  return <Shell user={query.data.user}>{children}</Shell>
 }

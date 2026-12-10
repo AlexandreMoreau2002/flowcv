@@ -1,6 +1,6 @@
 import type { CvDocument } from '@flowcv/cv'
 
-export type User = { id: string; email: string }
+export type User = { id: string; email: string; name: string | null }
 
 export type AgentClient = 'Claude Code' | 'Codex'
 

@@ -94,7 +94,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {isSignup ? 'Créer mon compte' : 'Se connecter'}
           </button>
           <div className="auth-links">
-            {!isSignup && <a href="#connexion">Mot de passe oublié</a>}
+            {!isSignup && <Link to="/mot-de-passe-oublie">Mot de passe oublié</Link>}
             {isSignup
               ? <Link to="/connexion">Se connecter</Link>
               : <Link to="/inscription">Créer un compte</Link>}

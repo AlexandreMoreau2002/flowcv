@@ -1,4 +1,5 @@
 import { api } from '../lib/api'
+import type { User } from '../lib/types'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 
 function LogoutIcon() {
@@ -15,7 +16,7 @@ function LogoutIcon() {
   )
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, user }: { children: React.ReactNode; user: User }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const inLibrary = pathname.startsWith('/bibliotheque') || pathname.startsWith('/cv/')
@@ -36,6 +37,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">Compte</NavLink>
         </nav>
         <span className="grow" />
+        <span className="top-user">{user.name ?? user.email}</span>
         <button className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
           Se déconnecter
