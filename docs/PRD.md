@@ -98,6 +98,8 @@ Le choix proposé pour la première version est de garder la conversation dans C
 4. **Tests** — vérifier les parcours sur ordinateur et téléphone, la séparation entre comptes, la restauration d’une révision et le rendu PDF. Rejouer le scénario de candidature dans chacun des deux environnements cloud.
 5. **Déploiement** — publier sur le serveur d’Alexandre, configurer le domaine et les accès des agents, puis vérifier depuis le téléphone qu’un CV de test peut être créé, retrouvé et téléchargé.
 
+**Décision du 10 décembre 2026 : tout en local jusqu’à la fin de la passe 4.** Le produit se termine sur le Mac d’Alexandre : app web, serveur, MCP et agents de l’app Claude (onglet Code) ou de l’app Codex, branchés sur `localhost`. L’étape 5, le déploiement sur le serveur d’Alexandre et l’accès depuis les sessions cloud et le téléphone, vient après la passe 4. Le code y est préparé : `FLOWCV_WEB_URL` et `FLOWCV_MCP_URL` donneront les adresses publiques.
+
 **Brief de maquette pour Claude.** Avec des données fictives, relier la connexion, la bibliothèque, l’éditeur avec aperçu A4, l’historique avec comparaison et restauration, le téléchargement et les réglages du compte. Montrer la bibliothèque vide puis remplie. Sur téléphone, rendre le trajet « ouvrir le brouillon de l’agent → relire → récupérer le PDF » directement testable dans l’artefact.
 
 ### Objectifs d’apprentissage d’Alexandre
