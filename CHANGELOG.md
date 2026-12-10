@@ -1,0 +1,33 @@
+# Journal des versions
+
+## v1.0.0 · 10 décembre 2026
+
+Première version complète de flowcv, terminée et vérifiée en local (passes 1 à 4 du PRD). Le déploiement sur le serveur d’Alexandre fait l’objet de la passe 5.
+
+### Passe 1 · Socle
+- Monorepo npm : schéma CV partagé (`packages/cv`), serveur Hono et SQLite (`apps/server`), app React (`apps/web`).
+- Comptes, sessions et séparation stricte entre comptes : un CV d’un autre compte répond « introuvable ».
+- Bibliothèque : créer, renommer, dupliquer et supprimer des CV, le CV de base et ses variantes par candidature.
+
+### Passe 2 · Cœur
+- Éditeur avec aperçu fidèle au gabarit partagé.
+- Historique des révisions : parcourir, comparer deux révisions, restaurer.
+- Export PDF figé par révision, avec empreinte SHA-256 et texte extrait pour vérifier l’ordre de lecture.
+
+### Passe 3 · Agents
+- Jetons agents révocables pour Claude Code et Codex, gérés depuis la page Compte.
+- Serveur MCP : lire la bibliothèque, créer, retoucher et exporter des CV ; chaque révision est signée par son agent.
+- Branchement guidé des apps Claude et Codex par un message à coller, adresse lue dans `FLOWCV_MCP_URL`.
+- Skill de candidature branché sur le MCP local.
+
+### Passe 4 · Finitions
+- Profil et mot de passe modifiables ; un changement de mot de passe ferme les autres sessions.
+- Récupération d’accès par lien à usage unique, affiché dans la console du serveur local.
+- Page d’une révision lisible sur téléphone, avec retour à la page après connexion ; les liens des agents y mènent.
+- `npm run dev:lan` pour tester depuis un téléphone sur le Wi-Fi.
+- Parcours complet rejoué de bout en bout en e2e, comme un agent MCP.
+- Texte extrait du PDF : les mots d’une même ligne restent ensemble.
+
+### Limites connues
+- L’éditeur ne donne pas accès à l’historique sous 640 px ; la page révision couvre la consultation sur téléphone.
+- Aucun envoi d’e-mail : le lien de récupération s’affiche dans la console du serveur.
