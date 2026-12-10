@@ -115,12 +115,12 @@ describe('MCP server', () => {
   it('creates a CV and a variant with links and revision summaries', async () => {
     const { app, access, camilleCv } = setup()
     const created = await mcp(app, access.token, { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'create_cv', arguments: { title: 'CV fictif agent' } } })
-    const createdPayload = JSON.parse(created.body.result.content[0].text) as { cv: { id: string; title: string }; revision: { number: number }; links: { revision: string } }
+    const createdPayload = JSON.parse(created.body.result.content[0].text) as { cv: { id: string; title: string }; revision: { id: string; number: number }; links: { revision: string } }
     const variant = await mcp(app, access.token, { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'create_variant', arguments: { sourceCvId: camilleCv.id, title: 'Variante fictive', application: { company: 'Entreprise exemple', role: 'Développeur', text: 'Offre fictive' } } } })
     const variantPayload = JSON.parse(variant.body.result.content[0].text) as { cv: { kind: string; title: string }; revision: { number: number } }
 
     expect(createdPayload).toMatchObject({ cv: { title: 'CV fictif agent' }, revision: { number: 1 } })
-    expect(createdPayload.links.revision).toContain('/historique?revision=')
+    expect(createdPayload.links.revision).toBe(`http://localhost:5173/cv/${createdPayload.cv.id}/revisions/${createdPayload.revision.id}`)
     expect(variantPayload).toMatchObject({ cv: { kind: 'variant', title: 'Variante fictive' }, revision: { number: 1 } })
   })
 
@@ -130,13 +130,13 @@ describe('MCP server', () => {
     const payload = JSON.parse(current.body.result.content[0].text) as { document: Record<string, unknown>; revision: { id: string } }
     const document = { ...payload.document, header: { ...(payload.document.header as Record<string, string>), role: 'Rôle fictif déplacé' } }
     const saved = await mcp(app, access.token, { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: payload.revision.id, document, label: 'Section déplacée' } } })
-    const savedPayload = JSON.parse(saved.body.result.content[0].text) as { revision: { number: number; author: string; via: string; label: string }; links: { revision: string } }
+    const savedPayload = JSON.parse(saved.body.result.content[0].text) as { revision: { id: string; number: number; author: string; via: string; label: string }; links: { revision: string } }
     const invalid = await mcp(app, access.token, { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: savedPayload.revision.number.toString(), document: {}, label: 'Document invalide' } } })
     const stale = await mcp(app, access.token, { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'save_revision', arguments: { cvId: camilleCv.id, baseRevisionId: payload.revision.id, document, label: 'Base périmée' } } })
     const revisions = database.$client.prepare('SELECT id, number FROM revisions WHERE cv_id = ? ORDER BY number').all(camilleCv.id) as Array<{ id: string; number: number }>
 
     expect(savedPayload).toMatchObject({ revision: { number: 2, author: 'agent', via: 'Claude Code', label: 'Section déplacée' } })
-    expect(savedPayload.links.revision).toContain(savedPayload.revision.number.toString().length > 0 ? '/historique?revision=' : '')
+    expect(savedPayload.links.revision).toBe(`http://localhost:5173/cv/${camilleCv.id}/revisions/${savedPayload.revision.id}`)
     expect(invalid.body.result).toMatchObject({ isError: true, content: [{ text: 'Le document du CV est invalide' }] })
     expect(stale.body.result).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('Une autre session a enregistré une révision plus récente.') }] })
     expect(stale.body.result.content[0].text).toContain('Révision courante :')
@@ -150,7 +150,7 @@ describe('MCP server', () => {
 
     expect(payload.revision.number).toBe(1)
     expect(payload.links.pdf).toContain(`/api/cvs/${camilleCv.id}/revisions/${camilleCv.revision.id}/pdf`)
-    expect(payload.links.revision).toContain(`/historique?revision=${camilleCv.revision.id}`)
+    expect(payload.links.revision).toBe(`http://localhost:5173/cv/${camilleCv.id}/revisions/${camilleCv.revision.id}`)
   })
 
   it('rejects the next call after revocation', async () => {

@@ -30,7 +30,7 @@ function linkFor(webUrl: string, cvId: string) {
 }
 
 function revisionLinkFor(webUrl: string, cvId: string, revisionId: string) {
-  return `${linkFor(webUrl, cvId)}/historique?revision=${encodeURIComponent(revisionId)}`
+  return `${linkFor(webUrl, cvId)}/revisions/${encodeURIComponent(revisionId)}`
 }
 
 function pdfLinkFor(webUrl: string, cvId: string, revisionId: string) {
