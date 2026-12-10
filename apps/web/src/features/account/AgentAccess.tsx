@@ -23,6 +23,13 @@ function accessDate(access: AgentAccessType) {
   return access.lastUsedAt ? `Dernière utilisation : ${formatDate(access.lastUsedAt)}` : 'Jamais utilisé'
 }
 
+const MCP_URL = 'http://localhost:8787/mcp'
+
+function setupCommand(client: AgentClient, token: string) {
+  if (client === 'Codex') return `export FLOWCV_TOKEN=${token} && codex mcp add flowcv --url ${MCP_URL} --bearer-token-env-var FLOWCV_TOKEN`
+  return `claude mcp add --transport http flowcv ${MCP_URL} --header "Authorization: Bearer ${token}"`
+}
+
 export function AgentAccess() {
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -74,7 +81,7 @@ export function AgentAccess() {
   if (query.isPending) return visible ? <SkeletonCard /> : null
   if (query.isError) return <PageError retry={() => query.refetch()} />
 
-  const command = created ? `claude mcp add --transport http flowcv http://localhost:8787/mcp --header "Authorization: Bearer ${created.token}"` : ''
+  const command = created ? setupCommand(created.access.client, created.token) : ''
   return (
     <section aria-busy={query.isFetching} className="card agent-access">
       <div className="agent-heading">
@@ -139,6 +146,7 @@ export function AgentAccess() {
           <p className="mut">Il ne sera plus affiché après cette fenêtre.</p>
           <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
           <div className="copy-line"><code>{command}</code><button className="btn sm" onClick={() => copy(command)} type="button">Copier</button></div>
+          {created.access.client === 'Codex' && <p className="mut">Codex lit le jeton dans FLOWCV_TOKEN : garde cette variable dans le terminal qui lance Codex.</p>}
           <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">J’ai copié le jeton</button></div>
         </Modal>
       )}
