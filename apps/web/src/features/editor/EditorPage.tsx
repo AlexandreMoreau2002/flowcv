@@ -1,0 +1,125 @@
+import { OfferPanel } from './OfferPanel'
+import { LayoutPanel } from './LayoutPanel'
+import type { CvDocument } from '@flowcv/cv'
+import { Icon } from '../../components/Icon'
+import { ContentPanel } from './ContentPanel'
+import { Modal } from '../../components/Modal'
+import { Link, useNavigate } from 'react-router'
+import type { CvSummary } from '../../lib/types'
+import { useToast } from '../../components/Toast'
+import { CvPreview } from '../../components/CvPreview'
+import { authorName, formatShortDate } from '../../lib/format'
+import { SaveConflict, useSaveRevision } from './useSaveRevision'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+type Tab = 'contenu' | 'page' | 'offre'
+
+const TABS: [Tab, string][] = [['contenu', 'Contenu'], ['page', 'Mise en page'], ['offre', 'Offre']]
+
+export function EditorPage({ cv }: { cv: CvSummary }) {
+  const navigate = useNavigate()
+  const toast = useToast()
+  const save = useSaveRevision(cv.id)
+  // `saved` is the revision the draft started from; the query cache may move on.
+  const [saved, setSaved] = useState(cv)
+  const [draft, setDraft] = useState<CvDocument>(cv.document)
+  const [conflict, setConflict] = useState<CvSummary | null>(null)
+  const [tab, setTab] = useState<Tab>('contenu')
+  const [pages, setPages] = useState(1)
+  const [leaving, setLeaving] = useState(false)
+  const [generation, setGeneration] = useState(0)
+
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved.document), [draft, saved])
+  const update = useCallback((change: (document: CvDocument) => CvDocument) => setDraft(change), [])
+
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const submit = (base: CvSummary) => {
+    save.mutate({ baseRevisionId: base.revision.id, document: draft }, {
+      onSuccess: (next) => {
+        setSaved(next)
+        setDraft(next.document)
+        setConflict(null)
+        toast.success(`Révision ${next.revision.number} enregistrée`)
+      },
+      onError: (error) => {
+        if (error instanceof SaveConflict) return setConflict(error.current)
+        toast.error({ title: 'Révision non enregistrée', message: error.message, retry: () => submit(base) })
+      }
+    })
+  }
+
+  const reload = () => {
+    if (!conflict) return
+    setSaved(conflict)
+    setDraft(conflict.document)
+    setConflict(null)
+    setGeneration((value) => value + 1)
+  }
+
+  const revision = saved.revision
+
+  return (
+    <div className="editor">
+      <div className="edtop">
+        <button aria-label="Retour à la bibliothèque" className="ib" onClick={() => (dirty ? setLeaving(true) : navigate('/bibliotheque'))} type="button"><Icon name="back" /></button>
+        <div className="ttl grow">
+          <h1>{cv.title}</h1>
+          <span aria-live="polite" className="mut small">
+            {dirty
+              ? <span className="unsaved">Modifications non enregistrées</span>
+              : <><span className="mono">r{revision.number}</span> · {authorName(revision)} · {formatShortDate(revision.createdAt)}</>}
+          </span>
+        </div>
+        <button className="btn sm dark" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name="save" size={16} /> Enregistrer</button>
+      </div>
+
+      <div className="ed">
+        <aside aria-label="Panneau de l’éditeur" className="panel">
+          <div className="tabs" role="tablist">
+            {TABS.map(([key, label]) => (
+              <button aria-controls="editor-panel" aria-selected={tab === key} className={tab === key ? 'on' : ''} id={`tab-${key}`} key={key} onClick={() => setTab(key)} role="tab" type="button">{label}</button>
+            ))}
+          </div>
+          <div aria-labelledby={`tab-${tab}`} className="pbody" id="editor-panel" key={generation} role="tabpanel">
+            {tab === 'contenu' && <ContentPanel document={draft} update={update} />}
+            {tab === 'page' && <LayoutPanel layout={draft.layout} update={update} />}
+            {tab === 'offre' && <OfferPanel cv={cv} />}
+          </div>
+        </aside>
+
+        <section aria-label="Aperçu" className="stage">
+          {conflict && (
+            <div className="banner" role="alert">
+              <Icon name="alert" size={20} />
+              <p><b>{conflict.revision.author === 'agent' ? conflict.revision.via : 'Une autre session'} a enregistré la révision {conflict.revision.number} pendant que tu modifiais.</b> Enregistrer créera une nouvelle révision par-dessus, sans l’effacer.</p>
+              <button className="btn sm" onClick={reload} type="button">Recharger</button>
+              <button className="btn sm dark" disabled={save.isPending} onClick={() => submit(conflict)} type="button">Enregistrer quand même</button>
+            </div>
+          )}
+          <div className="stbar">
+            <span className={`chip ${pages > 1 ? 'warn' : 'plain'}`} role="status">
+              {pages > 1 ? <><Icon name="alert" size={13} /> Déborde sur {pages} pages</> : `${draft.layout.fmt} · 1 page`}
+            </span>
+          </div>
+          <CvPreview className="shadow" document={draft} onPages={setPages} />
+        </section>
+      </div>
+
+      {leaving && (
+        <Modal onClose={() => setLeaving(false)} title="Quitter sans enregistrer ?">
+          <p className="mut">Tes modifications depuis la révision {revision.number} seront perdues.</p>
+          <div className="acts">
+            <button className="btn" onClick={() => setLeaving(false)} type="button">Rester</button>
+            <Link className="btn dark" to="/bibliotheque">Quitter sans enregistrer</Link>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}
