@@ -6,7 +6,7 @@ export async function extractPdf(buffer: Buffer) {
   for (let index = 1; index <= pdf.numPages; index += 1) {
     const page = await pdf.getPage(index)
     const content = await page.getTextContent()
-    pages.push(content.items.map((item) => 'str' in item ? item.str : '').join('\n'))
+    pages.push(content.items.map((item) => 'str' in item ? item.str + (item.hasEOL ? '\n' : '') : '').join(''))
   }
   return { text: pages.join('\n\n'), pageCount: pdf.numPages }
 }
