@@ -4,7 +4,11 @@ import type { Browser } from 'playwright'
 let browserPromise: Promise<Browser> | undefined
 
 async function browser() {
-  browserPromise ??= chromium.launch()
+  // A failed launch (Chromium missing: `npm run setup:chromium`) is not cached, so the next export retries.
+  browserPromise ??= chromium.launch().catch((error: unknown) => {
+    browserPromise = undefined
+    throw error
+  })
   return browserPromise
 }
 

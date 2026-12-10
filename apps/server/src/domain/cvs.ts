@@ -1,10 +1,11 @@
+import { rmSync } from 'node:fs'
 import { DomainError } from './errors'
 import type { AuthUser } from './auth'
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import type { AppDatabase } from '../db/database'
-import { applications, cvs, revisions } from '../db/schema'
 import { createBlankDocument, parseCvDocument } from '@flowcv/cv'
+import { applications, cvs, exports, revisions } from '../db/schema'
 
 type ApplicationInput = {
   company?: string
@@ -218,9 +219,12 @@ export function deleteCv(db: AppDatabase, user: AuthUser, id: string) {
     const variant = db.select({ id: cvs.id }).from(cvs).where(and(eq(cvs.ownerId, user.id), eq(cvs.kind, 'variant'))).get()
     if (variant) throw new DomainError('CONFLICT', 'Le CV de base sert de point de départ à tes variantes. Supprime d’abord les variantes.')
   }
+  const files = db.select({ path: exports.path }).from(exports).where(eq(exports.cvId, cv.id)).all()
   db.transaction((tx) => {
     // A variant duplicated from this one keeps its content; only the link goes.
     tx.update(cvs).set({ sourceCvId: null }).where(eq(cvs.sourceCvId, cv.id)).run()
     tx.delete(cvs).where(eq(cvs.id, cv.id)).run()
   })
+  // The export rows go with the CV (cascade); their PDF files go once the deletion is committed.
+  for (const file of files) rmSync(file.path, { force: true })
 }

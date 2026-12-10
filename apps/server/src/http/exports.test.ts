@@ -1,4 +1,7 @@
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { createApp } from './app'
+import { mkdtempSync, readdirSync } from 'node:fs'
 import { fixtureCvDocument } from '@flowcv/cv'
 import { createDatabase } from '../db/database'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -29,7 +32,8 @@ function testPdf() {
 function setup() {
   const database = createDatabase(':memory:')
   databases.push(database)
-  return { database, app: createApp(database, { dataDir: `/tmp/flowcv-test-${Date.now()}`, render: async () => testPdf() }) }
+  const dataDir = mkdtempSync(join(tmpdir(), 'flowcv-exports-'))
+  return { database, dataDir, app: createApp(database, { dataDir, render: async () => testPdf() }) }
 }
 
 function cookie(response: Response) {
@@ -98,5 +102,30 @@ describe('PDF exports', () => {
     const cv = await createFixture(app, owner)
     expect((await app.request(`/api/cvs/${cv.id}/revisions/${cv.revision.id}/export`, { method: 'POST', headers: { cookie: other } })).status).toBe(404)
     expect((await app.request(`/api/cvs/${cv.id}/revisions/${cv.revision.id}/pdf`, { headers: { cookie: other } })).status).toBe(404)
+  })
+
+  it('keeps one export when two first exports race', async () => {
+    const { app, dataDir } = setup()
+    const session = cookie(await signup(app, 'race@a.fr'))
+    const cv = await createFixture(app, session)
+    const url = `/api/cvs/${cv.id}/revisions/${cv.revision.id}/export`
+    const responses = await Promise.all([1, 2].map(() => app.request(url, { method: 'POST', headers: { cookie: session } })))
+    const bodies = await Promise.all(responses.map((response) => response.json() as Promise<{ export: { sha256: string } }>))
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 201])
+    expect(bodies[0].export.sha256).toBe(bodies[1].export.sha256)
+    expect(readdirSync(join(dataDir, 'exports'))).toHaveLength(1)
+  })
+
+  it('removes the PDF files of a deleted CV', async () => {
+    const { app, dataDir } = setup()
+    const session = cookie(await signup(app, 'delete@a.fr'))
+    const base = await createFixture(app, session)
+    const variant = await createFixture(app, session)
+    await app.request(`/api/cvs/${variant.id}/revisions/${variant.revision.id}/export`, { method: 'POST', headers: { cookie: session } })
+    await app.request(`/api/cvs/${base.id}/revisions/${base.revision.id}/export`, { method: 'POST', headers: { cookie: session } })
+    expect(readdirSync(join(dataDir, 'exports'))).toHaveLength(2)
+    const removed = await app.request(`/api/cvs/${variant.id}`, { method: 'DELETE', headers: { cookie: session } })
+    expect(removed.status).toBe(204)
+    expect(readdirSync(join(dataDir, 'exports'))).toEqual([expect.stringContaining(base.revision.id)])
   })
 })

@@ -9,8 +9,11 @@ Le dépôt contient le socle de la V1 : compte, session locale et bibliothèque 
 ```bash
 source ~/.nvm/nvm.sh && nvm use
 npm install
+npm run setup:chromium
 npm run dev
 ```
+
+`setup:chromium` télécharge le Chromium de Playwright, qui imprime les PDF. Sans lui, l’export PDF échoue.
 
 Vite sert l’éditeur sur `http://localhost:5173` et relaie `/api` vers le serveur Hono. Les données locales sont écrites dans `data/`, ignoré par git.
 
