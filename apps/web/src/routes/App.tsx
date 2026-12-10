@@ -1,0 +1,27 @@
+import { CvPage } from '../features/cv/CvPage'
+import { AuthPage } from '../features/auth/AuthPage'
+import { Navigate, Route, Routes } from 'react-router'
+import { HistoryPage } from '../features/history/HistoryPage'
+import { LibraryPage } from '../features/library/LibraryPage'
+import { AccountPage } from '../features/account/AccountPage'
+import { RequireSession } from '../features/auth/RequireSession'
+import { RevisionPage } from '../features/revision/RevisionPage'
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/connexion" element={<AuthPage mode="login" />} />
+      <Route path="/inscription" element={<AuthPage mode="signup" />} />
+      <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+      <Route path="/reinitialiser" element={<ResetPasswordPage />} />
+      <Route path="/bibliotheque" element={<RequireSession><LibraryPage /></RequireSession>} />
+      <Route path="/compte" element={<RequireSession><AccountPage /></RequireSession>} />
+      <Route path="/cv/:id" element={<RequireSession><CvPage /></RequireSession>} />
+      <Route path="/cv/:id/historique" element={<RequireSession><HistoryPage /></RequireSession>} />
+      <Route path="/cv/:id/revisions/:revisionId" element={<RequireSession><RevisionPage /></RequireSession>} />
+      <Route path="*" element={<Navigate replace to="/bibliotheque" />} />
+    </Routes>
+  )
+}

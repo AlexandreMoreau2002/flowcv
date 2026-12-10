@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { api } from '../../lib/api'
+import { Icon } from '../../components/Icon'
+import { CvNotFound } from '../cv/CvNotFound'
+import { useQuery } from '@tanstack/react-query'
+import { ExportDialog } from '../editor/ExportDialog'
+import { PageError } from '../../components/PageError'
+import { CvPreview } from '../../components/CvPreview'
+import { authorName, formatLongDate } from '../../lib/format'
+import { isNotFound, isUnauthorized } from '../../lib/errors'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { useDelayedVisible } from '../../components/useDelayedVisible'
+import type { CvExport, CvSummary, RevisionDetail } from '../../lib/types'
+
+export function RevisionPage() {
+  const { id = '', revisionId = '' } = useParams()
+  const navigate = useNavigate()
+  const [exporting, setExporting] = useState(false)
+  const [showText, setShowText] = useState(false)
+  const cv = useQuery({
+    queryKey: ['cv', id],
+    queryFn: () => api<{ cv: CvSummary }>(`/api/cvs/${encodeURIComponent(id)}`),
+    retry: false
+  })
+  const revision = useQuery({
+    queryKey: ['revision', id, revisionId],
+    queryFn: () => api<{ revision: RevisionDetail }>(`/api/cvs/${encodeURIComponent(id)}/revisions/${encodeURIComponent(revisionId)}`),
+    retry: false
+  })
+  const exported = useQuery({
+    queryKey: ['export', revisionId],
+    queryFn: () => api<{ export: CvExport }>(`/api/cvs/${encodeURIComponent(id)}/revisions/${encodeURIComponent(revisionId)}/export`, { method: 'POST' }),
+    enabled: showText,
+    staleTime: Infinity
+  })
+  const loadingVisible = useDelayedVisible(cv.isPending || revision.isPending)
+
+  const error = cv.error ?? revision.error
+  if (isUnauthorized(error)) return <Navigate replace to={`/connexion?suite=${encodeURIComponent(`/cv/${id}/revisions/${revisionId}`)}`} />
+  if (isNotFound(error)) return <CvNotFound />
+  if (cv.isError || revision.isError) return <PageError retry={() => { void cv.refetch(); void revision.refetch() }} />
+  if (cv.isPending || revision.isPending) return loadingVisible ? <div aria-busy="true" className="wrap"><div className="sk-block revision-loading" /></div> : null
+
+  const detail = revision.data.revision
+  const summary = {
+    ...detail,
+    current: detail.id === cv.data.cv.revision.id,
+    exported: false,
+    restoredFromNumber: null
+  }
+
+  return (
+    <main className="wrap revision-page">
+      <div className="lhd revision-heading">
+        <button aria-label="Retour à l’historique" className="ib" onClick={() => navigate(`/cv/${id}/historique?revision=${encodeURIComponent(revisionId)}`)} type="button"><Icon name="back" /></button>
+        <div className="grow">
+          <h1>{cv.data.cv.title}</h1>
+          <p className="mut">Révision {detail.number}</p>
+        </div>
+        <span className={`chip ${detail.author === 'agent' ? '' : 'plain'}`}><Icon name={detail.author === 'agent' ? 'spark' : 'edit'} size={14} /> r{detail.number}</span>
+      </div>
+
+      <section aria-label="Aperçu de la révision" className="revision-preview card">
+        <CvPreview document={detail.document} />
+      </section>
+
+      <section className="revision-actions card">
+        <button aria-expanded={showText} className="btn" onClick={() => setShowText((current) => !current)} type="button">
+          {showText ? 'Masquer le texte extrait' : 'Voir le texte extrait'}
+        </button>
+        {showText && exported.isPending && <p aria-live="polite" className="mut small">Génération du texte extrait…</p>}
+        {showText && exported.isError && <p className="form-error" role="alert">Le texte extrait n’est pas disponible. {exported.error.message}</p>}
+        {showText && exported.data && <pre aria-label="Texte extrait" className="ext revision-text">{exported.data.export.text.trim() || 'Aucun texte : le CV est vide.'}</pre>}
+      </section>
+
+      <section aria-labelledby="revision-change-title" className="card revision-change">
+        <h2 id="revision-change-title">Ce qui a changé</h2>
+        <p>{detail.label}</p>
+        <p className="mut small">{detail.author === 'agent' ? detail.via : `${authorName(detail)} · ${detail.via}`} · {formatLongDate(detail.createdAt)}</p>
+      </section>
+
+      <div className="revision-footer-acts">
+        <button className="btn pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> Télécharger le PDF</button>
+        <Link className="btn" to={`/cv/${id}`}>Ouvrir dans l’éditeur</Link>
+      </div>
+
+      {exporting && <ExportDialog cvId={id} onClose={() => setExporting(false)} revision={summary} />}
+    </main>
+  )
+}

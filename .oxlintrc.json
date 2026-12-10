@@ -1,0 +1,7 @@
+{
+  "plugins": ["typescript", "react", "react-perf", "unicorn"],
+  "rules": {
+    "typescript/no-explicit-any": "off",
+    "react/jsx-no-target-blank": "off"
+  }
+}

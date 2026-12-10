@@ -1,0 +1,194 @@
+### flowcv · passe 3 (E03 · les agents)
+# À ouvrir avec l’extension VS Code REST Client.
+# Prérequis : `npm run seed` puis `npm run dev`.
+# Les routes /api passent par le proxy Vite (5173) ; le MCP est servi directement par le serveur (8787).
+# REST Client garde les cookies entre requêtes : la session ouverte à la connexion sert aux appels /api suivants.
+# Le MCP renvoie son JSON dans une chaîne : les identifiants s’enchaînent donc via les routes /api.
+# Jouer les requêtes dans l’ordre. Données fictives uniquement.
+
+@baseUrl = http://localhost:5173/api
+@mcpUrl = http://localhost:8787/mcp
+@email = camille.demo@exemple.fr
+@password = demo-camille
+@emailB = louis.demo@exemple.fr
+@passwordB = demo-louis
+# CV de base de Camille et de Louis, créés par le seed
+@baseCvId = 00000000-0000-4000-8000-0000000000a1
+@louisCvId = 00000000-0000-4000-8000-0000000000b1
+
+### 1. Se connecter (Camille)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 2. Lister les accès agents (vide au départ)
+GET {{baseUrl}}/agent-tokens
+
+### 3. Créer un accès Claude Code — le jeton n’est renvoyé qu’ici
+# @name createAccess
+POST {{baseUrl}}/agent-tokens
+Content-Type: application/json
+
+{ "client": "Claude Code" }
+
+###
+@token = {{createAccess.response.body.$.token}}
+@accessId = {{createAccess.response.body.$.access.id}}
+
+### 4. Client inconnu → 400
+POST {{baseUrl}}/agent-tokens
+Content-Type: application/json
+
+{ "client": "Autre agent" }
+
+### 5. MCP · initialiser
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": { "name": "rest-client", "version": "1.0.0" } } }
+
+### 6. MCP · lister les outils (6 outils)
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }
+
+### 7. MCP · lister les CV
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "list_cvs", "arguments": {} } }
+
+### 8. MCP · lire le CV de base
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "get_cv", "arguments": { "cvId": "{{baseCvId}}" } } }
+
+### 9. MCP · lire le CV de Louis → isError « Ce CV est introuvable » (INV-1)
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "get_cv", "arguments": { "cvId": "{{louisCvId}}" } } }
+
+### 10. Révision courante du CV de base (base de la sauvegarde)
+# @name current
+GET {{baseUrl}}/cvs/{{baseCvId}}
+
+###
+@baseRevisionId = {{current.response.body.$.cv.revision.id}}
+
+### 11. MCP · sauvegarder une révision signée par l’agent
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "save_revision",
+    "arguments": {
+      "cvId": "{{baseCvId}}",
+      "baseRevisionId": "{{baseRevisionId}}",
+      "label": "Profil reformulé par l’agent",
+      "document": {
+        "schemaVersion": 1,
+        "header": { "name": "Camille Exemple", "role": "Développeuse web", "contacts": "Grenoble · Remote" },
+        "layout": { "fmt": "A4", "cols": 1, "font": "Source Sans 3", "base": 9.5, "name": 9, "head": 2.5, "lh": 1.22, "mx": 13, "my": 11, "gap": 7, "datePos": "below", "hStyle": "line", "caps": false, "accent": "#1A1A1A", "align": "left", "photo": false },
+        "sections": [{ "id": "profil", "title": "Profil", "col": "main", "vis": true, "items": [{ "t": "Applications web accessibles, testées et conteneurisées." }] }]
+      }
+    }
+  }
+}
+
+### 12. MCP · rejouer la même base → isError conflit + révision courante (INV-2)
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": "save_revision", "arguments": { "cvId": "{{baseCvId}}", "baseRevisionId": "{{baseRevisionId}}", "label": "Base périmée", "document": { "schemaVersion": 1, "header": { "name": "Camille Exemple", "role": "Développeuse web", "contacts": "" }, "layout": { "fmt": "A4", "cols": 1, "font": "Source Sans 3", "base": 9.5, "name": 9, "head": 2.5, "lh": 1.22, "mx": 13, "my": 11, "gap": 7, "datePos": "below", "hStyle": "line", "caps": false, "accent": "#1A1A1A", "align": "left", "photo": false }, "sections": [] } } } }
+
+### 13. Nouvelle révision courante
+# @name afterSave
+GET {{baseUrl}}/cvs/{{baseCvId}}
+
+###
+@agentRevisionId = {{afterSave.response.body.$.cv.revision.id}}
+
+### 14. MCP · document hors schéma → isError validation (INV-3)
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": { "name": "save_revision", "arguments": { "cvId": "{{baseCvId}}", "baseRevisionId": "{{agentRevisionId}}", "label": "Document invalide", "document": { "header": "pas un objet" } } } }
+
+### 15. Historique : la révision agent porte « agent », « Claude Code » et le libellé
+GET {{baseUrl}}/cvs/{{baseCvId}}/revisions
+
+### 16. MCP · créer une variante avec offre
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": { "name": "create_variant", "arguments": { "sourceCvId": "{{baseCvId}}", "title": "Full-stack · Coopérative Exemple", "application": { "company": "Coopérative Exemple", "role": "Développeuse full-stack", "text": "Interfaces React, API Node.js, conteneurs Docker sur Kubernetes." } } } }
+
+### 17. MCP · créer un CV vide titré
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": { "name": "create_cv", "arguments": { "title": "CV de test agent" } } }
+
+### 18. MCP · exporter la révision courante → links.pdf
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "export_pdf", "arguments": { "cvId": "{{baseCvId}}" } } }
+
+### 19. Sans jeton → 401
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 12, "method": "tools/list" }
+
+### 20. Révoquer l’accès
+POST {{baseUrl}}/agent-tokens/{{accessId}}/revoke
+
+### 21. Même jeton après révocation → 401
+POST {{mcpUrl}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": { "name": "list_cvs", "arguments": {} } }
+
+### 22. Louis ne peut pas révoquer l’accès de Camille → 404 (INV-1)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{emailB}}", "password": "{{passwordB}}" }
+
+###
+POST {{baseUrl}}/agent-tokens/{{accessId}}/revoke

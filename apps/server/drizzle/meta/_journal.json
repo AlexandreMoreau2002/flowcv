@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796819640639,
+      "tag": "0000_naive_madame_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796832088659,
+      "tag": "0001_brown_umar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796862668607,
+      "tag": "0002_whole_longshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796897424348,
+      "tag": "0003_stiff_ser_duncan",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796928845540,
+      "tag": "0004_left_firebrand",
+      "breakpoints": true
+    }
+  ]
+}

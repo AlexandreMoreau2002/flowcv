@@ -1,0 +1,234 @@
+import { z } from 'zod'
+import { config } from '../config'
+import { DomainError } from '../domain/errors'
+import type { AuthUser } from '../domain/auth'
+import type { AppDatabase } from '../db/database'
+import { saveRevisionWithStatus } from '../domain/revisions'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { exportRevision, type ExportDependencies } from '../domain/exports'
+import { getCv, listCvs, createCv, duplicateCv, renameCv } from '../domain/cvs'
+import { authenticateAgentToken, type AgentClient } from '../domain/agentTokens'
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+
+function unauthorized(message: string) {
+  return Response.json({ error: { code: 'UNAUTHORIZED', message } }, { status: 401 })
+}
+
+function bearerToken(request: Request) {
+  const value = request.headers.get('authorization')
+  if (!value?.startsWith('Bearer ')) return null
+  const token = value.slice('Bearer '.length).trim()
+  return token || null
+}
+
+function jsonText(value: unknown) {
+  return JSON.stringify(value, null, 2)
+}
+
+function linkFor(webUrl: string, cvId: string) {
+  return `${webUrl.replace(/\/$/, '')}/cv/${encodeURIComponent(cvId)}`
+}
+
+function revisionLinkFor(webUrl: string, cvId: string, revisionId: string) {
+  return `${linkFor(webUrl, cvId)}/revisions/${encodeURIComponent(revisionId)}`
+}
+
+function pdfLinkFor(webUrl: string, cvId: string, revisionId: string) {
+  return `${webUrl.replace(/\/$/, '')}/api/cvs/${encodeURIComponent(cvId)}/revisions/${encodeURIComponent(revisionId)}/pdf`
+}
+
+function cvSummary(cv: ReturnType<typeof getCv>) {
+  return { id: cv.id, title: cv.title, kind: cv.kind }
+}
+
+function revisionSummary(cv: ReturnType<typeof getCv>) {
+  return {
+    id: cv.revision.id,
+    number: cv.revision.number,
+    author: cv.revision.author,
+    via: cv.revision.via,
+    label: cv.revision.label
+  }
+}
+
+function toolError(error: unknown) {
+  if (error instanceof DomainError) {
+    const currentCv = error.details?.cv as ReturnType<typeof getCv> | undefined
+    const suffix = error.code === 'CONFLICT' && currentCv
+      ? ` Révision courante : ${currentCv.revision.id} (n° ${currentCv.revision.number}).`
+      : ''
+    return { content: [{ type: 'text' as const, text: `${error.message}${suffix}` }], isError: true }
+  }
+  throw error
+}
+
+function createServer(database: AppDatabase, user: AuthUser, client: AgentClient, webUrl: string, exportDependencies: ExportDependencies) {
+  const server = new McpServer({ name: 'flowcv', version: '1.0.0' })
+
+  server.registerTool('list_cvs', {
+    description: 'Liste les CV du propriétaire du jeton agent avec leur révision courante et leur lien éditeur.',
+    inputSchema: {}
+  }, async () => {
+    const cvs = listCvs(database, user).map((cv) => ({
+      id: cv.id,
+      title: cv.title,
+      type: cv.kind,
+      currentRevision: cv.revision.number,
+      date: cv.updatedAt,
+      link: linkFor(webUrl, cv.id)
+    }))
+    return { content: [{ type: 'text', text: jsonText(cvs) }] }
+  })
+
+  server.registerTool('get_cv', {
+    description: 'Lit le CV courant. Utilise cet outil avant save_revision pour relire le document et son baseRevisionId.',
+    inputSchema: { cvId: z.string().min(1) }
+  }, async ({ cvId }) => {
+    try {
+      const cv = getCv(database, user, cvId)
+      return {
+        content: [{
+          type: 'text',
+          text: jsonText({
+            id: cv.id,
+            title: cv.title,
+            document: cv.document,
+            revision: { id: cv.revision.id, number: cv.revision.number },
+            application: cv.application,
+            link: linkFor(webUrl, cv.id)
+          })
+        }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('create_cv', {
+    description: 'Crée un CV vide appartenant au propriétaire du jeton. Le titre est facultatif ; après création, le CV a une révision 1.',
+    inputSchema: { title: z.string().trim().min(1).optional() }
+  }, async ({ title }) => {
+    try {
+      const created = createCv(database, user)
+      const cv = title ? renameCv(database, user, created.id, title) : created
+      return {
+        content: [{ type: 'text', text: jsonText({
+          cv: cvSummary(cv),
+          revision: revisionSummary(cv),
+          links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
+        }) }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('create_variant', {
+    description: 'Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Le CV source doit appartenir au propriétaire du jeton.',
+    inputSchema: {
+      sourceCvId: z.string().min(1),
+      title: z.string().trim().min(1),
+      application: z.object({
+        company: z.string().optional(),
+        role: z.string().optional(),
+        link: z.string().optional(),
+        text: z.string().trim().min(1)
+      }).optional()
+    }
+  }, async ({ sourceCvId, title, application }) => {
+    try {
+      const cv = duplicateCv(database, user, sourceCvId, { title, application })
+      return {
+        content: [{ type: 'text', text: jsonText({
+          cv: cvSummary(cv),
+          revision: revisionSummary(cv),
+          links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
+        }) }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('save_revision', {
+    description: 'Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit.',
+    inputSchema: {
+      cvId: z.string().min(1),
+      baseRevisionId: z.string().min(1),
+      document: z.unknown(),
+      label: z.string().trim().min(1),
+      idempotencyKey: z.string().trim().min(1).max(100).optional()
+    }
+  }, async ({ cvId, baseRevisionId, document, label, idempotencyKey }) => {
+    try {
+      const result = saveRevisionWithStatus(database, user, cvId, {
+        baseRevisionId,
+        document,
+        idempotencyKey,
+        author: 'agent',
+        via: client,
+        label
+      })
+      const cv = result.cv
+      return {
+        content: [{ type: 'text', text: jsonText({
+          cv: cvSummary(cv),
+          revision: revisionSummary(cv),
+          links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
+        }) }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('export_pdf', {
+    description: 'Exporte une révision en PDF ou réutilise son export figé. Sans revisionId, exporte la révision courante ; renvoie un lien PDF, pas le binaire.',
+    inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
+  }, async ({ cvId, revisionId }) => {
+    try {
+      const cv = getCv(database, user, cvId)
+      const targetRevisionId = revisionId ?? cv.revision.id
+      const result = await exportRevision(database, user, cvId, targetRevisionId, exportDependencies)
+      const exportedCv = getCv(database, user, cvId)
+      return {
+        content: [{ type: 'text', text: jsonText({
+          cv: cvSummary(exportedCv),
+          revision: { id: result.export.revisionId, number: result.export.revisionNumber },
+          links: {
+            editor: linkFor(webUrl, cvId),
+            revision: revisionLinkFor(webUrl, cvId, result.export.revisionId),
+            pdf: pdfLinkFor(webUrl, cvId, result.export.revisionId)
+          }
+        }) }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  return server
+}
+
+export function createMcpHandler(database: AppDatabase, webUrl = config.webUrl, exportDependencies: ExportDependencies = {}) {
+  return async (request: Request) => {
+    const token = bearerToken(request)
+    if (!token) return unauthorized('Un jeton agent est requis')
+
+    let authenticated: ReturnType<typeof authenticateAgentToken>
+    try {
+      authenticated = authenticateAgentToken(database, token)
+    } catch (error) {
+      if (error instanceof DomainError && error.code === 'UNAUTHORIZED') return unauthorized(error.message)
+      throw error
+    }
+
+    const server = createServer(database, authenticated.user, authenticated.access.client, webUrl, exportDependencies)
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      enableJsonResponse: true,
+      sessionIdGenerator: undefined
+    })
+    await server.connect(transport)
+    return transport.handleRequest(request)
+  }
+}

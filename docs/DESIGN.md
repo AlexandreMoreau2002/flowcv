@@ -121,6 +121,7 @@ Toujours dans cet ordre : un dessin léger (pastille `--acs` 48 px avec une icô
 | Historique sans révision | Colonne de l’historique | Icône historique, « Pas encore de révision », phrase sur comparer et restaurer, bouton secondaire « Retour à l’éditeur ». |
 | Aucune offre liée | Onglet Offre d’une variante | Icône lien, « Aucune offre liée », phrase sur l’usage par l’agent, bouton secondaire « Lier une offre ». Sur la carte de CV, une simple ligne « Aucune offre » en `--mut`. Jamais sur le CV de base. |
 | Résultat de recherche vide | Recherche de la bibliothèque | Sans dessin : le champ reste visible au-dessus, titre « Aucun CV pour « saisie » », conseil de recherche, bouton secondaire « Effacer la recherche ». Le nombre de résultats est annoncé en `role="status"`. |
+| Aucun accès agent | Carte « Accès des agents », page Compte | Pastille `--acs` 48 px avec l’étincelle `--mut`, « Aucun accès agent », phrase sur ce que l’agent pourra faire. L’action reste « Créer un accès » dans l’en-tête de la carte. |
 
 ### Indicateur de robustesse du mot de passe
 
@@ -128,8 +129,57 @@ Sous le champ « Mot de passe » de l’inscription (et du changement de mot de 
 
 - **Calcul** : un point à 8 caractères, un autre à 12 ; un point si le mot de passe mêle 2 familles (minuscules, majuscules, chiffres, symboles), un autre à 3. 0 ou 1 point : faible ; 2 : moyen ; 3 ou 4 : fort. Sous 5 caractères, pas de niveau mais le nombre de caractères manquants, en `--mut`.
 - **Forme** : trois segments de 4 px sur une piste `--line`, écart 4 px. Faible : 1 segment `--err` ; moyen : 2 segments `--warn` ; fort : 3 segments `--ok`. En dessous, une ligne de 13 px : le niveau en gras dans sa couleur, puis « · accepté » et un conseil. Le mot porte le sens, jamais la couleur seule.
-- **Accessibilité** : la ligne est reliée au champ par `aria-describedby` et annoncée en `aria-live="polite"` ; les segments sont `aria-hidden`. Un bouton « Afficher / Masquer » en `aria-pressed` accompagne le champ.
+- **Accessibilité** : la ligne est reliée au champ par `aria-describedby` et annoncée en `aria-live="polite"` ; les segments sont `aria-hidden`. Une icône d’œil, placée à droite dans le champ, affiche ou masque le mot de passe : bouton en `aria-pressed`, nommé « Afficher le mot de passe » ou « Masquer le mot de passe », œil barré quand le mot de passe est visible.
 - **Mouvement** : les segments changent de couleur en 240 ms, sans transition sous `prefers-reduced-motion`.
+
+## Écrans de la passe 2 (bibliothèque, éditeur, PDF, historique)
+
+Écarts et précisions par rapport à la maquette, reportés aussi dans la planche des écrans.
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Actions de carte | Bibliothèque | Trois boutons icône 36 px sous la vignette : Dupliquer, Renommer, Supprimer, nommés « Dupliquer <titre> »… Le clic sur la vignette ouvre le CV. |
+| Fenêtres de la bibliothèque | Bibliothèque | Modale rayon 22 : « Créer une variante » (entreprise, poste, lien facultatif, texte de l’offre, titre proposé), « Renommer le CV », « Supprimer « titre » ? » (rappelle le nombre de révisions et de PDF supprimés, bouton sombre `--ink`), « Garder le CV de base » quand des variantes en dépendent (un seul bouton « Compris »). |
+| Toast de succès | Partout | Pilule `--ink` sur `--bg`, ombre `--shl`, centrée en bas à 24 px, une phrase (« Révision 3 enregistrée », « CV renommé »). Disparaît seule. `role="status"`. |
+| Barre de l’éditeur | Éditeur | Retour, titre, badge mono `rN`, puis trois boutons `sm` : « Historique » (fantôme, masqué sous 640 px), « Enregistrer » (secondaire), « PDF » (principal `--act`). L’alerte « Modifications non enregistrées » est une puce `warn`. |
+| Onglets | Éditeur | Contenu, Mise en page, Offre. Ne rétrécissent jamais : la rangée défile horizontalement sur petit écran. Onglet actif `--ink`. |
+| Curseurs de taille | Mise en page | La valeur des tailles relatives s’affiche signée, `+9 pt`, pour dire qu’elle s’ajoute à la taille du texte. |
+| Bandeau de conflit | Éditeur | Bandeau `--warns`, rayon 14, icône alerte, phrase qui nomme qui a enregistré quelle révision et rassure (« sans l’effacer »), boutons « Recharger » (secondaire) et « Enregistrer quand même » (sombre). `role="alert"`. |
+| Puce de pages | Aperçu, fenêtre PDF | « A4 · 1 page » en `plain` ; « Déborde sur N pages » en `warn`. Annoncée en `role="status"`. |
+| Bascule Texte extrait | Barre de l’aperçu | Bouton `aria-pressed`. Actif, l’aperçu laisse place à un bloc mono 13 px `--sf2`, rayon 14, et la puce dit « Ordre de lecture du PDF : en-tête, colonne principale, colonne latérale ». |
+| Fenêtre « Télécharger le PDF » | Éditeur, historique | En-tête : pastille d’auteur, nom du fichier en gras, « Révision n · auteur · date » en `--mut`. Puis, si besoin, le bandeau « Tes modifications non enregistrées ne sont pas dans ce PDF. » avec « Enregistrer d’abord ». Puce de pages, phrase d’explication, « Texte extrait du PDF » repliable (`details`), début de l’empreinte en mono, « Fermer » et « Télécharger » (principal). Pendant la génération : « Génération sur le serveur… ». |
+| Offre liée | Onglet Offre | Groupe `--sf2` nommé « Offre liée », titre « Offre enregistrée » : poste en gras · entreprise, lien en mono, texte de l’offre en `--mut`, bouton « Modifier l’offre » qui rouvre le formulaire. Sur le CV de base sans offre : « Aucune offre liée » et un lien vers la bibliothèque pour dupliquer. |
+| Alerte de sortie | Éditeur | Modale « Quitter sans enregistrer ? », boutons « Rester » et « Quitter sans enregistrer » (sombre). Même alerte pour Retour et Historique. |
+| Page Historique | Historique | En-tête : retour, titre Josefin « Historique », « titre · N révisions », bouton « Ouvrir dans l’éditeur ». Deux colonnes (420 px et le reste, une seule sous 980 px). |
+| Carte de révision | Historique | Carte `--sf`, rayon 14, ombre `--sh1` : rond d’auteur (crayon, étincelle pour l’agent), `rN` mono et puce « Actuelle », libellé en gras, « auteur · canal · date ». Actions sur une ligne : case « Comparer rN » (18 px, accent umber), « PDF » fantôme, « Restaurer » secondaire (absent sur l’actuelle). Sélectionnée : filet `--ac` et halo `--acs` de 4 px. |
+| Comparaison | Historique | Les deux feuilles côte à côte, la plus ancienne à gauche (l’une sous l’autre sur téléphone). Carte « Mise en page » : une ligne par réglage modifié, valeur mono `a → b`, ou « Aucun réglage modifié. ». « Contenu · N lignes modifiées » : bloc mono `--sf2`, ajout sur fond `--ok` à 13 % avec `+`, retrait barré sur fond rouge pâle avec `−`, lignes identiques regroupées en italique `--mut`. Sans sélection : « Coche deux révisions pour les comparer. ». |
+
+## Écrans de la passe 3 (page Compte, accès des agents)
+
+La page Compte porte la carte « Accès des agents » ; le profil et le mot de passe arrivent avec la passe 4 (voir plus bas).
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Lien « Compte » | En-tête | Lien de navigation à côté de la bibliothèque, même style que les autres liens d’en-tête. |
+| Carte « Accès des agents » | Compte | Carte `--sf`, titre Josefin « Accès des agents », phrase `--mut` « Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton. », bouton principal « Créer un accès » à droite. Lignes séparées par un filet `--line` : nom du client en gras, puis « Créé le … · Dernière utilisation : … » (ou « Jamais utilisé », « Accès révoqué ») en `--mut`, bouton « Révoquer » sur les accès actifs. Chargement : squelette de carte ; erreur : bloc « Réessayer ». |
+| Fenêtre « Créer un accès agent » | Compte | Modale rayon 22 : deux choix pleine largeur, Claude Code et Codex ; le choix actif prend le filet `--ac` et le halo `--acs` de 4 px. Bouton principal « Créer l’accès ». |
+| Fenêtre « Branche … à flowcv » | Compte | Titre au nom du client, une ligne `--mut` « Le jeton ne sera plus affiché après cette fenêtre. ». Liste numérotée (chiffres `--mut` en gras) de trois étapes courtes : « Colle ce message dans une conversation de l’app … », « Ouvre une nouvelle conversation. », « Demande « Liste mes CV flowcv. » ». Sous la première, un bloc `--sf2` (filet `--line`, rayon 12) montre seulement la commande, mono 12 px `--mut`, jeton masqué après 8 caractères ; le bouton `sm` « Copier le message » copie le message complet pour l’agent (consigne, commande et vérification). Le jeton complet reste dans un `details` « Afficher le jeton ». Un seul bouton « C’est fait ». |
+| Fenêtre « Révoquer l’accès … ? » | Compte | « L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès. », boutons « Annuler » et « Révoquer » (sombre `--ink`). Toast de succès « Accès révoqué ». |
+| Révision ouverte depuis un lien | Historique | Ancien format de lien, toujours accepté. Avec `?revision=<id>`, la carte de révision défile au centre et prend un filet `--act` de 2 px et le halo `--acs` de 4 px ; `aria-current="true"`. La carte d’une révision d’agent montre l’étincelle et « Claude Code » ou « Codex » comme canal. |
+
+## Écrans de la passe 4 (profil, récupération, téléphone)
+
+| Composant | Où | Forme et tokens |
+|---|---|---|
+| Carte « Profil » | Compte, au-dessus des accès | Carte `--sf`, titre Josefin « Profil », phrase `--mut` « Ces informations apparaissent dans ton espace flowcv. ». Champs « Nom » et « Adresse e-mail » côte à côte, bouton principal « Enregistrer » aligné à droite ; sous 600 px, les champs s’empilent et le bouton prend toute la largeur. Erreur et succès par toast (« Enregistrement impossible », « Profil enregistré »). |
+| Carte « Mot de passe » | Compte, entre Profil et accès | Carte `--sf`, titre Josefin « Mot de passe », phrase `--mut`, bouton secondaire « Changer le mot de passe » ; sous 600 px, une seule colonne. |
+| Fenêtre « Changer le mot de passe » | Compte | Modale rayon 22 : « Mot de passe actuel », « Nouveau mot de passe » avec l’indicateur de robustesse, puis « Annuler » et le bouton principal. Une erreur garde la fenêtre ouverte. |
+| Lien « Mot de passe oublié » | Connexion | Lien `--mut` sous le champ mot de passe, absent de l’inscription. |
+| Pages « Mot de passe oublié » et « Nouveau mot de passe » | Hors session | Même carte que la connexion. Réponse neutre en `.form-success` (`role="status"`), qui ne dit jamais si le compte existe ; lien refusé en `.form-error`. Sans jeton, le bouton est désactivé. |
+| Nom dans l’en-tête | En-tête | Le nom, sinon l’adresse ; masqué sous 600 px. |
+| Fiche d’une révision | `/cv/:id/revisions/:rid` | Colonne unique, largeur max 900 px. En-tête : retour vers l’historique, titre Josefin, « Révision N » `--mut`, puce `rN` (étincelle pour un agent). Aperçu dans une carte `--sf2` ajusté à la largeur, bouton « Voir le texte extrait » (zone défilante de 360 px max), carte « Ce qui a changé » (libellé, puis auteur ou outil et date en `--mut`). Actions : « Télécharger le PDF » (principal) et « Ouvrir dans l’éditeur » ; sous 600 px, elles prennent toute la largeur. |
+| Retour après connexion | Connexion | Une page protégée ouverte sans session redirige vers `/connexion?suite=<chemin>` ; seuls les chemins internes sont suivis. |
+| Passe mobile | Toutes les pages | À 375 px, aucune page ne défile horizontalement. Sous 640 px, l’éditeur masque « Historique » (`hide-s`), un écart relevé pour la suite. |
 
 ## Accents du CV
 

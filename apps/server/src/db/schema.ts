@@ -1,0 +1,99 @@
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  email: text('email').notNull().unique(),
+  name: text('name'),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const agentTokens = sqliteTable('agent_tokens', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  client: text('client').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  createdAt: text('created_at').notNull(),
+  lastUsedAt: text('last_used_at'),
+  revokedAt: text('revoked_at')
+})
+
+export const sessions = sqliteTable('sessions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  expiresAt: text('expires_at').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const passwordResets = sqliteTable('password_resets', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: text('expires_at').notNull(),
+  usedAt: text('used_at'),
+  createdAt: text('created_at').notNull()
+})
+
+export const cvs = sqliteTable('cvs', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  kind: text('kind').notNull(),
+  sourceCvId: text('source_cv_id').references((): AnySQLiteColumn => cvs.id, { onDelete: 'set null' }),
+  currentRevisionId: text('current_revision_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull()
+})
+
+export const revisions = sqliteTable('revisions', {
+  id: text('id').primaryKey(),
+  cvId: text('cv_id').notNull().references(() => cvs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(),
+  number: integer('number').notNull(),
+  document: text('document').notNull(),
+  author: text('author').notNull(),
+  via: text('via').notNull(),
+  label: text('label').notNull(),
+  baseRevisionId: text('base_revision_id'),
+  restoredFromId: text('restored_from_id'),
+  idempotencyKey: text('idempotency_key'),
+  createdAt: text('created_at').notNull()
+}, (table) => ({
+  cvNumberUnique: uniqueIndex('revisions_cv_number_unique').on(table.cvId, table.number),
+  cvIdempotencyUnique: uniqueIndex('revisions_cv_idempotency_key_unique').on(table.cvId, table.idempotencyKey)
+}))
+
+export const applications = sqliteTable('applications', {
+  id: text('id').primaryKey(),
+  cvId: text('cv_id').notNull().unique().references(() => cvs.id, { onDelete: 'cascade' }),
+  ownerId: text('owner_id').notNull(),
+  company: text('company'),
+  role: text('role'),
+  link: text('link'),
+  text: text('text').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const exports = sqliteTable('exports', {
+  id: text('id').primaryKey(),
+  revisionId: text('revision_id').notNull().unique().references(() => revisions.id, { onDelete: 'cascade' }),
+  cvId: text('cv_id').notNull(),
+  ownerId: text('owner_id').notNull(),
+  path: text('path').notNull(),
+  sha256: text('sha256').notNull(),
+  size: integer('size').notNull(),
+  pageCount: integer('page_count').notNull(),
+  text: text('text').notNull(),
+  createdAt: text('created_at').notNull()
+})
+
+export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens, passwordResets }
+
+export type User = typeof users.$inferSelect
+export type AgentToken = typeof agentTokens.$inferSelect
+export type Session = typeof sessions.$inferSelect
+export type Cv = typeof cvs.$inferSelect
+export type Revision = typeof revisions.$inferSelect
+export type Application = typeof applications.$inferSelect
+export type Export = typeof exports.$inferSelect
