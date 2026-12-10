@@ -5,12 +5,15 @@ import type { Context } from 'hono'
 import { fontCss } from '../render/fonts'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
+import { createMcpHandler } from '../mcp/server'
+import type { AppDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { exportRevision, readExportFile } from '../domain/exports'
 import { getSessionUser, login, logout, signup } from '../domain/auth'
-import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
+import { createAgentToken, listAgentTokens, revokeAgentToken } from '../domain/agentTokens'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
+import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
 
 const SESSION_COOKIE = 'flowcv_session'
 const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/render/fonts.css'])
@@ -51,6 +54,10 @@ const applicationInput = z.object({
   text: z.string().trim().min(1, 'Le texte de l’offre est obligatoire')
 })
 
+const agentTokenInput = z.object({
+  client: z.enum(['Claude Code', 'Codex'])
+})
+
 const errorStatuses = {
   VALIDATION: 400,
   UNAUTHORIZED: 401,
@@ -87,7 +94,7 @@ function openSession(c: Context, sessionId: string) {
   })
 }
 
-export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sqlite`), options: ExportDependencies = {}) {
+export function createApp(database: AppDatabase = createDatabase(`${config.dataDir}/flowcv.sqlite`), options: ExportDependencies = {}) {
   const exportDependencies = { dataDir: config.dataDir, ...options }
   const app = new Hono<Env>()
 
@@ -115,6 +122,16 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
     logout(database, getCookie(c, SESSION_COOKIE))
     deleteCookie(c, SESSION_COOKIE, { path: '/', httpOnly: true, sameSite: 'Lax' })
     return c.body(null, 204)
+  })
+
+  app.get('/api/agent-tokens', (c) => c.json({ accesses: listAgentTokens(database, c.get('user')) }))
+  app.post('/api/agent-tokens', async (c) => {
+    const { client } = await parseBody(c, agentTokenInput)
+    return c.json(createAgentToken(database, c.get('user'), client), 201)
+  })
+  app.post('/api/agent-tokens/:id/revoke', (c) => {
+    const access = revokeAgentToken(database, c.get('user'), c.req.param('id'))
+    return c.json({ access })
   })
 
   app.get('/api/render/fonts.css', (c) => {
@@ -170,6 +187,8 @@ export function createApp(database = createDatabase(`${config.dataDir}/flowcv.sq
     deleteCv(database, c.get('user'), c.req.param('id'))
     return c.body(null, 204)
   })
+
+  app.all('/mcp', async (c) => createMcpHandler(database)(c.req.raw))
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {

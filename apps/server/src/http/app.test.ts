@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { createDatabase } from '../db/database'
 import { createApp } from './app'
+import { createDatabase } from '../db/database'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const databases: ReturnType<typeof createDatabase>[] = []
 
@@ -130,5 +130,29 @@ describe('auth API', () => {
     database.$client.prepare('UPDATE sessions SET expires_at = ? WHERE id = ?').run('2000-01-01T00:00:00.000Z', id)
 
     expect((await app.request('/api/me', { headers: { cookie: session } })).status).toBe(401)
+  })
+
+  it('creates, lists, and revokes an agent access without returning the token again', async () => {
+    const { app } = setup()
+    const session = cookie(await signup(app))
+    const created = await app.request('/api/agent-tokens', {
+      method: 'POST',
+      headers: { cookie: session, ...jsonHeaders },
+      body: JSON.stringify({ client: 'Claude Code' })
+    })
+    const createdBody = await created.json() as { access: { id: string }; token: string }
+    const listed = await app.request('/api/agent-tokens', { headers: { cookie: session } })
+    const listBody = await listed.json() as { accesses: Array<Record<string, unknown>> }
+    const revoked = await app.request(`/api/agent-tokens/${createdBody.access.id}/revoke`, {
+      method: 'POST',
+      headers: { cookie: session }
+    })
+
+    expect(created.status).toBe(201)
+    expect(createdBody.token).toMatch(/^fcv_/)
+    expect(listed.status).toBe(200)
+    expect(listBody.accesses[0]).not.toHaveProperty('token')
+    expect(revoked.status).toBe(200)
+    expect((await revoked.json()).access.revokedAt).toBeTruthy()
   })
 })
