@@ -1,7 +1,27 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 export const camille = { email: 'camille.demo@exemple.fr', password: 'demo-camille' }
 export const louis = { email: 'louis.demo@exemple.fr', password: 'demo-louis' }
+
+export const mcpHeaders = (token: string) => ({
+  accept: 'application/json, text/event-stream',
+  authorization: `Bearer ${token}`,
+  'content-type': 'application/json'
+})
+
+export async function callMcp(request: APIRequestContext, token: string, id: number, name: string, args: Record<string, unknown> = {}) {
+  const response = await request.post('http://127.0.0.1:8787/mcp', {
+    data: { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } },
+    headers: mcpHeaders(token)
+  })
+  expect(response.status()).toBe(200)
+  const payload = await response.json() as { result?: { content?: { text?: string }[]; isError?: boolean }; error?: unknown }
+  expect(payload.error).toBeUndefined()
+  expect(payload.result?.isError).not.toBe(true)
+  const text = payload.result?.content?.[0]?.text
+  expect(text).toBeTruthy()
+  return JSON.parse(text ?? '') as unknown
+}
 
 export function uniqueEmail() {
   return `test-${Date.now()}-${Math.random().toString(16).slice(2)}@exemple.fr`
