@@ -30,7 +30,7 @@ export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = fa
       <div className="exhd">
         <span className="av ag"><Icon name="doc" /></span>
         <div>
-          <b className="any">{file?.fileName ?? 'Génération du PDF…'}</b>
+          <b className="any">{file ? breakableFileName(file.fileName) : 'Génération du PDF…'}</b>
           <div className="mut small">Révision {revision.number} · {authorName(revision)} · {formatShortDate(revision.createdAt)}</div>
         </div>
       </div>
@@ -74,4 +74,8 @@ export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = fa
       </div>
     </Modal>
   )
+}
+
+function breakableFileName(fileName: string) {
+  return fileName.split('_').flatMap((part, index) => index === 0 ? [part] : [<wbr key={index} />, `_${part}`])
 }

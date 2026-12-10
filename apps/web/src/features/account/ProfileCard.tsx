@@ -25,7 +25,7 @@ export function ProfileCard() {
       toast.success('Profil enregistré')
     },
     onError(error) {
-      toast.error({ title: 'Enregistrement impossible', message: error.message, retry: () => mutation.mutate({ name: currentName, email: currentEmail }) })
+      toast.error({ title: 'Enregistrement impossible', message: error.message })
     }
   })
 

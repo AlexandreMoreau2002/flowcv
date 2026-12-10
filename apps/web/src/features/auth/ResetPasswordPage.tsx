@@ -54,7 +54,10 @@ export function ResetPasswordPage() {
               <button className="btn pri submit" disabled={pending || !token} type="submit">{pending ? 'Enregistrement…' : 'Enregistrer le mot de passe'}</button>
             </>
           )}
-          <div className="auth-links"><Link to="/connexion">Retour à la connexion</Link></div>
+          <div className="auth-links">
+            {error && !done && <Link to="/mot-de-passe-oublie">Demander un nouveau lien</Link>}
+            <Link to="/connexion">Retour à la connexion</Link>
+          </div>
         </form>
       </section>
     </main>
