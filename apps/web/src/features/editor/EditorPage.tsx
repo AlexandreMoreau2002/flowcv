@@ -82,7 +82,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           </span>
         </div>
         <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> Historique</button>
-        <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name="save" size={16} /> Enregistrer</button>
+        <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name={dirty || save.isPending ? 'save' : 'check'} size={16} /> {save.isPending ? 'Enregistrement…' : dirty ? 'Enregistrer' : 'Enregistré'}</button>
         <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> PDF</button>
       </div>
 

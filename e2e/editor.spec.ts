@@ -22,7 +22,7 @@ test('editing a date and moving a section updates the preview, saving creates re
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await expect(page.getByText('Révision 2 enregistrée')).toBeVisible()
   await expect(page.getByText('r2', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Enregistrer', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Enregistré', exact: true })).toBeDisabled()
 
   await page.reload()
   await expect(page.getByLabel('Nom', { exact: true })).toHaveValue('Alex Exemple')
