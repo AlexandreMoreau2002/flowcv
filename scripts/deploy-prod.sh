@@ -30,7 +30,7 @@ git archive HEAD package.json package-lock.json tsconfig.base.json tsconfig.json
 cp deploy/Dockerfile.web deploy/nginx.conf "$TMP/release/"
 cp -R apps/web/dist "$TMP/release/web-dist"
 echo "$SHA" > "$TMP/release/RELEASE"
-tar -czf "$TMP/flowcv.tgz" -C "$TMP/release" .
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$TMP/flowcv.tgz" -C "$TMP/release" .
 
 # Charge utile compose.update : le compose de prod versionné, envoyé en « raw ».
 python3 - "$ROOT/deploy/docker-compose.prod.yml" "$COMPOSE_ID" > "$TMP/compose-update.json" <<'PY'
