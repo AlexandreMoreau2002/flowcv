@@ -31,6 +31,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="nav">
           <Link className="on" to="/bibliotheque">Bibliothèque</Link>
+          <Link to="/compte">Compte</Link>
         </nav>
         <span className="grow" />
         <button className="btn ghost logout" onClick={logout} type="button">

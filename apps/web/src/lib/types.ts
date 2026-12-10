@@ -2,6 +2,16 @@ import type { CvDocument } from '@flowcv/cv'
 
 export type User = { id: string; email: string }
 
+export type AgentClient = 'Claude Code' | 'Codex'
+
+export type AgentAccess = {
+  id: string
+  client: AgentClient
+  createdAt: string
+  lastUsedAt: string | null
+  revokedAt: string | null
+}
+
 export type RevisionSummary = {
   id: string
   number: number
