@@ -112,6 +112,8 @@ Le choix proposé pour la première version est de garder la conversation dans C
 
 Utiliser un profil de test représentatif et une offre réelle. Effectuer un premier passage depuis Codex Cloud, puis répéter depuis Claude Code Cloud sur une candidature distincte.
 
+Pour l’adaptation locale jusqu’à la fin de la passe 4, suivre la [checklist locale](e04-finitions/checklist-locale.md).
+
 - [ ] Démarrer depuis le téléphone, Mac éteint. Vérifier que la session retrouve le skill et peut lire le profil autorisé.
 - [ ] Joindre une capture lisible d’un CV de test à la session. Demander à l’agent de créer le CV de base depuis zéro. Vérifier que le texte, les sections et les réglages sont éditables.
 - [ ] Coller l’offre et demander un brouillon. Vérifier une réalisation reprise, sa source et une exigence sans preuve.
