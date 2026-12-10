@@ -109,6 +109,7 @@ function openSession(c: Context, sessionId: string) {
   setCookie(c, SESSION_COOKIE, sessionId, {
     httpOnly: true,
     sameSite: 'Lax',
+    secure: config.webUrl.startsWith('https://'),
     path: '/',
     maxAge: config.sessionDays * 86_400
   })

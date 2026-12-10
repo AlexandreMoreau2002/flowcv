@@ -1,0 +1,41 @@
+# Compose Dokploy « flowcv-web » (envoyé par scripts/deploy-prod.sh via compose.update).
+# Le service « web » (port 80) est celui que le domaine Dokploy route via Traefik : ne pas le renommer.
+# Données (SQLite + PDF) dans le volume flowcv-data. Aucun secret : les mots de passe sont hachés en base.
+services:
+  web:
+    build:
+      context: /etc/dokploy/releases/flowcv
+      dockerfile: Dockerfile.web
+    image: flowcv-web:latest
+    restart: unless-stopped
+    depends_on:
+      - server
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+      - dokploy-network
+
+  server:
+    build:
+      context: /etc/dokploy/releases/flowcv
+      dockerfile: deploy/Dockerfile.server
+    image: flowcv-server:latest
+    restart: unless-stopped
+    environment:
+      FLOWCV_WEB_URL: https://flowcv.51.178.37.35.nip.io
+      FLOWCV_MCP_URL: https://flowcv.51.178.37.35.nip.io/mcp
+      FLOWCV_SESSION_DAYS: '30'
+    volumes:
+      - flowcv-data:/data
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+
+volumes:
+  flowcv-data:
+
+networks:
+  dokploy-network:
+    external: true

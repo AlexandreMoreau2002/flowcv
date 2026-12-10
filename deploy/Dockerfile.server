@@ -1,0 +1,31 @@
+# Image serveur : API Hono, serveur MCP et rendu PDF par Chromium (Playwright).
+FROM node:26-bookworm-slim
+WORKDIR /app
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    NODE_ENV=production
+
+# Outils de compilation au cas où better-sqlite3 n'a pas de binaire précompilé pour cette version de Node.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/cv/package.json packages/cv/
+RUN npm ci --no-audit --no-fund --include=dev -w @flowcv/server -w @flowcv/cv
+
+# Chromium « headless shell » et ses bibliothèques système, pour l'export PDF.
+RUN npx playwright install --with-deps --only-shell chromium \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY tsconfig.base.json tsconfig.json ./
+COPY packages/cv packages/cv
+COPY apps/server apps/server
+
+RUN mkdir -p /data && chown node:node /data
+USER node
+ENV FLOWCV_HOST=0.0.0.0 FLOWCV_PORT=8787 FLOWCV_DATA_DIR=/data
+EXPOSE 8787
+CMD ["node_modules/.bin/tsx", "apps/server/src/index.ts"]
