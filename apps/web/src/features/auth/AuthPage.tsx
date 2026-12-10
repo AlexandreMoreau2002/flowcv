@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
 import { api, ApiError, NetworkError } from '../../lib/api'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { PasswordStrength } from '../../components/PasswordStrength'
 
 type AuthMode = 'login' | 'signup'
@@ -8,6 +8,7 @@ type AuthMode = 'login' | 'signup'
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const isSignup = mode === 'signup'
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -26,7 +27,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         method: 'POST',
         body: JSON.stringify({ email, password })
       })
-      navigate('/bibliotheque')
+      const suite = searchParams.get('suite')
+      const destination = suite?.startsWith('/') && !suite.startsWith('//') ? suite : '/bibliotheque'
+      navigate(destination)
     } catch (reason) {
       if (reason instanceof ApiError) setError(reason.message)
       else if (reason instanceof NetworkError) setError('Le serveur ne répond pas')
