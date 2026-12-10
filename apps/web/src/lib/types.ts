@@ -12,8 +12,8 @@ export type RevisionSummary = {
 }
 
 export type Application = {
-  company: string
-  role: string
+  company: string | null
+  role: string | null
   link: string | null
   text: string
   createdAt: string

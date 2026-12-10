@@ -2,10 +2,10 @@ import type { CvDocument } from '@flowcv/cv'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CvSheet, sheetSize } from './CvSheet'
 
-type Props = { document: CvDocument; clip?: boolean; className?: string }
+type Props = { document: CvDocument; clip?: boolean; className?: string; onPages?: (pages: number) => void }
 
 // Renders the sheet at its real size, then scales it to the container width.
-export function CvPreview({ document, clip = false, className = '' }: Props) {
+export function CvPreview({ document, clip = false, className = '', onPages }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0)
@@ -25,6 +25,8 @@ export function CvPreview({ document, clip = false, className = '' }: Props) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [document, height, width])
+
+  useLayoutEffect(() => onPages?.(pages), [onPages, pages])
 
   const visibleHeight = (clip ? height : pages * height) * scale
 
