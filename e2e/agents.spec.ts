@@ -14,9 +14,9 @@ test('crée, retouche et ouvre une révision agent par MCP', async ({ page, requ
   await page.getByRole('button', { name: 'Créer un accès' }).click()
   await page.getByRole('button', { name: 'Créer l’accès' }).click()
 
-  const token = await page.getByRole('dialog', { name: 'Copie ton jeton maintenant' }).locator('code').first().textContent()
+  const token = await page.getByRole('dialog', { name: 'Branche Claude Code à flowcv' }).locator('.setup-token code').textContent()
   expect(token).toMatch(/^fcv_[A-Za-z0-9_-]{43}$/)
-  await page.getByRole('button', { name: 'J’ai copié le jeton' }).click()
+  await page.getByRole('button', { name: 'C’est fait' }).click()
 
   const createdCv = await page.evaluate(async () => {
     const response = await fetch('/api/cvs', { method: 'POST' })

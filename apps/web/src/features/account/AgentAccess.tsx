@@ -26,8 +26,16 @@ function accessDate(access: AgentAccessType) {
 const MCP_URL = 'http://localhost:8787/mcp'
 
 function setupCommand(client: AgentClient, token: string) {
-  if (client === 'Codex') return `export FLOWCV_TOKEN=${token} && codex mcp add flowcv --url ${MCP_URL} --bearer-token-env-var FLOWCV_TOKEN`
-  return `claude mcp add --transport http flowcv ${MCP_URL} --header "Authorization: Bearer ${token}"`
+  if (client === 'Codex') {
+    const block = `\\n[mcp_servers.flowcv]\\nurl = "${MCP_URL}"\\nhttp_headers = { Authorization = "Bearer ${token}" }\\n`
+    return `mkdir -p ~/.codex && touch ~/.codex/config.toml && sed -i '' -e '/^\\[mcp_servers\\.flowcv\\]$/{N;N;d;}' ~/.codex/config.toml && printf '${block}' >> ~/.codex/config.toml`
+  }
+  return `claude mcp remove --scope user flowcv 2>/dev/null; claude mcp add --scope user --transport http flowcv ${MCP_URL} --header "Authorization: Bearer ${token}"`
+}
+
+const SETUP_STEPS: Record<AgentClient, { app: string, restart: string }> = {
+  'Claude Code': { app: 'Claude Code', restart: 'Dans l’app Claude, onglet Code, ouvre une nouvelle session : celles déjà ouvertes ne voient pas flowcv.' },
+  Codex: { app: 'Codex', restart: 'Quitte l’app Codex (⌘Q) et relance-la pour qu’elle relise ses réglages.' }
 }
 
 export function AgentAccess() {
@@ -142,12 +150,21 @@ export function AgentAccess() {
         </Modal>
       )}
       {created && (
-        <Modal onClose={() => setCreated(null)} title="Copie ton jeton maintenant">
-          <p className="mut">Il ne sera plus affiché après cette fenêtre.</p>
-          <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
-          <div className="copy-line"><code>{command}</code><button className="btn sm" onClick={() => copy(command)} type="button">Copier</button></div>
-          {created.access.client === 'Codex' && <p className="mut">Codex lit le jeton dans FLOWCV_TOKEN : garde cette variable dans le terminal qui lance Codex.</p>}
-          <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">J’ai copié le jeton</button></div>
+        <Modal onClose={() => setCreated(null)} title={`Branche ${created.access.client} à flowcv`}>
+          <p className="mut">Fais-le maintenant : la commande contient ton jeton, qui ne sera plus affiché après cette fenêtre.</p>
+          <ol className="setup-steps">
+            <li>
+              <span>Ouvre l’app Terminal (⌘ Espace, tape « Terminal »), colle cette commande et appuie sur Entrée. Elle enregistre flowcv dans les réglages de {SETUP_STEPS[created.access.client].app}.</span>
+              <div className="copy-line"><code>{command}</code><button className="btn sm" onClick={() => copy(command)} type="button">Copier</button></div>
+            </li>
+            <li>{SETUP_STEPS[created.access.client].restart}</li>
+            <li>Demande « Liste mes CV flowcv. » La première fois, l’app te demande d’autoriser l’outil flowcv.</li>
+          </ol>
+          <details className="setup-token">
+            <summary>Afficher le jeton seul</summary>
+            <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
+          </details>
+          <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">C’est fait</button></div>
         </Modal>
       )}
       {toRevoke && (
