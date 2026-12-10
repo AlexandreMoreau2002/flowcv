@@ -126,6 +126,8 @@ Pour l’adaptation locale jusqu’à la fin de la passe 4, suivre la [checklist
 
 Évaluer la synchronisation directe des sources selon les accès réellement disponibles, l’intérêt de modèles supplémentaires et l’utilité d’un chat intégré. Comparer la première version à la capture de référence pour identifier les réglages de mise en page qui manquent au configurateur.
 
+Les décisions prises après le premier import réel (Data du candidat, cadrage par l'agent, modèles de mise en page, photo, retour visuel) sont consignées dans [Évolutions après la V1](evolutions.md).
+
 Le contrôle ATS porte sur le texte visible et son extraction. La demande de consigne cachée visant à influencer l’évaluation du recruteur est exclue du périmètre.
 
 ## Références techniques
