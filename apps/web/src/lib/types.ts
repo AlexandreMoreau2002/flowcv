@@ -41,3 +41,11 @@ export type CvExport = {
   text: string
   createdAt: string
 }
+
+export type RevisionListItem = RevisionSummary & {
+  restoredFromNumber: number | null
+  current: boolean
+  exported: boolean
+}
+
+export type RevisionDetail = RevisionSummary & { document: CvDocument }

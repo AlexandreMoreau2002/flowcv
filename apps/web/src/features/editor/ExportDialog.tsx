@@ -2,21 +2,28 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useQuery } from '@tanstack/react-query'
-import type { CvExport, CvSummary } from '../../lib/types'
 import { authorName, formatShortDate } from '../../lib/format'
+import type { CvExport, RevisionSummary } from '../../lib/types'
 
-type Props = { cv: CvSummary; unsaved: boolean; saving: boolean; onSaveFirst: () => void; onClose: () => void }
+type Props = {
+  cvId: string
+  revision: RevisionSummary
+  fmt?: string
+  unsaved?: boolean
+  saving?: boolean
+  onSaveFirst?: () => void
+  onClose: () => void
+}
 
 // The first export of a revision is frozen on the server; reopening the dialog returns the same file.
-export function ExportDialog({ cv, unsaved, saving, onSaveFirst, onClose }: Props) {
-  const { revision } = cv
+export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = false, onSaveFirst, onClose }: Props) {
   const exported = useQuery({
     queryKey: ['export', revision.id],
-    queryFn: () => api<{ export: CvExport }>(`/api/cvs/${cv.id}/revisions/${revision.id}/export`, { method: 'POST' }),
+    queryFn: () => api<{ export: CvExport }>(`/api/cvs/${cvId}/revisions/${revision.id}/export`, { method: 'POST' }),
     staleTime: Infinity
   })
   const file = exported.data?.export
-  const href = `/api/cvs/${cv.id}/revisions/${revision.id}/pdf`
+  const href = `/api/cvs/${cvId}/revisions/${revision.id}/pdf`
 
   return (
     <Modal onClose={onClose} title="Télécharger le PDF">
@@ -28,7 +35,7 @@ export function ExportDialog({ cv, unsaved, saving, onSaveFirst, onClose }: Prop
         </div>
       </div>
 
-      {unsaved && (
+      {unsaved && onSaveFirst && (
         <div className="banner" role="alert">
           <Icon name="alert" size={20} />
           <p>Tes modifications non enregistrées ne sont pas dans ce PDF.</p>
@@ -48,7 +55,7 @@ export function ExportDialog({ cv, unsaved, saving, onSaveFirst, onClose }: Prop
       {file && (
         <>
           <span className={`chip start ${file.pageCount > 1 ? 'warn' : 'plain'}`} role="status">
-            {file.pageCount > 1 ? <><Icon name="alert" size={13} /> Déborde sur {file.pageCount} pages</> : `${cv.document.layout.fmt} · 1 page`}
+            {file.pageCount > 1 ? <><Icon name="alert" size={13} /> Déborde sur {file.pageCount} pages</> : fmt ? `${fmt} · 1 page` : '1 page'}
           </span>
           <p className="mut small">Généré sur le serveur à partir de cette révision : texte sélectionnable, polices intégrées. Le même fichier reste disponible même si le modèle évolue.</p>
           <details className="exd">

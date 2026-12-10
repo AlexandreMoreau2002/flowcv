@@ -28,7 +28,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   const [conflict, setConflict] = useState<CvSummary | null>(null)
   const [tab, setTab] = useState<Tab>('contenu')
   const [pages, setPages] = useState(1)
-  const [leaving, setLeaving] = useState(false)
+  const [leaving, setLeaving] = useState<string | null>(null)
   const [generation, setGeneration] = useState(0)
   const [exporting, setExporting] = useState(false)
   const [showText, setShowText] = useState(false)
@@ -67,11 +67,12 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   }
 
   const revision = saved.revision
+  const leave = (target: string) => (dirty ? setLeaving(target) : navigate(target))
 
   return (
     <div className="editor">
       <div className="edtop">
-        <button aria-label="Retour à la bibliothèque" className="ib" onClick={() => (dirty ? setLeaving(true) : navigate('/bibliotheque'))} type="button"><Icon name="back" /></button>
+        <button aria-label="Retour à la bibliothèque" className="ib" onClick={() => leave('/bibliotheque')} type="button"><Icon name="back" /></button>
         <div className="ttl grow">
           <h1>{cv.title}</h1>
           <span aria-live="polite" className="mut small">
@@ -80,6 +81,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
               : <><span className="mono">r{revision.number}</span> · {authorName(revision)} · {formatShortDate(revision.createdAt)}</>}
           </span>
         </div>
+        <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> Historique</button>
         <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name="save" size={16} /> Enregistrer</button>
         <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> PDF</button>
       </div>
@@ -125,15 +127,15 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
       </div>
 
       {exporting && (
-        <ExportDialog cv={saved} onClose={() => setExporting(false)} onSaveFirst={() => submit(saved)} saving={save.isPending} unsaved={dirty} />
+        <ExportDialog cvId={cv.id} fmt={saved.document.layout.fmt} revision={saved.revision} onClose={() => setExporting(false)} onSaveFirst={() => submit(saved)} saving={save.isPending} unsaved={dirty} />
       )}
 
       {leaving && (
-        <Modal onClose={() => setLeaving(false)} title="Quitter sans enregistrer ?">
+        <Modal onClose={() => setLeaving(null)} title="Quitter sans enregistrer ?">
           <p className="mut">Tes modifications depuis la révision {revision.number} seront perdues.</p>
           <div className="acts">
-            <button className="btn" onClick={() => setLeaving(false)} type="button">Rester</button>
-            <Link className="btn dark" to="/bibliotheque">Quitter sans enregistrer</Link>
+            <button className="btn" onClick={() => setLeaving(null)} type="button">Rester</button>
+            <Link className="btn dark" to={leaving}>Quitter sans enregistrer</Link>
           </div>
         </Modal>
       )}
