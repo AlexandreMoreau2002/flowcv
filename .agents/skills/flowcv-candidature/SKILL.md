@@ -1,12 +1,63 @@
 ---
 name: flowcv-candidature
-description: Créer un CV de base dans flowcv ou en adapter une variante à une offre à partir des expériences sourcées d’Alexandre.
+description: Créer un CV de base dans flowcv depuis une capture, ou en adapter une variante à une offre à partir des expériences sourcées d’Alexandre, par le serveur MCP local de flowcv.
 ---
 
-Pour un CV de base, utiliser la capture ou les éléments fournis pour composer du texte et des sections éditables. Signaler les passages illisibles.
+# Candidature flowcv
 
-Pour une offre, retrouver le CV de base et la candidature concernée. Préparer une variante en sélectionnant les expériences étayées par les sources autorisées. Garder les dates, les responsabilités et les résultats fidèles aux sources. Signaler à Alexandre les exigences sans preuve.
+## Prérequis
 
-Pour enregistrer ou exporter, utiliser les opérations effectivement disponibles dans le service connecté. Si un sous-agent applique les modifications, lui transmettre la candidature et la révision de départ. Après une interruption, vérifier la dernière révision avant de réessayer.
+flowcv tourne sur le Mac (`npm run dev`). Le serveur MCP `flowcv` est branché dans le client avec un jeton créé sur la page Compte (« Accès des agents ») :
 
-Retourner le lien privé vers la révision et son PDF quand le service les a produits. Si le service est indisponible, remettre le brouillon dans le chat et préciser ce qui reste à enregistrer.
+- Claude Code : `claude mcp add --transport http flowcv http://localhost:8787/mcp --header "Authorization: Bearer <jeton>"`
+- Codex : `export FLOWCV_TOKEN=<jeton>` puis `codex mcp add flowcv --url http://localhost:8787/mcp --bearer-token-env-var FLOWCV_TOKEN`
+
+Le jeton reste dans la configuration du client. Ne jamais l’écrire dans un fichier du dépôt, un CV ou le chat. Si un appel répond 401, l’accès a été révoqué : demander à Alexandre d’en créer un nouveau.
+
+## Outils
+
+| Outil | Usage |
+|---|---|
+| `list_cvs` | Trouver le CV de base et les variantes existantes. |
+| `get_cv` | Lire le document courant et son `revision.id` (base de la prochaine sauvegarde). |
+| `create_cv` | Créer un CV vide (révision 1) avec un titre. |
+| `create_variant` | Copier un CV et lier l’offre (`application.text` obligatoire). |
+| `save_revision` | Enregistrer un document complet, avec un libellé court qui dit ce qui change. |
+| `export_pdf` | Figer une révision en PDF et obtenir son lien. |
+
+Chaque outil d’écriture renvoie `links.revision` (la révision dans l’historique) et, pour l’export, `links.pdf`.
+
+## Document
+
+`save_revision` attend le document entier, au format renvoyé par `get_cv` : `header { name, role, contacts }`, `layout` (à garder tel quel), `sections[]` avec `id`, `title`, `col` (`main` ou `side`), `vis`, `items[]`. Un élément utilise `h` (intitulé), `s` (structure), `d` (dates), `l` (lieu), `t` (texte), `b` (puces), `k` (mots-clés). Partir toujours du document lu par `get_cv` et ne modifier que ce qui doit changer. Un document hors format est refusé : corriger d’après le message et réessayer.
+
+## CV de base depuis une capture
+
+1. `list_cvs` : s’il existe déjà un CV de base, demander à Alexandre s’il faut le remplacer ou créer un nouveau CV.
+2. `create_cv` avec le titre « CV de base », puis `get_cv` pour obtenir la révision 1.
+3. Retranscrire la capture en sections éditables (profil, expériences, formation, compétences…), sans rien inventer. Marquer `[illisible]` un passage qu’on ne peut pas lire et le signaler.
+4. `save_revision` avec le libellé « CV de base depuis la capture ».
+5. Rendre `links.revision` et la liste des passages illisibles.
+
+## Variante pour une offre
+
+1. `list_cvs` puis `get_cv` sur le CV de base. Les sources autorisées sont ce CV et les éléments qu’Alexandre fournit dans la conversation.
+2. Relever les exigences de l’offre. Pour chacune, chercher une preuve dans les sources : expérience, projet, formation.
+3. `create_variant` depuis le CV de base, titre « <Poste> · <Entreprise> », avec l’offre en `application` (texte complet, entreprise, poste, lien si fourni).
+4. `get_cv` sur la variante, puis réordonner et reformuler pour mettre en avant les expériences prouvées. Dates, intitulés, responsabilités et résultats restent fidèles aux sources.
+5. Une exigence sans preuve n’entre jamais dans le CV. Elle va dans la liste « à confirmer » rendue à Alexandre. Une compétence voisine prouvée peut être valorisée sous son vrai nom. Exemple : l’offre demande Kubernetes, les sources ne montrent que Docker → mettre Docker en avant, signaler « Kubernetes : à confirmer », ne pas écrire Kubernetes.
+6. `save_revision` avec un libellé comme « Variante adaptée à l’offre <Entreprise> ».
+7. Si Alexandre le demande, `export_pdf`.
+
+## Rendu à Alexandre
+
+- Le lien de la révision (`links.revision`), et celui du PDF s’il a été produit.
+- Les exigences à confirmer, une par ligne, avec la preuve manquante.
+- Ce qui a été mis en avant et pourquoi, en deux ou trois phrases.
+
+## Incidents
+
+- Conflit à la sauvegarde : quelqu’un a enregistré entre-temps. Relire `get_cv`, réappliquer les changements sur la nouvelle révision, ressauvegarder. Ne jamais forcer.
+- Après une interruption, relire `get_cv` avant de réessayer, pour ne pas doubler une révision.
+- Serveur injoignable : remettre le brouillon dans le chat et préciser ce qui reste à enregistrer.
+- Si un sous-agent applique les modifications, lui transmettre l’id du CV, la révision de départ et l’offre.
