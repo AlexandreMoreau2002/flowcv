@@ -29,15 +29,41 @@ Chaque outil d’écriture renvoie `links.revision` (la révision dans l’histo
 
 ## Document
 
-`save_revision` attend le document entier, au format renvoyé par `get_cv` : `header { name, role, contacts }`, `layout` (à garder tel quel), `sections[]` avec `id`, `title`, `col` (`main` ou `side`), `vis`, `items[]`. Un élément utilise `h` (intitulé), `s` (structure), `d` (dates), `l` (lieu), `t` (texte), `b` (puces), `k` (mots-clés). Partir toujours du document lu par `get_cv` et ne modifier que ce qui doit changer. Un document hors format est refusé : corriger d’après le message et réessayer.
+`save_revision` attend le document entier, au format renvoyé par `get_cv` : `header { name, role, contacts }`, `layout` (voir « Mise en page » ; à garder tel quel pour une retouche ou une variante), `sections[]` avec `id`, `title`, `col` (`main` ou `side`), `vis`, `items[]`. Un élément utilise `h` (intitulé), `s` (structure), `d` (dates), `l` (lieu), `t` (texte), `b` (puces), `k` (mots-clés). Partir toujours du document lu par `get_cv` et ne modifier que ce qui doit changer. Un document hors format est refusé : corriger d’après le message et réessayer.
+
+## Mise en page
+
+Le rendu ne connaît que ces réglages. Un CV créé par `create_cv` part de la mise en page par défaut, **sur une colonne** : il faut la régler.
+
+| Réglage | Valeurs | Effet |
+|---|---|---|
+| `cols` | `1` ou `2` | Sur une colonne, `col` est ignoré et les sections s’empilent dans l’ordre du tableau. Sur deux, les sections `main` vont à gauche, les `side` à droite. |
+| `font` | `Source Sans 3`, `Inter`, `Lora`, `Josefin Sans` | Toute autre police devient Source Sans 3 : prendre la plus proche (Lora pour une police à empattements). |
+| `base` | pt, 9 à 10,5 en général | Taille du texte courant. |
+| `name`, `head` | pt ajoutés à `base` | Taille du nom (plus 10 px) et des titres de section. |
+| `lh` | 1,1 à 1,4 | Interligne. |
+| `mx`, `my` | mm | Marges horizontales et verticales. |
+| `gap` | px | Espace entre les sections. |
+| `datePos` | `below` ou `right` | Dates sous l’intitulé ou alignées à droite. |
+| `hStyle` | `line`, `fill`, `plain` | Titre souligné d’un filet, sur fond de couleur, ou nu. |
+| `caps` | `true` ou `false` | Titres de section en capitales. |
+| `accent` | couleur `#RRGGBB` | Couleur des titres et des filets. |
+| `align` | `left` ou `center` | Alignement de l’en-tête. |
+| `photo` | `true` ou `false` | Pastille aux initiales (pas de vraie photo). |
+
+Limites à signaler, sans chercher à les contourner : la colonne latérale est toujours à droite, avec un rapport fixe d’environ 62 / 38 ; pas de photo réelle ; pas de style propre à une section ; quatre polices seulement.
 
 ## CV de base depuis une capture
 
+Le but est un CV qui ressemble à la capture, pas seulement qui en reprend le texte.
+
 1. `list_cvs` : s’il existe déjà un CV de base, demander à Alexandre s’il faut le remplacer ou créer un nouveau CV.
-2. `create_cv` avec le titre « CV de base », puis `get_cv` pour obtenir la révision 1.
-3. Retranscrire la capture en sections éditables (profil, expériences, formation, compétences…), sans rien inventer. Marquer `[illisible]` un passage qu’on ne peut pas lire et le signaler.
-4. `save_revision` avec le libellé « CV de base depuis la capture ».
-5. Rendre `links.revision` et la liste des passages illisibles.
+2. `create_cv` avec le titre « CV de base », puis `get_cv` pour obtenir la révision 1 et la mise en page par défaut.
+3. Relever la mise en page sur la capture, avant le texte : nombre de colonnes et ce que contient chacune, police (avec ou sans empattements), tailles relatives du nom, des titres et du texte, marges, interligne, position des dates, style et casse des titres, couleur d’accent, alignement de l’en-tête. Remplir tout le `layout` d’après ce relevé.
+4. Retranscrire la capture **section par section, telle qu’elle est découpée** : mêmes titres, même ordre, même colonne (`col: 'side'` pour la colonne étroite). Ne pas fusionner ni scinder de sections, ne pas en renommer, ne pas réordonner. Garder dans chaque élément la même répartition qu’à l’écran (intitulé, structure, dates, lieu, puces, mots-clés). Ne rien inventer ; marquer `[illisible]` un passage qu’on ne peut pas lire.
+5. `save_revision` avec le libellé « CV de base depuis la capture ».
+6. `export_pdf`, puis comparer le PDF à la capture : colonnes, ordre et découpage des sections, longueur (une page si la capture tient sur une page), tailles et espacements. Corriger le `layout` (tailles, marges, `gap`, `lh`) et ressauvegarder, deux ou trois fois au plus, avec un libellé qui dit ce qui change (« Mise en page ajustée sur la capture »).
+7. Rendre `links.revision`, `links.pdf`, les passages illisibles et les écarts qui restent avec la capture, en distinguant ceux qui viennent des limites du rendu.
 
 ## Variante pour une offre
 
@@ -52,6 +78,7 @@ Chaque outil d’écriture renvoie `links.revision` (la révision dans l’histo
 ## Rendu à Alexandre
 
 - Le lien de la révision (`links.revision`), et celui du PDF s’il a été produit.
+- Pour un CV de base, les écarts de forme qui restent avec la capture.
 - Les exigences à confirmer, une par ligne, avec la preuve manquante.
 - Ce qui a été mis en avant et pourquoi, en deux ou trois phrases.
 

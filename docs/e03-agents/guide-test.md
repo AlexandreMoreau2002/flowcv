@@ -33,7 +33,7 @@
 
 ## Scénario 4 · Le skill de candidature
 
-1. CV de base depuis une capture : donne à Claude Code une capture d’un CV **fictif** et demande « Avec le skill flowcv-candidature, crée mon CV de base depuis cette capture. » Attendu : un nouveau CV éditable et un lien.
+1. CV de base depuis une capture : donne à Claude Code une capture d’un CV **fictif** et demande « Avec le skill flowcv-candidature, crée mon CV de base depuis cette capture. » Attendu : un nouveau CV éditable, un lien vers la révision et un PDF. Le PDF reprend la forme de la capture : même nombre de colonnes, mêmes sections dans le même ordre et la même colonne, une page si la capture en fait une. L’agent liste les écarts qui restent, par exemple la largeur de la colonne latérale, que le rendu ne règle pas.
 2. Variante sourcée : suis [exemples/offre-kubernetes.md](exemples/offre-kubernetes.md) (ajoute d’abord l’expérience Docker au CV de base si elle n’y est pas).
 3. Attendu : une variante avec l’offre liée, Docker mis en avant, **Kubernetes absent du CV** et signalé « à confirmer » dans la réponse.
 
