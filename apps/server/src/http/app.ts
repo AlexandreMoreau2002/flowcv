@@ -55,7 +55,7 @@ const applicationInput = z.object({
 })
 
 const agentTokenInput = z.object({
-  client: z.enum(['Claude Code', 'Codex'])
+  client: z.enum(['Claude Code', 'Codex'], { error: 'Choisis Claude Code ou Codex' })
 })
 
 const errorStatuses = {
