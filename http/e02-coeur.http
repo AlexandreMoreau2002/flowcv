@@ -1,0 +1,205 @@
+### flowcv · passe 2 (E02 · le cœur)
+# À ouvrir avec l’extension VS Code REST Client.
+# Prérequis : `npm run seed` puis `npm run dev`. Les requêtes passent par le proxy Vite.
+# REST Client garde les cookies entre requêtes : la session ouverte à la connexion sert aux appels suivants.
+# Les identifiants s’enchaînent via les requêtes nommées (# @name). Jouer les requêtes dans l’ordre.
+# Données fictives uniquement.
+
+@baseUrl = http://localhost:5173/api
+@email = camille.demo@exemple.fr
+@password = demo-camille
+@emailB = louis.demo@exemple.fr
+@passwordB = demo-louis
+# CV de base de Camille, créé par le seed
+@baseCvId = 00000000-0000-4000-8000-0000000000a1
+
+### 1. Connexion de Camille (200, cookie flowcv_session)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Mes CV (200 : CV de base et variante « Front-end · Atelier Exemple »)
+GET {{baseUrl}}/cvs
+
+### 3. Créer un CV vide (201 : variante, puisque le compte a déjà un CV de base ; r1 « CV vide créé »)
+# @name created
+POST {{baseUrl}}/cvs
+
+@cvId = {{created.response.body.$.cv.id}}
+@r1 = {{created.response.body.$.cv.revision.id}}
+
+### 4. Dupliquer le CV de base avec une offre (201, nouveau CV r1 et offre liée)
+# @name duplicated
+POST {{baseUrl}}/cvs/{{baseCvId}}/duplicate
+Content-Type: application/json
+
+{
+  "title": "Full-stack · Studio Fictif",
+  "application": {
+    "company": "Studio Fictif",
+    "role": "Développeuse full-stack",
+    "link": "https://exemple.test/offres/full-stack",
+    "text": "Texte fictif d’une offre de développeuse full-stack."
+  }
+}
+
+### 5. Renommer (200)
+PATCH {{baseUrl}}/cvs/{{cvId}}
+Content-Type: application/json
+
+{
+  "title": "Back-end · Entreprise Exemple"
+}
+
+### 6. Renommer avec un titre vide (400 VALIDATION)
+PATCH {{baseUrl}}/cvs/{{cvId}}
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### 7. Lire le CV (200, révision actuelle r1)
+GET {{baseUrl}}/cvs/{{cvId}}
+
+### 8. Enregistrer une révision (201, r2)
+# @name saved
+POST {{baseUrl}}/cvs/{{cvId}}/revisions
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r1}}",
+  "idempotencyKey": "guide-e02-save-1",
+  "document": {
+    "schemaVersion": 1,
+    "header": { "name": "Camille Exemple", "role": "Développeuse back-end", "contacts": "camille@exemple.test · Grenoble" },
+    "layout": { "fmt": "A4", "cols": 1, "font": "Source Sans 3", "base": 9.5, "name": 9, "head": 2.5, "lh": 1.22, "mx": 13, "my": 11, "gap": 7, "datePos": "below", "hStyle": "line", "caps": false, "accent": "#1A1A1A", "align": "left", "photo": false },
+    "sections": [{ "id": "profil", "title": "Profil", "col": "main", "vis": true, "items": [{ "t": "API Node.js testées et documentées." }] }]
+  }
+}
+
+@r2 = {{saved.response.body.$.cv.revision.id}}
+
+### 9. Rejouer la même sauvegarde (200, la même r2 : clé d’idempotence)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r1}}",
+  "idempotencyKey": "guide-e02-save-1",
+  "document": {
+    "schemaVersion": 1,
+    "header": { "name": "Camille Exemple", "role": "Développeuse back-end", "contacts": "camille@exemple.test · Grenoble" },
+    "layout": { "fmt": "A4", "cols": 1, "font": "Source Sans 3", "base": 9.5, "name": 9, "head": 2.5, "lh": 1.22, "mx": 13, "my": 11, "gap": 7, "datePos": "below", "hStyle": "line", "caps": false, "accent": "#1A1A1A", "align": "left", "photo": false },
+    "sections": [{ "id": "profil", "title": "Profil", "col": "main", "vis": true, "items": [{ "t": "API Node.js testées et documentées." }] }]
+  }
+}
+
+### 10. Sauvegarde sur une base périmée (409 CONFLICT, le corps contient le CV actuel en r2)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r1}}",
+  "idempotencyKey": "guide-e02-save-stale",
+  "document": {
+    "schemaVersion": 1,
+    "header": { "name": "Camille Exemple", "role": "Autre onglet", "contacts": "" },
+    "layout": { "fmt": "A4", "cols": 2, "font": "Inter", "base": 9.5, "name": 9, "head": 2.5, "lh": 1.22, "mx": 13, "my": 11, "gap": 7, "datePos": "below", "hStyle": "line", "caps": false, "accent": "#1A1A1A", "align": "left", "photo": false },
+    "sections": []
+  }
+}
+
+### 11. Lier ou mettre à jour l’offre (200, aucune révision créée)
+PUT {{baseUrl}}/cvs/{{cvId}}/application
+Content-Type: application/json
+
+{
+  "company": "Entreprise Exemple",
+  "role": "Développeuse back-end",
+  "link": "https://exemple.test/offres/back-end",
+  "text": "Texte fictif d’une offre de développeuse back-end."
+}
+
+### 12. Exporter r1 (201 la première fois ; 200 et même sha256 ensuite)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}/export
+
+### 13. Exporter r2 (201 : nom du fichier, pageCount, texte extrait, sha256)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r2}}/export
+
+### 14. Télécharger le PDF figé de r2 (200, application/pdf en pièce jointe)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions/{{r2}}/pdf
+
+### 15. Polices embarquées du PDF (200, text/css, public)
+GET {{baseUrl}}/render/fonts.css
+
+### 16. Historique (200 : r2 « current », r1 ; « exported » à true après les requêtes 12 et 13)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions
+
+### 17. Restaurer r1 avec une base périmée (409 CONFLICT, rien n’est créé)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}/restore
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r1}}"
+}
+
+### 18. Restaurer r1 depuis r2 (201 : r3 « Restauration de la révision 1 », via « Historique »)
+# @name restored
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}/restore
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r2}}"
+}
+
+### 18 bis. Lire une révision avec son document (200 : r1 intacte)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}
+
+### 18 ter. Le PDF de r2 se retélécharge à l’identique après la restauration (200)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions/{{r2}}/pdf
+
+### Connexion de Louis (200 ; la session de Camille est remplacée)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailB}}",
+  "password": "{{passwordB}}"
+}
+
+### 19. Historique du CV de Camille vu par Louis (404 NOT_FOUND)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions
+
+### 20. Révision du CV de Camille vue par Louis (404 NOT_FOUND)
+GET {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}
+
+### 21. Restauration par Louis (404 NOT_FOUND)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r1}}/restore
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{r2}}"
+}
+
+### 22. Export par Louis (404 NOT_FOUND)
+POST {{baseUrl}}/cvs/{{cvId}}/revisions/{{r2}}/export
+
+### 23. Retour sur le compte de Camille (200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 24. Supprimer la variante créée en 3 (204 : révisions, exports et fichiers PDF supprimés)
+DELETE {{baseUrl}}/cvs/{{cvId}}
+
+### 25. Supprimer le CV de base alors qu’il a des variantes (409 CONFLICT)
+DELETE {{baseUrl}}/cvs/{{baseCvId}}
