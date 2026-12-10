@@ -4,23 +4,24 @@
 
 - `npm run dev` lancé (web sur http://localhost:5173, serveur et MCP sur http://localhost:8787).
 - Compte fictif : `camille.demo@exemple.fr` / `demo-camille` (seed). Second compte : `louis.demo@exemple.fr` / `demo-louis`.
-- Claude Code dans un terminal, et Codex si tu veux tester les deux.
+- L’app Claude (onglet Code), et l’app Codex si tu veux tester les deux. Une seule commande à coller dans l’app Terminal pour chacune.
 - Tu peux jouer `http/e03-agents.http` (REST Client) pour vérifier l’API sans agent.
 
-## Scénario 1 · Créer un accès (page Compte)
+## Scénario 1 · Créer un accès et brancher l’app Claude
 
 1. Connecte-toi en Camille, clique « Compte » dans l’en-tête.
 2. La carte « Accès des agents » affiche « Aucun accès agent ».
 3. « Créer un accès » → choisis « Claude Code » → « Créer l’accès ».
-4. La fenêtre « Copie ton jeton maintenant » montre un jeton `fcv_…` et la commande `claude mcp add …`. Copie la commande.
-5. « J’ai copié le jeton », puis recharge la page : la ligne « Claude Code » est là, avec « Jamais utilisé », et le jeton n’apparaît plus nulle part.
+4. La fenêtre « Branche Claude Code à flowcv » donne trois étapes. Suis-les :
+   - copie la commande, colle-la dans l’app Terminal, Entrée ;
+   - dans l’app Claude, onglet Code, ouvre une nouvelle session ;
+   - demande « Liste mes CV flowcv. »
+5. « C’est fait », puis recharge la page : la ligne « Claude Code » est là, et le jeton n’apparaît plus nulle part.
 
-## Scénario 2 · Claude Code lit la bibliothèque
+## Scénario 2 · Claude lit la bibliothèque
 
-1. Dans un terminal, colle la commande copiée (`claude mcp add --transport http flowcv …`).
-2. Lance `claude` et demande : « Liste mes CV flowcv. »
-3. Attendu : les CV de Camille (CV de base, variante Atelier Exemple), avec leurs liens.
-4. Recharge la page Compte : la ligne affiche « Dernière utilisation : … ».
+1. Attendu de l’étape 4 : l’app te demande d’autoriser l’outil flowcv, puis liste les CV de Camille (CV de base, variante Atelier Exemple) avec leurs liens.
+2. Recharge la page Compte : la ligne affiche « Dernière utilisation : … ».
 
 ## Scénario 3 · Claude Code retouche un CV
 
@@ -36,17 +37,17 @@
 2. Variante sourcée : suis [exemples/offre-kubernetes.md](exemples/offre-kubernetes.md) (ajoute d’abord l’expérience Docker au CV de base si elle n’y est pas).
 3. Attendu : une variante avec l’offre liée, Docker mis en avant, **Kubernetes absent du CV** et signalé « à confirmer » dans la réponse.
 
-## Scénario 5 · Codex
+## Scénario 5 · L’app Codex
 
-1. Page Compte → « Créer un accès » → « Codex ». La commande proposée commence par `export FLOWCV_TOKEN=…` puis `codex mcp add flowcv --url …`.
-2. Joue-la dans un terminal, lance `codex` **depuis ce même terminal**, demande « Liste mes CV flowcv. »
+1. Page Compte → « Créer un accès » → « Codex ». La fenêtre « Branche Codex à flowcv » donne une commande qui ajoute flowcv à `~/.codex/config.toml`.
+2. Colle-la dans l’app Terminal, puis quitte l’app Codex (⌘Q) et relance-la. Demande « Liste mes CV flowcv. »
 3. Refais le scénario 4.2 avec Codex : la révision est signée « Codex » dans l’historique.
 
 ## Scénario 6 · Révoquer
 
 1. Page Compte → « Révoquer » sur l’accès Claude Code → confirme.
 2. La ligne affiche « Accès révoqué ».
-3. Redemande à Claude Code « Liste mes CV flowcv » : l’appel échoue (401, jeton invalide ou révoqué).
+3. Redemande à Claude « Liste mes CV flowcv » : l’appel échoue (401, jeton invalide ou révoqué).
 
 ## Cas limites (couverts par les tests automatiques, à rejouer si tu veux)
 

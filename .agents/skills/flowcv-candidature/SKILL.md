@@ -9,8 +9,8 @@ description: Créer un CV de base dans flowcv depuis une capture, ou en adapter 
 
 flowcv tourne sur le Mac (`npm run dev`). Le serveur MCP `flowcv` est branché dans le client avec un jeton créé sur la page Compte (« Accès des agents ») :
 
-- Claude Code : `claude mcp add --transport http flowcv http://localhost:8787/mcp --header "Authorization: Bearer <jeton>"`
-- Codex : `export FLOWCV_TOKEN=<jeton>` puis `codex mcp add flowcv --url http://localhost:8787/mcp --bearer-token-env-var FLOWCV_TOKEN`
+- App Claude (onglet Code) ou Claude Code : la page Compte donne une commande `claude mcp add --scope user …` à coller dans l’app Terminal, puis ouvrir une nouvelle session.
+- App Codex : la page Compte donne une commande qui ajoute `[mcp_servers.flowcv]` (url et `http_headers`) à `~/.codex/config.toml`, puis relancer l’app.
 
 Le jeton reste dans la configuration du client. Ne jamais l’écrire dans un fichier du dépôt, un CV ou le chat. Si un appel répond 401, l’accès a été révoqué : demander à Alexandre d’en créer un nouveau.
 
