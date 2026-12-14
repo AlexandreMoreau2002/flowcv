@@ -38,9 +38,9 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
         </nav>
         <span className="grow" />
         <span className="top-user">{user.name ?? user.email}</span>
-        <button className="btn ghost logout" onClick={logout} type="button">
+        <button aria-label="Se déconnecter" className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
-          Se déconnecter
+          <span className="logout-label">Se déconnecter</span>
         </button>
       </header>
       {children}

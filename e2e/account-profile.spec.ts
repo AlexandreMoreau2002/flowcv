@@ -44,3 +44,15 @@ test('demande une récupération sans énumérer le compte et refuse un lien inv
   await expect(page.getByRole('alert')).toHaveText('Ce lien n’est plus valable. Demande un nouveau lien.')
   await expect(page.getByRole('button', { name: 'Enregistrer le mot de passe' })).toBeDisabled()
 })
+
+test('garde la navigation dans l’en-tête sur téléphone en portrait', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await createAccount(page)
+  const header = page.locator('header.top')
+  await expect(header.getByRole('link', { name: 'Bibliothèque' })).toBeVisible()
+  await expect(header.getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
+  await header.getByRole('link', { name: 'Compte' }).click()
+  await expect(page).toHaveURL(/compte/)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
