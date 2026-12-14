@@ -16,6 +16,12 @@ function LogoutIcon() {
   )
 }
 
+function initials(user: User) {
+  const source = user.name?.trim() || user.email
+  const words = source.split(/[\s@._-]+/).filter(Boolean)
+  return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase()
+}
+
 export function Shell({ children, user }: { children: React.ReactNode; user: User }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -38,6 +44,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
         </nav>
         <span className="grow" />
         <span className="top-user">{user.name ?? user.email}</span>
+        <Link aria-label="Mon compte" className="top-avatar" to="/compte">{initials(user)}</Link>
         <button aria-label="Se déconnecter" className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
           <span className="logout-label">Se déconnecter</span>
