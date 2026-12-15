@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createAgentToken, authenticateAgentToken, listAgentTokens, revokeAgentToken } from './agentTokens'
 
 const databases: ReturnType<typeof createDatabase>[] = []
-const user = { id: 'camille', email: 'camille@exemple.fr', name: null }
+const user = { id: 'camille', email: 'camille@exemple.fr', name: null, locale: null }
 
 afterEach(() => {
   databases.splice(0).forEach((database) => database.$client.close())
@@ -47,7 +47,7 @@ describe('agent token domain', () => {
 
   it('hides another owner access and makes revocation idempotent', () => {
     const database = setup()
-    const other = { id: 'louis', email: 'louis@exemple.fr', name: null }
+    const other = { id: 'louis', email: 'louis@exemple.fr', name: null, locale: null }
     database.$client.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').run(other.id, other.email, null, 'unused', new Date().toISOString())
     const created = createAgentToken(database, user, 'Claude Code')
 

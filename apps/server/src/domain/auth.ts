@@ -6,7 +6,9 @@ import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from
 
 const SESSION_REQUIRED = 'Une session valide est requise'
 
-export type AuthUser = Pick<User, 'id' | 'email' | 'name'>
+export const LOCALES = ['fr', 'en'] as const
+export type Locale = (typeof LOCALES)[number]
+export type AuthUser = Pick<User, 'id' | 'email' | 'name' | 'locale'>
 
 const INVALID_RESET = 'Ce lien n’est plus valable. Demande un nouveau lien.'
 const MIN_PASSWORD_LENGTH = 5
@@ -70,7 +72,7 @@ export function logout(db: AppDatabase, sessionId: string | undefined): void {
 export function getSessionUser(db: AppDatabase, sessionId: string | undefined): AuthUser {
   if (!sessionId) throw new DomainError('UNAUTHORIZED', 'sessionRequired', SESSION_REQUIRED)
   const user = db
-    .select({ id: users.id, email: users.email, name: users.name })
+    .select({ id: users.id, email: users.email, name: users.name, locale: users.locale })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, sessionId), gt(sessions.expiresAt, new Date().toISOString())))
@@ -91,7 +93,12 @@ export function updateProfile(db: AppDatabase, user: AuthUser, name: string, ema
   }
   const next = { name: name.trim() || null, email: normalizedEmail }
   db.update(users).set(next).where(eq(users.id, user.id)).run()
-  return { id: user.id, ...next }
+  return { id: user.id, locale: user.locale, ...next }
+}
+
+export function setLocale(db: AppDatabase, user: AuthUser, locale: Locale | null) {
+  db.update(users).set({ locale }).where(eq(users.id, user.id)).run()
+  return { ...user, locale }
 }
 
 export function changePassword(db: AppDatabase, user: AuthUser, sessionId: string, currentPassword: string, newPassword: string) {

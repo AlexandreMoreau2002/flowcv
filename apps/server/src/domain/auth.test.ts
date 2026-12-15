@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { changePassword, hashPassword, requestPasswordReset, resetPassword, updateProfile } from './auth'
 
 const databases: ReturnType<typeof createDatabase>[] = []
-const user = { id: 'alexandre', email: 'alexandre@exemple.fr', name: null }
+const user = { id: 'alexandre', email: 'alexandre@exemple.fr', name: null, locale: null }
 
 afterEach(() => {
   databases.splice(0).forEach((database) => database.$client.close())
@@ -22,7 +22,7 @@ describe('auth domain', () => {
     const database = setup()
     database.$client.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').run('other', 'other@exemple.fr', null, 'unused', new Date().toISOString())
 
-    expect(updateProfile(database, user, 'Alexandre', 'new@exemple.fr')).toEqual({ id: user.id, name: 'Alexandre', email: 'new@exemple.fr' })
+    expect(updateProfile(database, user, 'Alexandre', 'new@exemple.fr')).toEqual({ id: user.id, locale: null, name: 'Alexandre', email: 'new@exemple.fr' })
     expect(() => updateProfile(database, user, 'Alexandre', 'other@exemple.fr')).toThrow(DomainError)
   })
 

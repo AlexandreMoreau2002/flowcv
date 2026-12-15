@@ -13,7 +13,7 @@ import { exportRevision, readExportFile } from '../domain/exports'
 import { createAgentToken, listAgentTokens, revokeAgentToken } from '../domain/agentTokens'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
-import { getSessionUser, login, logout, requestPasswordReset, resetPassword, signup, updateProfile, changePassword } from '../domain/auth'
+import { getSessionUser, login, logout, requestPasswordReset, resetPassword, signup, updateProfile, changePassword, setLocale, LOCALES } from '../domain/auth'
 
 const SESSION_COOKIE = 'flowcv_session'
 const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/auth/password-reset', '/api/auth/password-reset/confirm', '/api/render/fonts.css'])
@@ -22,6 +22,8 @@ const credentials = z.object({
   email: z.string().email('Adresse e-mail invalide'),
   password: z.string()
 })
+
+const localeInput = z.object({ locale: z.enum(LOCALES).nullable() })
 
 const profileInput = z.object({
   name: z.string().trim().max(80, 'Le nom doit contenir au maximum 80 caractères'),
@@ -179,6 +181,10 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   app.patch('/api/me', async (c) => {
     const { name, email } = await parseBody(c, profileInput)
     return c.json({ user: updateProfile(database, c.get('user'), name, email) })
+  })
+  app.put('/api/me/locale', async (c) => {
+    const { locale } = await parseBody(c, localeInput)
+    return c.json({ user: setLocale(database, c.get('user'), locale) })
   })
   app.post('/api/me/password', async (c) => {
     const { currentPassword, newPassword } = await parseBody(c, passwordInput)

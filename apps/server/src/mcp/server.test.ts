@@ -5,8 +5,8 @@ import { createAgentToken } from '../domain/agentTokens'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const databases: ReturnType<typeof createDatabase>[] = []
-const camille = { id: 'camille', email: 'camille@exemple.fr', name: null }
-const louis = { id: 'louis', email: 'louis@exemple.fr', name: null }
+const camille = { id: 'camille', email: 'camille@exemple.fr', name: null, locale: null }
+const louis = { id: 'louis', email: 'louis@exemple.fr', name: null, locale: null }
 
 afterEach(() => {
   databases.splice(0).forEach((database) => database.$client.close())

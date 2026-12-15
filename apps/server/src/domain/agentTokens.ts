@@ -90,9 +90,9 @@ export function authenticateAgentToken(db: AppDatabase, bearer: string) {
     .get()
   if (!access) throw new DomainError('UNAUTHORIZED', 'invalidAgentToken', 'Le jeton agent est invalide ou révoqué')
 
-  const user = db.select({ id: users.id, email: users.email, name: users.name }).from(users).where(eq(users.id, access.ownerId)).get()
+  const user = db.select({ id: users.id, email: users.email, name: users.name, locale: users.locale }).from(users).where(eq(users.id, access.ownerId)).get()
   if (!user) throw new DomainError('UNAUTHORIZED', 'invalidAgentToken', 'Le jeton agent est invalide ou révoqué')
   const lastUsedAt = now()
   db.update(agentTokens).set({ lastUsedAt }).where(eq(agentTokens.id, access.id)).run()
-  return { user: { id: user.id, email: user.email, name: user.name }, access: toAccess({ ...access, lastUsedAt }) }
+  return { user: { id: user.id, email: user.email, name: user.name, locale: user.locale }, access: toAccess({ ...access, lastUsedAt }) }
 }
