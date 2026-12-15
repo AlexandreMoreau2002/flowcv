@@ -32,6 +32,7 @@ export const en: Messages = {
     dataDuplicateId: 'This identifier is already used in the Data',
     dataMergeSameEntry: 'An entry cannot be merged with itself',
     dataMergeSectionMismatch: 'Entries from different sections cannot be merged',
+    bodyTooLarge: 'The content sent is too large.',
     fileTooLarge: 'This file is too large.',
     fileTypeNotAllowed: 'This file type is not accepted.',
     fileNotFound: 'This file was not found.',

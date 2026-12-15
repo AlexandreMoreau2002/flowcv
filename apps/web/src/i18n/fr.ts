@@ -43,6 +43,7 @@ export const fr = {
     dataDuplicateId: 'Cet identifiant est déjà utilisé dans la Data',
     dataMergeSameEntry: 'Une entrée ne peut pas être fusionnée avec elle-même',
     dataMergeSectionMismatch: 'Deux entrées de rubriques différentes ne peuvent pas être fusionnées',
+    bodyTooLarge: 'Le contenu envoyé est trop volumineux.',
     fileTooLarge: 'Ce fichier est trop lourd.',
     fileTypeNotAllowed: 'Ce type de fichier n’est pas accepté.',
     fileNotFound: 'Ce fichier est introuvable.',

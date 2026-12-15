@@ -6,6 +6,7 @@ import { fontCss } from '../render/fonts'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
 import { createMcpHandler } from '../mcp/server'
+import { mountDataRoutes } from './data'
 import type { AppDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
@@ -237,6 +238,8 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
     deleteCv(database, c.get('user'), c.req.param('id'))
     return c.body(null, 204)
   })
+
+  mountDataRoutes(app, database, exportDependencies, parseBody)
 
   app.all('/mcp', async (c) => createMcpHandler(database, config.webUrl, exportDependencies)(c.req.raw))
 
