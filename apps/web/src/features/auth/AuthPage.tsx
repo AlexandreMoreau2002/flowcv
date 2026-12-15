@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react'
-import { api, ApiError, NetworkError } from '../../lib/api'
+import { api } from '../../lib/api'
+import { useI18n } from '../../i18n/I18nProvider'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { errorMessage } from '../../lib/errors'
 import { PasswordStrength } from '../../components/PasswordStrength'
 
 type AuthMode = 'login' | 'signup'
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
+  const { t } = useI18n()
   const isSignup = mode === 'signup'
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -31,9 +34,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       const destination = suite?.startsWith('/') && !suite.startsWith('//') ? suite : '/bibliotheque'
       navigate(destination)
     } catch (reason) {
-      if (reason instanceof ApiError) setError(reason.message)
-      else if (reason instanceof NetworkError) setError('Le serveur ne répond pas')
-      else setError('Une erreur est survenue')
+      setError(errorMessage(reason, t))
     } finally {
       pendingRef.current = false
       setPending(false)
@@ -44,20 +45,17 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     <main className="login">
       <section className="lpic">
         <div>
-          <h1>Un CV de base,<br />une variante par offre.</h1>
-          <p className="mut">
-            L’agent prépare la variante depuis ta session cloud, tu relis l’aperçu et tu récupères
-            le PDF exact, même des semaines plus tard.
-          </p>
+          <h1>{t('auth.pitch.title')}<br />{t('auth.pitch.titleEnd')}</h1>
+          <p className="mut">{t('auth.pitch.body')}</p>
         </div>
         <div className="login-sheets" aria-hidden="true"><i /><i /><i /></div>
       </section>
       <section className="lform">
         <form onSubmit={submit}>
-          <h2>{isSignup ? 'Créer un compte' : 'Connexion'}</h2>
+          <h2>{isSignup ? t('auth.signup.title') : t('auth.login.title')}</h2>
           {error && <div className="form-error" role="alert">{error}</div>}
           <div className="f">
-            <label htmlFor="email">Adresse e-mail</label>
+            <label htmlFor="email">{t('auth.email')}</label>
             <input
               className="in"
               id="email"
@@ -68,7 +66,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             />
           </div>
           <div className="f">
-            <label htmlFor="password">Mot de passe</label>
+            <label htmlFor="password">{t('auth.password')}</label>
             <div className="password-field">
               <input
                 aria-describedby={isSignup ? 'password-strength' : undefined}
@@ -81,11 +79,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 value={password}
               />
               <button
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 aria-pressed={showPassword}
                 className="password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                title={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                title={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 type="button"
               >
                 <EyeIcon off={showPassword} />
@@ -94,13 +92,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {isSignup && <PasswordStrength password={password} />}
           </div>
           <button className="btn pri submit" disabled={pending} type="submit">
-            {isSignup ? 'Créer mon compte' : 'Se connecter'}
+            {isSignup ? t('auth.signup.submit') : t('auth.login.submit')}
           </button>
           <div className="auth-links">
-            {!isSignup && <Link to="/mot-de-passe-oublie">Mot de passe oublié</Link>}
+            {!isSignup && <Link to="/mot-de-passe-oublie">{t('auth.login.forgotLink')}</Link>}
             {isSignup
-              ? <Link to="/connexion">Se connecter</Link>
-              : <Link to="/inscription">Créer un compte</Link>}
+              ? <Link to="/connexion">{t('auth.signup.loginLink')}</Link>
+              : <Link to="/inscription">{t('auth.login.createLink')}</Link>}
           </div>
         </form>
       </section>

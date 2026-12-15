@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 const roots = process.argv.slice(2).length ? process.argv.slice(2) : ['apps/web/src']
 const LETTER = /[A-Za-zÀ-ÿ]/
 // Texte entre deux balises JSX : >Bonjour<, en ignorant les expressions {…}.
-const JSX_TEXT = />([^<>{}]*[A-Za-zÀ-ÿ][^<>{}]*)</g
+const JSX_TEXT = /(?<!=)>([^<>{}]*[A-Za-zÀ-ÿ][^<>{}]*)</g
 // Attributs lus par l'utilisateur ou un lecteur d'écran.
 const ATTRIBUTE = /\b(aria-label|placeholder|title|alt|label)="([^"]*)"/g
 // Ligne explicitement exemptée (noms propres, marque).
