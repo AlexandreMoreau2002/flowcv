@@ -332,7 +332,114 @@ export const fr = {
       roleUnknown: 'Poste non précisé',
       edit: 'Modifier l’offre'
     }
+  },
+  history: {
+    back: 'Retour à l’éditeur',
+    title: 'Historique',
+    count: { one: '{count} révision', other: '{count} révisions' },
+    openEditor: 'Ouvrir dans l’éditeur',
+    listLabel: 'Révisions',
+    current: 'Actuelle',
+    compare: 'Comparer r{number}',
+    pdf: 'PDF',
+    pdfOf: 'PDF de la révision {number}',
+    restore: 'Restaurer',
+    restoreOf: 'Restaurer la révision {number}',
+    pickTwo: 'Coche deux révisions pour les comparer.',
+    restored: 'Révision {source} restaurée en révision {target}, rien n’est effacé',
+    restoreFailed: 'Restauration impossible',
+    compareView: {
+      label: 'Comparaison r{before} et r{after}',
+      failed: 'La comparaison n’a pas pu être chargée.',
+      layout: 'Mise en page',
+      noChange: 'Aucun réglage modifié.',
+      content: 'Contenu',
+      changed: { one: '{count} ligne modifiée', other: '{count} lignes modifiées' },
+      identical: { one: '{count} ligne identique', other: '{count} lignes identiques' },
+      added: 'Ajouté : ',
+      removed: 'Retiré : '
+    }
+  },
+  revision: {
+    back: 'Retour à l’historique',
+    number: 'Révision {number}',
+    previewLabel: 'Aperçu de la révision',
+    hideText: 'Masquer le texte extrait',
+    showText: 'Voir le texte extrait',
+    generating: 'Génération du texte extrait…',
+    textUnavailable: 'Le texte extrait n’est pas disponible. {reason}',
+    textLabel: 'Texte extrait',
+    emptyText: 'Aucun texte : le CV est vide.',
+    changed: 'Ce qui a changé',
+    download: 'Télécharger le PDF',
+    openEditor: 'Ouvrir dans l’éditeur'
+  },
+  account: {
+    title: 'Compte',
+    intro: 'Gère ton profil et les accès des agents qui lisent et retouchent tes CV.',
+    profile: {
+      title: 'Profil',
+      hint: 'Ces informations apparaissent dans ton espace flowcv.',
+      name: 'Nom',
+      email: 'Adresse e-mail',
+      saving: 'Enregistrement…',
+      save: 'Enregistrer',
+      saved: 'Profil enregistré',
+      failed: 'Enregistrement impossible'
+    },
+    password: {
+      title: 'Mot de passe',
+      hint: 'Change ton mot de passe régulièrement pour protéger ton compte.',
+      change: 'Changer le mot de passe',
+      current: 'Mot de passe actuel',
+      new: 'Nouveau mot de passe',
+      saving: 'Enregistrement…',
+      changed: 'Mot de passe modifié'
+    },
+    language: {
+      title: 'Langue de l’interface',
+      hint: 'Par défaut, celle de ton navigateur. La langue d’un CV se règle dans son template.'
+    },
+    agents: {
+      title: 'Accès des agents',
+      hint: 'Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton.',
+      creating: 'Création…',
+      create: 'Créer un accès',
+      emptyTitle: 'Aucun accès agent',
+      emptyBody: 'Crée un accès pour que ton agent lise, retouche et exporte tes CV.',
+      createdOn: 'Créé le {date}',
+      revoked: 'Accès révoqué',
+      lastUsed: 'Dernière utilisation : {date}',
+      neverUsed: 'Jamais utilisé',
+      revoke: 'Révoquer',
+      createTitle: 'Créer un accès agent',
+      chooseClient: 'Choisis le client qui utilisera cet accès.',
+      clientLabel: 'Client agent',
+      clientScope: 'Lecture de ta bibliothèque',
+      createSubmit: 'Créer l’accès',
+      createFailed: 'Création impossible',
+      connectTitle: 'Branche {client} à flowcv',
+      tokenWarning: 'Le jeton ne sera plus affiché après cette fenêtre.',
+      pasteIn: 'Colle ce message dans une conversation de {app}.',
+      appClaudeCode: 'l’app Claude, onglet Code',
+      appCodex: 'l’app Codex',
+      copyMessage: 'Copier le message',
+      stepNew: 'Ouvre une nouvelle conversation.',
+      stepAsk: 'Demande « Liste mes CV flowcv. »',
+      showToken: 'Afficher le jeton',
+      copy: 'Copier',
+      done: 'C’est fait',
+      copied: 'Copié',
+      copyFailed: 'Copie impossible',
+      copyFailedBody: 'Sélectionne le texte pour le copier manuellement.',
+      setupMessage: 'Branche le serveur MCP flowcv à {client} pour tous mes projets. Lance exactement cette commande dans un terminal, puis vérifie avec `{check}` et dis-moi si flowcv est bien enregistré :\n\n{command}',
+      revokeTitle: 'Révoquer l’accès {client} ?',
+      revokeBody: 'L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès.',
+      revokeFailed: 'Révocation impossible',
+      revokedToast: 'Accès révoqué'
+    }
   }
 }
+
 
 export type Messages = import('./translate').Widen<typeof fr>

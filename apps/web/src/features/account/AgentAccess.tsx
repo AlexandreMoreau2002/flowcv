@@ -3,6 +3,8 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useToast } from '../../components/Toast'
+import { errorMessage } from '../../lib/errors'
+import { useI18n } from '../../i18n/I18nProvider'
 import { PageError } from '../../components/PageError'
 import { SkeletonCard } from '../../components/SkeletonCard'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
@@ -14,13 +16,12 @@ type CreatedAccess = { token: string; access: AgentAccessType; mcpUrl: string }
 
 const clients: AgentClient[] = ['Claude Code', 'Codex']
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(value))
-}
+type Translate = ReturnType<typeof useI18n>['t']
+type FormatDate = ReturnType<typeof useI18n>['formatDate']
 
-function accessDate(access: AgentAccessType) {
-  if (access.revokedAt) return 'Accès révoqué'
-  return access.lastUsedAt ? `Dernière utilisation : ${formatDate(access.lastUsedAt)}` : 'Jamais utilisé'
+function accessDate(access: AgentAccessType, t: Translate, formatDate: FormatDate) {
+  if (access.revokedAt) return t('account.agents.revoked')
+  return access.lastUsedAt ? t('account.agents.lastUsed', { date: formatDate(access.lastUsedAt, 'medium') }) : t('account.agents.neverUsed')
 }
 
 function setupCommand(client: AgentClient, token: string, mcpUrl: string) {
@@ -31,12 +32,12 @@ function setupCommand(client: AgentClient, token: string, mcpUrl: string) {
   return `claude mcp remove --scope user flowcv 2>/dev/null; claude mcp add --scope user --transport http flowcv ${mcpUrl} --header "Authorization: Bearer ${token}"`
 }
 
-function setupMessage(client: AgentClient, token: string, mcpUrl: string) {
+function setupMessage(client: AgentClient, token: string, mcpUrl: string, t: Translate) {
   const check = client === 'Codex' ? 'codex mcp list' : 'claude mcp get flowcv'
-  return `Branche le serveur MCP flowcv à ${client} pour tous mes projets. Lance exactement cette commande dans un terminal, puis vérifie avec \`${check}\` et dis-moi si flowcv est bien enregistré :\n\n${setupCommand(client, token, mcpUrl)}`
+  return t('account.agents.setupMessage', { client, check, command: setupCommand(client, token, mcpUrl) })
 }
 
-const APP_NAME: Record<AgentClient, string> = { 'Claude Code': 'l’app Claude, onglet Code', Codex: 'l’app Codex' }
+const APP_NAME_KEY = { 'Claude Code': 'account.agents.appClaudeCode', Codex: 'account.agents.appCodex' } as const
 
 function setupPreview(client: AgentClient, token: string, mcpUrl: string) {
   const masked = `${token.slice(0, 8)}…`
@@ -47,6 +48,7 @@ function setupPreview(client: AgentClient, token: string, mcpUrl: string) {
 export function AgentAccess() {
   const queryClient = useQueryClient()
   const toast = useToast()
+  const { formatDate, t } = useI18n()
   const [createOpen, setCreateOpen] = useState(false)
   const [client, setClient] = useState<AgentClient>('Claude Code')
   const [created, setCreated] = useState<CreatedAccess | null>(null)
@@ -68,7 +70,7 @@ export function AgentAccess() {
       setCreated(result)
     },
     onError(error) {
-      toast.error({ title: 'Création impossible', message: error.message, retry: () => create.mutate(client) })
+      toast.error({ title: t('account.agents.createFailed'), message: errorMessage(error, t), retry: () => create.mutate(client) })
     }
   })
   const revoke = useMutation({
@@ -76,43 +78,43 @@ export function AgentAccess() {
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: ['agent-tokens'] })
       setToRevoke(null)
-      toast.success('Accès révoqué')
+      toast.success(t('account.agents.revokedToast'))
     },
     onError(error) {
-      toast.error({ title: 'Révocation impossible', message: error.message, retry: () => toRevoke && revoke.mutate(toRevoke.id) })
+      toast.error({ title: t('account.agents.revokeFailed'), message: errorMessage(error, t), retry: () => toRevoke && revoke.mutate(toRevoke.id) })
     }
   })
 
   const copy = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value)
-      toast.success('Copié')
+      toast.success(t('account.agents.copied'))
     } catch {
-      toast.error({ title: 'Copie impossible', message: 'Sélectionne le texte pour le copier manuellement.' })
+      toast.error({ title: t('account.agents.copyFailed'), message: t('account.agents.copyFailedBody') })
     }
   }
 
   if (query.isPending) return visible ? <SkeletonCard /> : null
   if (query.isError) return <PageError retry={() => query.refetch()} />
 
-  const message = created ? setupMessage(created.access.client, created.token, created.mcpUrl) : ''
+  const message = created ? setupMessage(created.access.client, created.token, created.mcpUrl, t) : ''
   return (
     <section aria-busy={query.isFetching} className="card agent-access">
       <div className="agent-heading">
         <div>
-          <h2>Accès des agents</h2>
-          <p className="mut">Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton.</p>
+          <h2>{t('account.agents.title')}</h2>
+          <p className="mut">{t('account.agents.hint')}</p>
         </div>
         <button className="btn pri" disabled={create.isPending} onClick={() => setCreateOpen(true)} type="button">
           <Icon name="plus" />
-          {create.isPending ? 'Création…' : 'Créer un accès'}
+          {create.isPending ? t('account.agents.creating') : t('account.agents.create')}
         </button>
       </div>
       {!query.data.accesses.length ? (
         <div className="agent-empty" role="status">
           <span aria-hidden="true" className="agent-empty-mark"><Icon name="spark" size={22} /></span>
-          <b>Aucun accès agent</b>
-          <p className="mut">Crée un accès pour que ton agent lise, retouche et exporte tes CV.</p>
+          <b>{t('account.agents.emptyTitle')}</b>
+          <p className="mut">{t('account.agents.emptyBody')}</p>
         </div>
       ) : (
         <div className="agent-list">
@@ -121,20 +123,20 @@ export function AgentAccess() {
               <span aria-hidden="true" className="av ag"><Icon name="spark" /></span>
               <div className="grow">
                 <b>{access.client}</b>
-                <p className="mut small">Créé le {formatDate(access.createdAt)} · {accessDate(access)}</p>
+                <p className="mut small">{t('account.agents.createdOn', { date: formatDate(access.createdAt, 'medium') })} · {accessDate(access, t, formatDate)}</p>
               </div>
               {!access.revokedAt && (
-                <button className="btn sm danger" onClick={() => setToRevoke(access)} type="button">Révoquer</button>
+                <button className="btn sm danger" onClick={() => setToRevoke(access)} type="button">{t('account.agents.revoke')}</button>
               )}
             </div>
           ))}
         </div>
       )}
       {createOpen && (
-        <Modal onClose={() => setCreateOpen(false)} title="Créer un accès agent">
+        <Modal onClose={() => setCreateOpen(false)} title={t('account.agents.createTitle')}>
           <div className="mod-form">
-            <p className="mut">Choisis le client qui utilisera cet accès.</p>
-            <div className="agent-client-options" role="group" aria-label="Client agent">
+            <p className="mut">{t('account.agents.chooseClient')}</p>
+            <div className="agent-client-options" role="group" aria-label={t('account.agents.clientLabel')}>
               {clients.map((option) => (
                 <button
                   aria-pressed={client === option}
@@ -144,44 +146,44 @@ export function AgentAccess() {
                   type="button"
                 >
                   <Icon name="spark" />
-                  <span><b>{option}</b><br /><span className="mut">Lecture de ta bibliothèque</span></span>
+                  <span><b>{option}</b><br /><span className="mut">{t('account.agents.clientScope')}</span></span>
                 </button>
               ))}
             </div>
             <div className="acts">
-              <button className="btn" onClick={() => setCreateOpen(false)} type="button">Annuler</button>
-              <button className="btn pri" disabled={create.isPending} onClick={() => create.mutate(client)} type="button">Créer l’accès</button>
+              <button className="btn" onClick={() => setCreateOpen(false)} type="button">{t('common.cancel')}</button>
+              <button className="btn pri" disabled={create.isPending} onClick={() => create.mutate(client)} type="button">{t('account.agents.createSubmit')}</button>
             </div>
           </div>
         </Modal>
       )}
       {created && (
-        <Modal onClose={() => setCreated(null)} title={`Branche ${created.access.client} à flowcv`}>
-          <p className="mut">Le jeton ne sera plus affiché après cette fenêtre.</p>
+        <Modal onClose={() => setCreated(null)} title={t('account.agents.connectTitle', { client: created.access.client })}>
+          <p className="mut">{t('account.agents.tokenWarning')}</p>
           <ol className="setup-steps">
             <li>
-              <span>Colle ce message dans une conversation de {APP_NAME[created.access.client]}.</span>
+              <span>{t('account.agents.pasteIn', { app: t(APP_NAME_KEY[created.access.client]) })}</span>
               <div className="copy-block">
                 <pre>{setupPreview(created.access.client, created.token, created.mcpUrl)}</pre>
-                <button className="btn sm" onClick={() => copy(message)} type="button">Copier le message</button>
+                <button className="btn sm" onClick={() => copy(message)} type="button">{t('account.agents.copyMessage')}</button>
               </div>
             </li>
-            <li>Ouvre une nouvelle conversation.</li>
-            <li>Demande « Liste mes CV flowcv. »</li>
+            <li>{t('account.agents.stepNew')}</li>
+            <li>{t('account.agents.stepAsk')}</li>
           </ol>
           <details className="setup-token">
-            <summary>Afficher le jeton</summary>
-            <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">Copier</button></div>
+            <summary>{t('account.agents.showToken')}</summary>
+            <div className="copy-line"><code>{created.token}</code><button className="btn sm" onClick={() => copy(created.token)} type="button">{t('account.agents.copy')}</button></div>
           </details>
-          <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">C’est fait</button></div>
+          <div className="acts"><button className="btn pri" onClick={() => setCreated(null)} type="button">{t('account.agents.done')}</button></div>
         </Modal>
       )}
       {toRevoke && (
-        <Modal onClose={() => setToRevoke(null)} title={`Révoquer l’accès ${toRevoke.client} ?`}>
-          <p className="mut">L’agent sera refusé dès son prochain appel. Pour le rebrancher, crée un nouvel accès.</p>
+        <Modal onClose={() => setToRevoke(null)} title={t('account.agents.revokeTitle', { client: toRevoke.client })}>
+          <p className="mut">{t('account.agents.revokeBody')}</p>
           <div className="acts">
-            <button className="btn" onClick={() => setToRevoke(null)} type="button">Annuler</button>
-            <button className="btn dark" disabled={revoke.isPending} onClick={() => revoke.mutate(toRevoke.id)} type="button">Révoquer</button>
+            <button className="btn" onClick={() => setToRevoke(null)} type="button">{t('common.cancel')}</button>
+            <button className="btn dark" disabled={revoke.isPending} onClick={() => revoke.mutate(toRevoke.id)} type="button">{t('account.agents.revoke')}</button>
           </div>
         </Modal>
       )}

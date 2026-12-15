@@ -8,7 +8,7 @@ import { RevisionCompare } from './RevisionCompare'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
 import { authorName } from '../../lib/format'
-import { isNotFound, isUnauthorized } from '../../lib/errors'
+import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import type { CvSummary, RevisionListItem } from '../../lib/types'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -44,12 +44,12 @@ export function HistoryPage() {
       void queryClient.invalidateQueries({ queryKey: ['revisions', id] })
       void queryClient.invalidateQueries({ queryKey: ['cvs'] })
       setCompared([source.id, next.revision.id])
-      toast.success(`Révision ${source.number} restaurée en révision ${next.revision.number}, rien n’est effacé`)
+      toast.success(t('history.restored', { source: source.number, target: next.revision.number }))
     },
     onError: (error, source) => {
       void queryClient.invalidateQueries({ queryKey: ['cv', id] })
       void queryClient.invalidateQueries({ queryKey: ['revisions', id] })
-      toast.error({ title: 'Restauration impossible', message: error.message, retry: () => restore.mutate(source) })
+      toast.error({ title: t('history.restoreFailed'), message: errorMessage(error, t), retry: () => restore.mutate(source) })
     }
   })
 
@@ -76,31 +76,31 @@ export function HistoryPage() {
   return (
     <main className="wrap">
       <div className="lhd">
-        <Link aria-label="Retour à l’éditeur" className="ib" to={`/cv/${id}`}><Icon name="back" /></Link>
+        <Link aria-label={t('history.back')} className="ib" to={`/cv/${id}`}><Icon name="back" /></Link>
         <div className="grow">
-          <h1>Historique</h1>
-          <p className="mut">{cv.data.cv.title} · {revisions.length} révision{revisions.length > 1 ? 's' : ''}</p>
+          <h1>{t('history.title')}</h1>
+          <p className="mut">{cv.data.cv.title} · {t('history.count', { count: revisions.length })}</p>
         </div>
-        <Link className="btn sm" to={`/cv/${id}`}>Ouvrir dans l’éditeur</Link>
+        <Link className="btn sm" to={`/cv/${id}`}>{t('history.openEditor')}</Link>
       </div>
 
       <div className="hist">
-        <ol aria-label="Révisions" className="revs">
+        <ol aria-label={t('history.listLabel')} className="revs">
           {revisions.map((revision) => (
             <li aria-current={revision.id === targetRevisionId ? 'true' : undefined} className={`rev ${compared.includes(revision.id) ? 'sel' : ''} ${revision.id === targetRevisionId ? 'highlight' : ''}`} id={`revision-${revision.id}`} key={revision.id}>
               <span className={`av ${revision.author === 'agent' ? 'ag' : ''}`}><Icon name={revision.author === 'agent' ? 'spark' : 'edit'} size={16} /></span>
               <div>
-                <div><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">Actuelle</span>}</div>
+                <div><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</div>
                 <div className="rlab">{revision.label}</div>
                 <div className="mut small">{revision.author === 'agent' ? revision.via : `${authorName(revision, t)} · ${revision.via}`} · {formatDate(revision.createdAt, 'long')}</div>
               </div>
               <div className="acts">
-                <label className="ck"><input checked={compared.includes(revision.id)} onChange={() => toggle(revision.id)} type="checkbox" /> Comparer r{revision.number}</label>
+                <label className="ck"><input checked={compared.includes(revision.id)} onChange={() => toggle(revision.id)} type="checkbox" /> {t('history.compare', { number: revision.number })}</label>
                 <span className="grow" />
-                <button aria-label={`PDF de la révision ${revision.number}`} className="btn sm ghost" onClick={() => setExporting(revision)} type="button"><Icon name="dl" size={16} /> PDF</button>
+                <button aria-label={t('history.pdfOf', { number: revision.number })} className="btn sm ghost" onClick={() => setExporting(revision)} type="button"><Icon name="dl" size={16} /> {t('history.pdf')}</button>
                 {!revision.current && (
-                  <button aria-label={`Restaurer la révision ${revision.number}`} className="btn sm" disabled={restore.isPending} onClick={() => restore.mutate(revision)} type="button">
-                    <Icon name="restore" size={16} /> Restaurer
+                  <button aria-label={t('history.restoreOf', { number: revision.number })} className="btn sm" disabled={restore.isPending} onClick={() => restore.mutate(revision)} type="button">
+                    <Icon name="restore" size={16} /> {t('history.restore')}
                   </button>
                 )}
               </div>
@@ -109,7 +109,7 @@ export function HistoryPage() {
         </ol>
         {pair.length === 2
           ? <RevisionCompare before={pair[0]} after={pair[1]} cvId={id} />
-          : <div className="card"><p className="mut">Coche deux révisions pour les comparer.</p></div>}
+          : <div className="card"><p className="mut">{t('history.pickTwo')}</p></div>}
       </div>
 
       {exporting && <ExportDialog cvId={id} onClose={() => setExporting(null)} revision={exporting} />}

@@ -55,11 +55,13 @@ button { cursor: pointer; }
 .top-user { max-width: 24ch; overflow: hidden; color: var(--mut); text-overflow: ellipsis; white-space: nowrap; }
 
 .agent-access { display: grid; gap: 20px; }
-.profile-card, .password-card { display: grid; gap: 20px; margin-bottom: 20px; }
+.profile-card, .password-card, .language-card { display: grid; gap: 20px; margin-bottom: 20px; }
 .profile-heading, .password-card { align-items: start; justify-content: space-between; }
 .profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .profile-form .btn { align-self: end; justify-self: start; }
-.password-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.password-card, .language-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.language-card h2 { margin-bottom: 6px; }
+.language-card .seg { flex-wrap: nowrap; }
 .password-card h2 { margin-bottom: 6px; }
 .agent-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .agent-heading h2 { margin-bottom: 6px; }
@@ -261,7 +263,7 @@ textarea.in { min-height: 96px; resize: vertical; font: inherit; line-height: 1.
 .offer h2 { font-size: 22px; }
 .offer p { white-space: pre-line; }
 @media (max-width: 600px) { .r2 { grid-template-columns: minmax(0, 1fr); } .toasts { right: 8px; } }
-@media (max-width: 600px) { .profile-form, .password-card { grid-template-columns: minmax(0, 1fr); } .profile-form .btn { justify-self: stretch; } .top-user { display: none; } }
+@media (max-width: 600px) { .profile-form, .password-card, .language-card { grid-template-columns: minmax(0, 1fr); } .profile-form .btn { justify-self: stretch; } .top-user { display: none; } }
 
 /* Story 2.2 · éditeur : panneau à onglets, aperçu en direct, bandeau de conflit */
 .btn.danger { color: var(--err); }

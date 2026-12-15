@@ -308,5 +308,112 @@ export const en: Messages = {
       roleUnknown: 'Role not specified',
       edit: 'Edit the offer'
     }
+  },
+  history: {
+    back: 'Back to the editor',
+    title: 'History',
+    count: { one: '{count} revision', other: '{count} revisions' },
+    openEditor: 'Open in the editor',
+    listLabel: 'Revisions',
+    current: 'Current',
+    compare: 'Compare r{number}',
+    pdf: 'PDF',
+    pdfOf: 'PDF of revision {number}',
+    restore: 'Restore',
+    restoreOf: 'Restore revision {number}',
+    pickTwo: 'Tick two revisions to compare them.',
+    restored: 'Revision {source} restored as revision {target}, nothing is erased',
+    restoreFailed: 'Could not restore',
+    compareView: {
+      label: 'Comparison of r{before} and r{after}',
+      failed: 'The comparison could not be loaded.',
+      layout: 'Layout',
+      noChange: 'No setting changed.',
+      content: 'Content',
+      changed: { one: '{count} line changed', other: '{count} lines changed' },
+      identical: { one: '{count} identical line', other: '{count} identical lines' },
+      added: 'Added: ',
+      removed: 'Removed: '
+    }
+  },
+  revision: {
+    back: 'Back to the history',
+    number: 'Revision {number}',
+    previewLabel: 'Revision preview',
+    hideText: 'Hide the extracted text',
+    showText: 'Show the extracted text',
+    generating: 'Generating the extracted text…',
+    textUnavailable: 'The extracted text is not available. {reason}',
+    textLabel: 'Extracted text',
+    emptyText: 'No text: the CV is empty.',
+    changed: 'What changed',
+    download: 'Download the PDF',
+    openEditor: 'Open in the editor'
+  },
+  account: {
+    title: 'Account',
+    intro: 'Manage your profile and the access of the agents that read and edit your CVs.',
+    profile: {
+      title: 'Profile',
+      hint: 'This information appears in your flowcv space.',
+      name: 'Name',
+      email: 'Email address',
+      saving: 'Saving…',
+      save: 'Save',
+      saved: 'Profile saved',
+      failed: 'Could not save'
+    },
+    password: {
+      title: 'Password',
+      hint: 'Change your password regularly to protect your account.',
+      change: 'Change password',
+      current: 'Current password',
+      new: 'New password',
+      saving: 'Saving…',
+      changed: 'Password changed'
+    },
+    language: {
+      title: 'Interface language',
+      hint: 'By default, your browser language. The language of a CV is set in its template.'
+    },
+    agents: {
+      title: 'Agent access',
+      hint: 'Claude Code or Codex, on your Mac, read and edit your CVs with this token.',
+      creating: 'Creating…',
+      create: 'Create an access',
+      emptyTitle: 'No agent access',
+      emptyBody: 'Create an access so your agent can read, edit and export your CVs.',
+      createdOn: 'Created on {date}',
+      revoked: 'Access revoked',
+      lastUsed: 'Last used: {date}',
+      neverUsed: 'Never used',
+      revoke: 'Revoke',
+      createTitle: 'Create an agent access',
+      chooseClient: 'Choose the client that will use this access.',
+      clientLabel: 'Agent client',
+      clientScope: 'Read access to your library',
+      createSubmit: 'Create the access',
+      createFailed: 'Could not create',
+      connectTitle: 'Connect {client} to flowcv',
+      tokenWarning: 'The token will not be shown again after this window.',
+      pasteIn: 'Paste this message into a conversation in {app}.',
+      appClaudeCode: 'the Claude app, Code tab',
+      appCodex: 'the Codex app',
+      copyMessage: 'Copy the message',
+      stepNew: 'Open a new conversation.',
+      stepAsk: 'Ask “List my flowcv CVs.”',
+      showToken: 'Show the token',
+      copy: 'Copy',
+      done: 'Done',
+      copied: 'Copied',
+      copyFailed: 'Could not copy',
+      copyFailedBody: 'Select the text to copy it manually.',
+      setupMessage: 'Connect the flowcv MCP server to {client} for all my projects. Run exactly this command in a terminal, then check with `{check}` and tell me whether flowcv is registered:\n\n{command}',
+      revokeTitle: 'Revoke the {client} access?',
+      revokeBody: 'The agent will be refused on its next call. To reconnect it, create a new access.',
+      revokeFailed: 'Could not revoke',
+      revokedToast: 'Access revoked'
+    }
   }
 }
+

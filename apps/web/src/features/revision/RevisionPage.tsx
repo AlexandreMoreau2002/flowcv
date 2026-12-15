@@ -8,7 +8,7 @@ import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
 import { CvPreview } from '../../components/CvPreview'
 import { authorName } from '../../lib/format'
-import { isNotFound, isUnauthorized } from '../../lib/errors'
+import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
 import type { CvExport, CvSummary, RevisionDetail } from '../../lib/types'
@@ -54,36 +54,36 @@ export function RevisionPage() {
   return (
     <main className="wrap revision-page">
       <div className="lhd revision-heading">
-        <button aria-label="Retour à l’historique" className="ib" onClick={() => navigate(`/cv/${id}/historique?revision=${encodeURIComponent(revisionId)}`)} type="button"><Icon name="back" /></button>
+        <button aria-label={t('revision.back')} className="ib" onClick={() => navigate(`/cv/${id}/historique?revision=${encodeURIComponent(revisionId)}`)} type="button"><Icon name="back" /></button>
         <div className="grow">
           <h1>{cv.data.cv.title}</h1>
-          <p className="mut">Révision {detail.number}</p>
+          <p className="mut">{t('revision.number', { number: detail.number })}</p>
         </div>
         <span className={`chip ${detail.author === 'agent' ? '' : 'plain'}`}><Icon name={detail.author === 'agent' ? 'spark' : 'edit'} size={14} /> r{detail.number}</span>
       </div>
 
-      <section aria-label="Aperçu de la révision" className="revision-preview card">
+      <section aria-label={t('revision.previewLabel')} className="revision-preview card">
         <CvPreview document={detail.document} />
       </section>
 
       <section className="revision-actions card">
         <button aria-expanded={showText} className="btn" onClick={() => setShowText((current) => !current)} type="button">
-          {showText ? 'Masquer le texte extrait' : 'Voir le texte extrait'}
+          {showText ? t('revision.hideText') : t('revision.showText')}
         </button>
-        {showText && exported.isPending && <p aria-live="polite" className="mut small">Génération du texte extrait…</p>}
-        {showText && exported.isError && <p className="form-error" role="alert">Le texte extrait n’est pas disponible. {exported.error.message}</p>}
-        {showText && exported.data && <pre aria-label="Texte extrait" className="ext revision-text">{exported.data.export.text.trim() || 'Aucun texte : le CV est vide.'}</pre>}
+        {showText && exported.isPending && <p aria-live="polite" className="mut small">{t('revision.generating')}</p>}
+        {showText && exported.isError && <p className="form-error" role="alert">{t('revision.textUnavailable', { reason: errorMessage(exported.error, t) })}</p>}
+        {showText && exported.data && <pre aria-label={t('revision.textLabel')} className="ext revision-text">{exported.data.export.text.trim() || t('revision.emptyText')}</pre>}
       </section>
 
       <section aria-labelledby="revision-change-title" className="card revision-change">
-        <h2 id="revision-change-title">Ce qui a changé</h2>
+        <h2 id="revision-change-title">{t('revision.changed')}</h2>
         <p>{detail.label}</p>
         <p className="mut small">{detail.author === 'agent' ? detail.via : `${authorName(detail, t)} · ${detail.via}`} · {formatDate(detail.createdAt, 'long')}</p>
       </section>
 
       <div className="revision-footer-acts">
-        <button className="btn pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> Télécharger le PDF</button>
-        <Link className="btn" to={`/cv/${id}`}>Ouvrir dans l’éditeur</Link>
+        <button className="btn pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> {t('revision.download')}</button>
+        <Link className="btn" to={`/cv/${id}`}>{t('revision.openEditor')}</Link>
       </div>
 
       {exporting && <ExportDialog cvId={id} onClose={() => setExporting(false)} revision={summary} />}

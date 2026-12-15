@@ -12,7 +12,7 @@ type I18nValue = {
   locale: Locale
   setLocale: (locale: Locale) => void
   t: (key: TranslationKey, vars?: Vars) => string
-  formatDate: (iso: string, style: 'short' | 'long') => string
+  formatDate: (iso: string, style: 'short' | 'long' | 'medium') => string
 }
 
 const I18nContext = createContext<I18nValue | null>(null)
@@ -46,11 +46,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const tag = locale === 'fr' ? 'fr-FR' : 'en-GB'
     const short = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short' })
     const long = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    const medium = new Intl.DateTimeFormat(tag, { dateStyle: 'medium' })
     return {
       locale,
       setLocale,
       t: (key, vars) => translate(dictionaries[locale], locale, key, vars),
-      formatDate: (iso, style) => (style === 'short' ? short : long).format(new Date(iso))
+      formatDate: (iso, style) => (style === 'short' ? short : style === 'medium' ? medium : long).format(new Date(iso))
     }
   }, [locale, setLocale])
 

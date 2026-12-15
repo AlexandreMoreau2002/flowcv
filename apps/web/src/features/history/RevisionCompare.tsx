@@ -8,12 +8,7 @@ import { CvPreview } from '../../components/CvPreview'
 import { authorName } from '../../lib/format'
 import type { RevisionDetail, RevisionListItem } from '../../lib/types'
 
-const LAYOUT_LABELS: Record<keyof CvDocument['layout'], string> = {
-  fmt: 'Format', cols: 'Colonnes', font: 'Police', base: 'Taille du texte', name: 'Taille du nom', head: 'Taille des titres',
-  lh: 'Interligne', mx: 'Marges gauche et droite', my: 'Marges haut et bas', gap: 'Espace entre éléments',
-  datePos: 'Position des dates', hStyle: 'Style des titres', caps: 'Majuscules', accent: 'Couleur',
-  align: 'Alignement de l’en-tête', photo: 'Photo'
-}
+const LAYOUT_KEYS = ['fmt', 'cols', 'font', 'base', 'name', 'head', 'lh', 'mx', 'my', 'gap', 'datePos', 'hStyle', 'caps', 'accent', 'align', 'photo'] as const satisfies readonly (keyof CvDocument['layout'])[]
 
 type Props = { cvId: string; before: RevisionListItem; after: RevisionListItem }
 
@@ -27,19 +22,19 @@ export function RevisionCompare({ cvId, before, after }: Props) {
     }))
   })
   const [a, b] = details.map((query) => query.data?.revision)
-  if (details.some((query) => query.isError)) return <div className="card" role="alert"><p>La comparaison n’a pas pu être chargée.</p></div>
+  if (details.some((query) => query.isError)) return <div className="card" role="alert"><p>{t('history.compareView.failed')}</p></div>
   if (!a || !b) return <div aria-busy="true" className="sk-block" style={{ height: 320 }} />
 
-  const changedLayout = (Object.keys(LAYOUT_LABELS) as (keyof CvDocument['layout'])[])
+  const changedLayout = LAYOUT_KEYS
     .filter((key) => String(a.document.layout[key]) !== String(b.document.layout[key]))
   const lines = diffLines(extractCvText(a.document), extractCvText(b.document))
   const changedCount = lines.filter((line) => line.kind !== 'same').length
 
-  // Unchanged lines collapse into a single "N lignes identiques" row.
+  // Unchanged lines collapse into a single "N identical lines" row.
   const rows: { kind: 'add' | 'del' | 'same'; text: string }[] = []
   let run = 0
   const flush = () => {
-    if (run) rows.push({ kind: 'same', text: `${run} ligne${run > 1 ? 's' : ''} identique${run > 1 ? 's' : ''}` })
+    if (run) rows.push({ kind: 'same', text: t('history.compareView.identical', { count: run }) })
     run = 0
   }
   for (const line of lines) {
@@ -52,7 +47,7 @@ export function RevisionCompare({ cvId, before, after }: Props) {
   flush()
 
   return (
-    <section aria-label={`Comparaison r${a.number} et r${b.number}`} className="cmp">
+    <section aria-label={t('history.compareView.label', { before: a.number, after: b.number })} className="cmp">
       <div className="cmp2">
         {[a, b].map((revision) => (
           <div className="cmpc" key={revision.id}>
@@ -62,19 +57,19 @@ export function RevisionCompare({ cvId, before, after }: Props) {
         ))}
       </div>
       <div className="card cmpl">
-        <h3>Mise en page</h3>
+        <h3>{t('history.compareView.layout')}</h3>
         {changedLayout.length
           ? changedLayout.map((key) => (
-            <div className="li" key={key}><span className="grow">{LAYOUT_LABELS[key]}</span><span className="mono">{String(a.document.layout[key])} → {String(b.document.layout[key])}</span></div>
+            <div className="li" key={key}><span className="grow">{t(`editor.layout.labels.${key}`)}</span><span className="mono">{String(a.document.layout[key])} → {String(b.document.layout[key])}</span></div>
           ))
-          : <p className="mut">Aucun réglage modifié.</p>}
+          : <p className="mut">{t('history.compareView.noChange')}</p>}
       </div>
       <div className="cmpl">
-        <h3>Contenu <span className="mut small">· {changedCount} ligne{changedCount > 1 ? 's' : ''} modifiée{changedCount > 1 ? 's' : ''}</span></h3>
+        <h3>{t('history.compareView.content')} <span className="mut small">· {t('history.compareView.changed', { count: changedCount })}</span></h3>
         <div className="dl">
           {rows.map((row, index) => (
             <div className={row.kind === 'add' ? 'a' : row.kind === 'del' ? 'd' : 's'} key={index}>
-              {row.kind !== 'same' && <span className="sr-only">{row.kind === 'add' ? 'Ajouté : ' : 'Retiré : '}</span>}
+              {row.kind !== 'same' && <span className="sr-only">{row.kind === 'add' ? t('history.compareView.added') : t('history.compareView.removed')}</span>}
               {row.text || ' '}
             </div>
           ))}
