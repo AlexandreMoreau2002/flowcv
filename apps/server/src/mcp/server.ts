@@ -3,6 +3,7 @@ import { config } from '../config'
 import { DomainError } from '../domain/errors'
 import type { AuthUser } from '../domain/auth'
 import type { AppDatabase } from '../db/database'
+import { registerDataTools } from './dataTools'
 import { saveRevisionWithStatus } from '../domain/revisions'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { exportRevision, type ExportDependencies } from '../domain/exports'
@@ -206,6 +207,8 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
       return toolError(error)
     }
   })
+
+  registerDataTools(server, { database, user, client, webUrl, deps: { dataDir: exportDependencies.dataDir ?? config.dataDir } })
 
   return server
 }

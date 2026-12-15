@@ -121,9 +121,14 @@ export function listSourceFiles(db: AppDatabase, user: AuthUser) {
 export function readSourceFile(db: AppDatabase, user: AuthUser, deps: FileDependencies, id: string, options: { markRead: boolean }) {
   const row = sourceRow(db, user, id)
   const bytes = readBytes(deps, row, 'fileNotFound')
-  const readAt = options.markRead ? new Date().toISOString() : row.readAt
-  if (options.markRead) db.update(dataFiles).set({ readAt }).where(eq(dataFiles.id, row.id)).run()
-  return { file: present({ ...row, readAt }), bytes }
+  return { file: options.markRead ? markSourceFileRead(db, user, id) : present(row), bytes }
+}
+
+export function markSourceFileRead(db: AppDatabase, user: AuthUser, id: string) {
+  const row = sourceRow(db, user, id)
+  const readAt = new Date().toISOString()
+  db.update(dataFiles).set({ readAt }).where(eq(dataFiles.id, row.id)).run()
+  return present({ ...row, readAt })
 }
 
 export function deleteSourceFile(db: AppDatabase, user: AuthUser, deps: FileDependencies, id: string) {

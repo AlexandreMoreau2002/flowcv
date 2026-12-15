@@ -79,14 +79,14 @@ describe('MCP server', () => {
     expect(unknown.body.error.code).toBe('UNAUTHORIZED')
   })
 
-  it('initializes and exposes only the two read tools', async () => {
+  it('initialise et expose les outils CV et Data', async () => {
     const { app, access } = setup()
     const initialized = await mcp(app, access.token, initialize)
     const tools = await mcp(app, access.token, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'save_revision', 'export_pdf'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
   })
 
   it('lists owned CVs and reads a current CV as JSON text', async () => {

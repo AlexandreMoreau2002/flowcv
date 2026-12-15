@@ -19,7 +19,7 @@ const JSON_LIMIT = 2 * MB
 const changesInput = z.object({ baseRevisionId: z.string().min(1), operations: dataOperationsSchema, idempotencyKey: z.string().min(1).max(100).optional() })
 const restoreInput = z.object({ baseRevisionId: z.string().min(1) })
 
-function limitBody(maxSize: number, reason: string, message: string) {
+export function limitBody(maxSize: number, reason: string, message: string) {
   return bodyLimit({
     maxSize,
     onError: () => {

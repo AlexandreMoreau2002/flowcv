@@ -3,10 +3,10 @@ import { Hono } from 'hono'
 import { config } from '../config'
 import type { Context } from 'hono'
 import { fontCss } from '../render/fonts'
+import { limitBody, mountDataRoutes } from './data'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
 import { createMcpHandler } from '../mcp/server'
-import { mountDataRoutes } from './data'
 import type { AppDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
@@ -16,6 +16,8 @@ import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplicati
 import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
 import { getSessionUser, login, logout, requestPasswordReset, resetPassword, signup, updateProfile, changePassword, setLocale, LOCALES } from '../domain/auth'
 
+// Une photo de 5 Mo pèse environ 7 Mo en base64.
+const MCP_LIMIT = 8 * 1024 * 1024
 const SESSION_COOKIE = 'flowcv_session'
 const PUBLIC_PATHS = new Set(['/api/auth/signup', '/api/auth/login', '/api/auth/password-reset', '/api/auth/password-reset/confirm', '/api/render/fonts.css'])
 
@@ -241,7 +243,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
 
   mountDataRoutes(app, database, exportDependencies, parseBody)
 
-  app.all('/mcp', async (c) => createMcpHandler(database, config.webUrl, exportDependencies)(c.req.raw))
+  app.all('/mcp', limitBody(MCP_LIMIT, 'bodyTooLarge', 'Le contenu envoyé est trop volumineux'), async (c) => createMcpHandler(database, config.webUrl, exportDependencies)(c.req.raw))
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {
