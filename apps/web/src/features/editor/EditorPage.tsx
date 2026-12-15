@@ -9,8 +9,9 @@ import { Modal } from '../../components/Modal'
 import { Link, useNavigate } from 'react-router'
 import type { CvSummary } from '../../lib/types'
 import { useToast } from '../../components/Toast'
+import { useI18n } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName, formatShortDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -19,6 +20,7 @@ type Tab = 'contenu' | 'page' | 'offre'
 const TABS: [Tab, string][] = [['contenu', 'Contenu'], ['page', 'Mise en page'], ['offre', 'Offre']]
 
 export function EditorPage({ cv }: { cv: CvSummary }) {
+  const { formatDate, t } = useI18n()
   const navigate = useNavigate()
   const toast = useToast()
   const save = useSaveRevision(cv.id)
@@ -78,7 +80,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           <span aria-live="polite" className="mut small">
             {dirty
               ? <span className="unsaved">Modifications non enregistrées</span>
-              : <><span className="mono">r{revision.number}</span> · {authorName(revision)} · {formatShortDate(revision.createdAt)}</>}
+              : <><span className="mono">r{revision.number}</span> · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</>}
           </span>
         </div>
         <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> Historique</button>

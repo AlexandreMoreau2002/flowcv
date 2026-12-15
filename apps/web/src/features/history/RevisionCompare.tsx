@@ -2,9 +2,10 @@ import { api } from '../../lib/api'
 import { diffLines } from './diffLines'
 import { extractCvText } from '@flowcv/cv'
 import type { CvDocument } from '@flowcv/cv'
+import { useI18n } from '../../i18n/I18nProvider'
 import { useQueries } from '@tanstack/react-query'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName, formatShortDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
 import type { RevisionDetail, RevisionListItem } from '../../lib/types'
 
 const LAYOUT_LABELS: Record<keyof CvDocument['layout'], string> = {
@@ -17,6 +18,7 @@ const LAYOUT_LABELS: Record<keyof CvDocument['layout'], string> = {
 type Props = { cvId: string; before: RevisionListItem; after: RevisionListItem }
 
 export function RevisionCompare({ cvId, before, after }: Props) {
+  const { formatDate, t } = useI18n()
   const details = useQueries({
     queries: [before, after].map((revision) => ({
       queryKey: ['revision', cvId, revision.id],
@@ -54,7 +56,7 @@ export function RevisionCompare({ cvId, before, after }: Props) {
       <div className="cmp2">
         {[a, b].map((revision) => (
           <div className="cmpc" key={revision.id}>
-            <div><b className="mono">r{revision.number}</b> <span className="mut">· {authorName(revision)} · {formatShortDate(revision.createdAt)}</span></div>
+            <div><b className="mono">r{revision.number}</b> <span className="mut">· {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</span></div>
             <CvPreview clip className="shadow" document={revision.document} />
           </div>
         ))}

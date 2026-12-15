@@ -4,6 +4,7 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
+    public readonly reason: string,
     message: string,
     public readonly body?: unknown
   ) {
@@ -19,14 +20,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'content-type': 'application/json', ...init?.headers }
     })
   } catch {
-    throw new NetworkError('Le serveur ne répond pas')
+    throw new NetworkError('network')
   }
 
   const body = await response.json().catch(() => undefined)
   if (!response.ok) {
     const code = body?.error?.code ?? 'UNKNOWN'
-    const message = body?.error?.message ?? 'Une erreur est survenue'
-    throw new ApiError(response.status, code, message, body)
+    const reason = body?.error?.reason ?? 'unknown'
+    const message = body?.error?.message ?? 'unknown'
+    throw new ApiError(response.status, code, reason, message, body)
   }
   return body as T
 }

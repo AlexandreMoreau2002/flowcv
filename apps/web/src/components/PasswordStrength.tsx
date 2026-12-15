@@ -1,4 +1,7 @@
+import { useI18n } from '../i18n/I18nProvider'
+
 const MIN_LENGTH = 5
+const LEVEL_CLASS = { strong: 'fort', medium: 'moyen', weak: 'faible' }
 const FAMILIES = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/]
 
 function scorePassword(password: string) {
@@ -9,34 +12,30 @@ function scorePassword(password: string) {
     + Number(families >= 3)
 }
 
-function missingMessage(length: number) {
-  if (!length) return `${MIN_LENGTH} caractères minimum.`
-  const missing = MIN_LENGTH - length
-  return `Il manque ${missing} caractère${missing > 1 ? 's' : ''}.`
-}
-
 export function PasswordStrength({ password }: { password: string }) {
+  const { t } = useI18n()
+
   if (password.length < MIN_LENGTH) {
     return (
       <p aria-live="polite" className="password-help" id="password-strength">
-        {missingMessage(password.length)}
+        {password.length ? t('password.missing', { count: MIN_LENGTH - password.length }) : t('password.minimum', { min: MIN_LENGTH })}
       </p>
     )
   }
 
   const score = scorePassword(password)
-  const level = score >= 3 ? 'Fort' : score === 2 ? 'Moyen' : 'Faible'
-  const hint = level === 'Faible' ? ' · Ajoute des chiffres ou des symboles.' : ''
+  const level = score >= 3 ? 'strong' : score === 2 ? 'medium' : 'weak'
+  const hint = level === 'weak' ? ` · ${t('password.weakHint')}` : ''
 
   return (
-    <div aria-live="polite" className={`password-strength ${level.toLowerCase()}`} id="password-strength">
+    <div aria-live="polite" className={`password-strength ${LEVEL_CLASS[level]}`} id="password-strength">
       <div aria-hidden="true" className="segments">
         <i />
         <i />
         <i />
       </div>
       <p>
-        <b>{level}</b> · accepté{hint}
+        <b>{t(`password.${level}`)}</b> · {t('password.accepted')}{hint}
       </p>
     </div>
   )

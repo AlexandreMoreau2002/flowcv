@@ -3,16 +3,18 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { CvNotFound } from '../cv/CvNotFound'
 import { useQuery } from '@tanstack/react-query'
+import { useI18n } from '../../i18n/I18nProvider'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName, formatLongDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
 import { isNotFound, isUnauthorized } from '../../lib/errors'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
 import type { CvExport, CvSummary, RevisionDetail } from '../../lib/types'
 
 export function RevisionPage() {
+  const { formatDate, t } = useI18n()
   const { id = '', revisionId = '' } = useParams()
   const navigate = useNavigate()
   const [exporting, setExporting] = useState(false)
@@ -76,7 +78,7 @@ export function RevisionPage() {
       <section aria-labelledby="revision-change-title" className="card revision-change">
         <h2 id="revision-change-title">Ce qui a changé</h2>
         <p>{detail.label}</p>
-        <p className="mut small">{detail.author === 'agent' ? detail.via : `${authorName(detail)} · ${detail.via}`} · {formatLongDate(detail.createdAt)}</p>
+        <p className="mut small">{detail.author === 'agent' ? detail.via : `${authorName(detail, t)} · ${detail.via}`} · {formatDate(detail.createdAt, 'long')}</p>
       </section>
 
       <div className="revision-footer-acts">

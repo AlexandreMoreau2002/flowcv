@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   globalSetup: './e2e/global-setup.ts',
   globalTeardown: './e2e/global-teardown.ts',
-  use: { baseURL: 'http://127.0.0.1:5173', ...devices['Desktop Chrome'] },
+  use: { baseURL: 'http://127.0.0.1:5173', locale: 'fr-FR', ...devices['Desktop Chrome'] },
   webServer: [
     {
       command: 'npm run start -w apps/server',

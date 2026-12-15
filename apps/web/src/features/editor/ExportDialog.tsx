@@ -2,7 +2,8 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useQuery } from '@tanstack/react-query'
-import { authorName, formatShortDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
+import { useI18n } from '../../i18n/I18nProvider'
 import type { CvExport, RevisionSummary } from '../../lib/types'
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 // The first export of a revision is frozen on the server; reopening the dialog returns the same file.
 export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = false, onSaveFirst, onClose }: Props) {
+  const { formatDate, t } = useI18n()
   const exported = useQuery({
     queryKey: ['export', revision.id],
     queryFn: () => api<{ export: CvExport }>(`/api/cvs/${cvId}/revisions/${revision.id}/export`, { method: 'POST' }),
@@ -31,7 +33,7 @@ export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = fa
         <span className="av ag"><Icon name="doc" /></span>
         <div>
           <b className="any">{file ? breakableFileName(file.fileName) : 'Génération du PDF…'}</b>
-          <div className="mut small">Révision {revision.number} · {authorName(revision)} · {formatShortDate(revision.createdAt)}</div>
+          <div className="mut small">Révision {revision.number} · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</div>
         </div>
       </div>
 

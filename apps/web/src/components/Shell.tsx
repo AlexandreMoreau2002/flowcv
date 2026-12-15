@@ -1,5 +1,6 @@
 import { api } from '../lib/api'
 import type { User } from '../lib/types'
+import { useI18n } from '../i18n/I18nProvider'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 
 function LogoutIcon() {
@@ -17,6 +18,7 @@ function LogoutIcon() {
 }
 
 export function Shell({ children, user }: { children: React.ReactNode; user: User }) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const inLibrary = pathname.startsWith('/bibliotheque') || pathname.startsWith('/cv/')
@@ -33,14 +35,14 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
           flowcv
         </Link>
         <nav className="nav">
-          <Link aria-current={inLibrary ? 'page' : undefined} className={inLibrary ? 'on' : undefined} to="/bibliotheque">Bibliothèque</Link>
-          <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">Compte</NavLink>
+          <Link aria-current={inLibrary ? 'page' : undefined} className={inLibrary ? 'on' : undefined} to="/bibliotheque">{t('nav.library')}</Link>
+          <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">{t('nav.account')}</NavLink>
         </nav>
         <span className="grow" />
         <span className="top-user">{user.name ?? user.email}</span>
         <button className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
-          Se déconnecter
+          {t('nav.logout')}
         </button>
       </header>
       {children}

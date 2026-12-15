@@ -1,4 +1,5 @@
 import { Icon } from './Icon'
+import { useI18n } from '../i18n/I18nProvider'
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 type ErrorToast = { id: number; title: string; message: string; retry?: () => void }
@@ -15,6 +16,7 @@ const MAX_ERRORS = 3
 // Success: the maquette's short pill, polite and self-dismissing.
 // Error: DESIGN.md toast, bottom right, stays until closed, three at most.
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n()
   const [success, setSuccess] = useState('')
   const [errors, setErrors] = useState<ErrorToast[]>([])
   const timer = useRef(0)
@@ -55,10 +57,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     }}
                     type="button"
                   >
-                    Réessayer
+                    {t('common.retry')}
                   </button>
                 )}
-                <button className="btn sm ghost" onClick={() => close(toast.id)} type="button">Fermer</button>
+                <button className="btn sm ghost" onClick={() => close(toast.id)} type="button">{t('common.close')}</button>
               </div>
             </div>
           </div>

@@ -3,16 +3,18 @@ import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { CvNotFound } from '../cv/CvNotFound'
 import { useToast } from '../../components/Toast'
+import { useI18n } from '../../i18n/I18nProvider'
 import { RevisionCompare } from './RevisionCompare'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
-import { authorName, formatLongDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
 import { isNotFound, isUnauthorized } from '../../lib/errors'
 import type { CvSummary, RevisionListItem } from '../../lib/types'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export function HistoryPage() {
+  const { formatDate, t } = useI18n()
   const { id = '' } = useParams()
   const [searchParams] = useSearchParams()
   const targetRevisionId = searchParams.get('revision')
@@ -90,7 +92,7 @@ export function HistoryPage() {
               <div>
                 <div><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">Actuelle</span>}</div>
                 <div className="rlab">{revision.label}</div>
-                <div className="mut small">{revision.author === 'agent' ? revision.via : `${authorName(revision)} · ${revision.via}`} · {formatLongDate(revision.createdAt)}</div>
+                <div className="mut small">{revision.author === 'agent' ? revision.via : `${authorName(revision, t)} · ${revision.via}`} · {formatDate(revision.createdAt, 'long')}</div>
               </div>
               <div className="acts">
                 <label className="ck"><input checked={compared.includes(revision.id)} onChange={() => toggle(revision.id)} type="checkbox" /> Comparer r{revision.number}</label>

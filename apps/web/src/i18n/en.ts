@@ -26,5 +26,54 @@ export const en: Messages = {
     baseCvHasVariants: 'The base CV is the starting point of your variants. Delete the variants first.',
     emailTaken: 'This email address is already in use'
   },
-  author: { me: 'Alexandre' }
+  author: { me: 'Alexandre' },
+  loader: { opening: 'Opening your library…' },
+  pageError: {
+    hint: 'Your data is safe. Check that the local server is running.',
+    failedAt: 'Failed at {time} · automatic retry in 30 s'
+  },
+  password: {
+    minimum: '{min} characters minimum.',
+    missing: { one: '{count} character missing.', other: '{count} characters missing.' },
+    strong: 'Strong',
+    medium: 'Fair',
+    weak: 'Weak',
+    accepted: 'accepted',
+    weakHint: 'Add numbers or symbols.'
+  },
+  auth: {
+    login: { title: 'Log in', submit: 'Log in', createLink: 'Create an account', forgotLink: 'Forgot password' },
+    signup: { title: 'Create an account', submit: 'Create my account', loginLink: 'Log in' },
+    pitch: {
+      title: 'One base CV,',
+      titleEnd: 'one variant per job offer.',
+      body: 'The agent prepares the variant from your cloud session, you review the preview and you get the exact PDF, even weeks later.'
+    },
+    email: 'Email address',
+    password: 'Password',
+    hidePassword: 'Hide password',
+    showPassword: 'Show password',
+    backToLogin: 'Back to login',
+    forgot: {
+      title: 'Forgot password',
+      pitchTitle: 'Get your access back,',
+      pitchTitleEnd: 'pick up where you left off.',
+      pitchBody: 'The reset link is shown in the local server console.',
+      intro: 'Enter your email address to receive a reset link.',
+      sent: 'If an account matches this address, a reset link has been created.',
+      sentHint: 'If your account exists, open the link shown by the server.',
+      pending: 'Request in progress…',
+      submit: 'Request a link'
+    },
+    reset: {
+      title: 'New password',
+      pitchTitle: 'A new password,',
+      pitchTitleEnd: 'and you are back on track.',
+      pitchBody: 'Choose a password of at least five characters to protect your account.',
+      done: 'Your password has been reset.',
+      pending: 'Saving…',
+      submit: 'Save password',
+      newLink: 'Request a new link'
+    }
+  }
 }

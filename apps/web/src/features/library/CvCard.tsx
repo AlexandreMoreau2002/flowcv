@@ -1,14 +1,16 @@
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import type { CvSummary } from '../../lib/types'
+import { useI18n } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName, formatShortDate } from '../../lib/format'
+import { authorName } from '../../lib/format'
 
 export type CardAction = 'duplicate' | 'rename' | 'delete'
 
 type Props = { cv: CvSummary; onAction: (action: CardAction, cv: CvSummary) => void }
 
 export function CvCard({ cv, onAction }: Props) {
+  const { formatDate, t } = useI18n()
   const { revision, application } = cv
   return (
     <article className="cvc">
@@ -22,7 +24,7 @@ export function CvCard({ cv, onAction }: Props) {
       </div>
       <h3>{cv.title}</h3>
       <p className="mut meta">
-        <span className="mono">r{revision.number}</span> · {authorName(revision)} · {formatShortDate(revision.createdAt)}
+        <span className="mono">r{revision.number}</span> · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}
       </p>
       {cv.kind === 'variant' && (
         <p className="mut meta offer-line">
