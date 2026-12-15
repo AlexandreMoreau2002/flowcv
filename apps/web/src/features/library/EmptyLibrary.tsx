@@ -1,13 +1,15 @@
 import { useCreateCv } from './useCreateCv'
+import { useI18n } from '../../i18n/I18nProvider'
 
 export function EmptyLibrary() {
+  const { t } = useI18n()
   const createCv = useCreateCv()
   return (
     <main className="wrap">
       <div className="lhd">
         <div className="grow">
-          <h1>Mes CV</h1>
-          <p className="mut">Aucun CV pour l’instant.</p>
+          <h1>{t('library.title')}</h1>
+          <p className="mut">{t('library.empty.none')}</p>
         </div>
       </div>
       <section className="card empty">
@@ -17,18 +19,15 @@ export function EmptyLibrary() {
           <i>+</i>
         </div>
         <div className="empty-copy">
-          <h2>Commence par ton CV de base</h2>
-          <p className="mut">
-            Il sert de point de départ à chaque variante. Tu peux le composer toi-même ou laisser
-            l’agent le recréer depuis une capture.
-          </p>
+          <h2>{t('library.empty.title')}</h2>
+          <p className="mut">{t('library.empty.body')}</p>
           <div className="choices">
             <button className="choice" type="button">
               <span aria-hidden="true">✦</span>
               <span>
-                <b>Demander à l’agent</b>
+                <b>{t('library.empty.askAgent')}</b>
                 <br />
-                <span className="mut">Joins une capture de ton CV actuel dans Claude Code ou Codex.</span>
+                <span className="mut">{t('library.empty.askAgentBody')}</span>
               </span>
             </button>
             <button
@@ -40,9 +39,9 @@ export function EmptyLibrary() {
             >
               <span aria-hidden="true">□</span>
               <span>
-                <b>Créer un CV vide</b>
+                <b>{t('library.empty.blank')}</b>
                 <br />
-                <span className="mut">Ajoute les sections une à une dans l’éditeur.</span>
+                <span className="mut">{t('library.empty.blankBody')}</span>
               </span>
             </button>
           </div>

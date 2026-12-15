@@ -14,13 +14,13 @@ export function CvCard({ cv, onAction }: Props) {
   const { revision, application } = cv
   return (
     <article className="cvc">
-      <Link aria-label={`Ouvrir ${cv.title}`} className="thumb" to={`/cv/${cv.id}`}>
+      <Link aria-label={t('library.card.openCv', { title: cv.title })} className="thumb" to={`/cv/${cv.id}`}>
         <CvPreview clip document={cv.document} />
       </Link>
       <div className="row">
         {cv.kind === 'base'
-          ? <span className="chip">CV de base</span>
-          : <span className="chip plain">Variante</span>}
+          ? <span className="chip">{t('library.card.base')}</span>
+          : <span className="chip plain">{t('library.card.variant')}</span>}
       </div>
       <h3>{cv.title}</h3>
       <p className="mut meta">
@@ -28,19 +28,21 @@ export function CvCard({ cv, onAction }: Props) {
       </p>
       {cv.kind === 'variant' && (
         <p className="mut meta offer-line">
-          {application ? `Offre · ${[application.role, application.company].filter(Boolean).join(' · ') || 'texte collé'}` : 'Aucune offre'}
+          {application
+            ? t('library.card.offer', { detail: [application.role, application.company].filter(Boolean).join(' · ') || t('library.card.pastedText') })
+            : t('library.card.noOffer')}
         </p>
       )}
       <div className="row">
-        <Link className="btn sm" to={`/cv/${cv.id}`}>Ouvrir</Link>
+        <Link className="btn sm" to={`/cv/${cv.id}`}>{t('library.card.open')}</Link>
         <span className="grow" />
-        <button aria-label={`Dupliquer ${cv.title}`} className="ib" onClick={() => onAction('duplicate', cv)} title="Dupliquer" type="button">
+        <button aria-label={t('library.card.duplicateCv', { title: cv.title })} className="ib" onClick={() => onAction('duplicate', cv)} title={t('library.card.duplicate')} type="button">
           <Icon name="copy" />
         </button>
-        <button aria-label={`Renommer ${cv.title}`} className="ib" onClick={() => onAction('rename', cv)} title="Renommer" type="button">
+        <button aria-label={t('library.card.renameCv', { title: cv.title })} className="ib" onClick={() => onAction('rename', cv)} title={t('library.card.rename')} type="button">
           <Icon name="edit" />
         </button>
-        <button aria-label={`Supprimer ${cv.title}`} className="ib" onClick={() => onAction('delete', cv)} title="Supprimer" type="button">
+        <button aria-label={t('library.card.deleteCv', { title: cv.title })} className="ib" onClick={() => onAction('delete', cv)} title={t('library.card.delete')} type="button">
           <Icon name="trash" />
         </button>
       </div>

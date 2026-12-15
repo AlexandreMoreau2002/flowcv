@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon'
 import { CvCard, type CardAction } from './CvCard'
 import { useQuery } from '@tanstack/react-query'
 import { isUnauthorized } from '../../lib/errors'
+import { useI18n } from '../../i18n/I18nProvider'
 import type { CvSummary } from '../../lib/types'
 import { PageError } from '../../components/PageError'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
@@ -16,6 +17,7 @@ import { DeleteDialog, DuplicateDialog, RenameDialog } from './CvDialogs'
 type Dialog = { action: CardAction; cv: CvSummary } | null
 
 export function LibraryPage() {
+  const { t } = useI18n()
   const query = useQuery({
     queryKey: ['cvs'],
     queryFn: () => api<{ cvs: CvSummary[] }>('/api/cvs'),
@@ -39,9 +41,9 @@ export function LibraryPage() {
     <main className="wrap">
       <div className="lhd">
         <div className="grow">
-          <h1>Mes CV</h1>
+          <h1>{t('library.title')}</h1>
           <p className="mut" role="status">
-            {cvs.length} document{cvs.length > 1 ? 's' : ''} · le CV de base et ses variantes par candidature
+            {t('library.count', { count: cvs.length })}
           </p>
         </div>
         <button
@@ -52,7 +54,7 @@ export function LibraryPage() {
           type="button"
         >
           <Icon name="plus" />
-          {createCv.isPending ? 'Création…' : 'Nouveau CV'}
+          {createCv.isPending ? t('library.creating') : t('library.newCv')}
         </button>
       </div>
       <div className="grid">

@@ -75,5 +75,87 @@ export const en: Messages = {
       submit: 'Save password',
       newLink: 'Request a new link'
     }
+  },
+  library: {
+    title: 'My CVs',
+    count: {
+      one: '{count} document · the base CV and its variants for each application',
+      other: '{count} documents · the base CV and its variants for each application'
+    },
+    newCv: 'New CV',
+    creating: 'Creating…',
+    loading: 'Loading CVs…',
+    createFailedTitle: 'CV not created',
+    createFailedMessage: 'The server did not respond. Your library has not changed.',
+    networkError: 'The server is not responding. Your CVs are unchanged.',
+    card: {
+      open: 'Open',
+      openCv: 'Open {title}',
+      duplicateCv: 'Duplicate {title}',
+      renameCv: 'Rename {title}',
+      deleteCv: 'Delete {title}',
+      duplicate: 'Duplicate',
+      rename: 'Rename',
+      delete: 'Delete',
+      base: 'Base CV',
+      variant: 'Variant',
+      offer: 'Offer · {detail}',
+      pastedText: 'pasted text',
+      noOffer: 'No offer'
+    },
+    empty: {
+      none: 'No CV yet.',
+      title: 'Start with your base CV',
+      body: 'It is the starting point for every variant. You can write it yourself or let the agent recreate it from a screenshot.',
+      askAgent: 'Ask the agent',
+      askAgentBody: 'Attach a screenshot of your current CV in Claude Code or Codex.',
+      blank: 'Create an empty CV',
+      blankBody: 'Add the sections one by one in the editor.'
+    },
+    duplicate: {
+      title: 'Create a variant',
+      intro: 'Independent copy of “{title}”. Paste the target job offer to keep track of the application.',
+      company: 'Company',
+      role: 'Role',
+      link: 'Offer link (optional)',
+      text: 'Offer text',
+      variantTitle: 'Variant title',
+      copyOf: 'Copy of {title}',
+      textRequired: 'Paste the offer text, or clear the other fields.',
+      done: 'Independent variant created',
+      pending: 'Creating…',
+      submit: 'Create variant'
+    },
+    rename: {
+      title: 'Rename CV',
+      field: 'Title',
+      submit: 'Rename',
+      required: 'Give this CV a title.',
+      done: 'CV renamed'
+    },
+    delete: {
+      keepTitle: 'Keep the base CV',
+      keepBody: {
+        one: 'The base CV is the starting point for your {count} variant. Delete the variant first, or duplicate the CV beforehand.',
+        other: 'The base CV is the starting point for your {count} variants. Delete the variants first, or duplicate the CV beforehand.'
+      },
+      understood: 'Got it',
+      title: 'Delete “{title}”?',
+      revisions: {
+        one: 'Its revision and its PDF will be deleted.',
+        other: 'Its {count} revisions and their PDFs will be deleted.'
+      },
+      baseUntouched: 'The base CV is not affected.',
+      done: 'CV deleted'
+    }
+  },
+  cv: {
+    notFound: {
+      documentTitle: 'CV not found · flowcv',
+      title: 'This CV cannot be found',
+      body: 'It may have been deleted, or the link does not match any of your CVs.',
+      back: 'Back to the library'
+    },
+    loading: 'Loading CV…'
   }
 }

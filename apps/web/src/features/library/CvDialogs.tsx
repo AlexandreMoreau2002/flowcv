@@ -1,24 +1,29 @@
 import { useState } from 'react'
-import { ApiError } from '../../lib/api'
+import { NetworkError } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import type { CvSummary } from '../../lib/types'
+import { errorMessage } from '../../lib/errors'
 import { useToast } from '../../components/Toast'
+import { useI18n } from '../../i18n/I18nProvider'
 import { useCvActions, type ApplicationInput } from './useCvActions'
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'Le serveur ne répond pas. Tes CV ne sont pas modifiés.'
+type Translate = ReturnType<typeof useI18n>['t']
 
-function suggestedTitle(source: CvSummary, offer: ApplicationInput) {
+const messageOf = (error: unknown, t: Translate) =>
+  error instanceof NetworkError ? t('library.networkError') : errorMessage(error, t)
+
+function suggestedTitle(source: CvSummary, offer: ApplicationInput, t: Translate) {
   const role = offer.role.trim()
   const company = offer.company.trim()
   if (role && company) return `${role} · ${company}`
-  return role || company || `Copie de ${source.title}`
+  return role || company || t('library.duplicate.copyOf', { title: source.title })
 }
 
 type DialogProps = { cv: CvSummary; onClose: () => void }
 
 export function DuplicateDialog({ cv, onClose }: DialogProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const { duplicate } = useCvActions()
   const [offer, setOffer] = useState<ApplicationInput>({ company: '', role: '', link: '', text: '' })
@@ -33,62 +38,62 @@ export function DuplicateDialog({ cv, onClose }: DialogProps) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     if (hasOffer && !offer.text.trim()) {
-      setError('Colle le texte de l’offre, ou vide les autres champs.')
+      setError(t('library.duplicate.textRequired'))
       return
     }
-    const finalTitle = title.trim() || suggestedTitle(cv, offer)
+    const finalTitle = title.trim() || suggestedTitle(cv, offer, t)
     duplicate.mutate(
       { id: cv.id, title: finalTitle, application: hasOffer ? offer : null },
       {
         onSuccess: () => {
           onClose()
-          toast.success('Variante indépendante créée')
+          toast.success(t('library.duplicate.done'))
         },
-        onError: (failure) => setError(messageOf(failure))
+        onError: (failure) => setError(messageOf(failure, t))
       }
     )
   }
 
   return (
-    <Modal onClose={onClose} title="Créer une variante">
+    <Modal onClose={onClose} title={t('library.duplicate.title')}>
       <form className="mod-form" noValidate onSubmit={submit}>
         <p className="mut">
-          Copie indépendante de « {cv.title} ». Colle l’offre visée pour garder la trace de la candidature.
+          {t('library.duplicate.intro', { title: cv.title })}
         </p>
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="r2">
           <div className="f">
-            <label htmlFor="dup-company">Entreprise</label>
+            <label htmlFor="dup-company">{t('library.duplicate.company')}</label>
             <input className="in" id="dup-company" onChange={set('company')} value={offer.company} />
           </div>
           <div className="f">
-            <label htmlFor="dup-role">Poste</label>
+            <label htmlFor="dup-role">{t('library.duplicate.role')}</label>
             <input className="in" id="dup-role" onChange={set('role')} value={offer.role} />
           </div>
         </div>
         <div className="f">
-          <label htmlFor="dup-link">Lien de l’offre (facultatif)</label>
+          <label htmlFor="dup-link">{t('library.duplicate.link')}</label>
           <input className="in" id="dup-link" onChange={set('link')} type="url" value={offer.link} />
         </div>
         <div className="f">
-          <label htmlFor="dup-text">Texte de l’offre</label>
+          <label htmlFor="dup-text">{t('library.duplicate.text')}</label>
           <textarea className="in" id="dup-text" onChange={set('text')} rows={5} value={offer.text} />
         </div>
         <div className="f">
-          <label htmlFor="dup-title">Titre de la variante</label>
+          <label htmlFor="dup-title">{t('library.duplicate.variantTitle')}</label>
           <input
             className="in"
             id="dup-title"
             onChange={(event) => setTitle(event.target.value)}
-            placeholder={suggestedTitle(cv, offer)}
+            placeholder={suggestedTitle(cv, offer, t)}
             value={title}
           />
         </div>
         <div className="acts">
-          <button className="btn" onClick={onClose} type="button">Annuler</button>
+          <button className="btn" onClick={onClose} type="button">{t('common.cancel')}</button>
           <button aria-busy={duplicate.isPending} className="btn pri" disabled={duplicate.isPending} type="submit">
             <Icon name="copy" size={16} />
-            {duplicate.isPending ? 'Création…' : 'Créer la variante'}
+            {duplicate.isPending ? t('library.duplicate.pending') : t('library.duplicate.submit')}
           </button>
         </div>
       </form>
@@ -97,6 +102,7 @@ export function DuplicateDialog({ cv, onClose }: DialogProps) {
 }
 
 export function RenameDialog({ cv, onClose }: DialogProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const { rename } = useCvActions()
   const [title, setTitle] = useState(cv.title)
@@ -105,7 +111,7 @@ export function RenameDialog({ cv, onClose }: DialogProps) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     if (!title.trim()) {
-      setError('Donne un titre à ce CV.')
+      setError(t('library.rename.required'))
       return
     }
     rename.mutate(
@@ -113,18 +119,18 @@ export function RenameDialog({ cv, onClose }: DialogProps) {
       {
         onSuccess: () => {
           onClose()
-          toast.success('CV renommé')
+          toast.success(t('library.rename.done'))
         },
-        onError: (failure) => setError(messageOf(failure))
+        onError: (failure) => setError(messageOf(failure, t))
       }
     )
   }
 
   return (
-    <Modal onClose={onClose} title="Renommer le CV">
+    <Modal onClose={onClose} title={t('library.rename.title')}>
       <form className="mod-form" noValidate onSubmit={submit}>
         <div className="f">
-          <label htmlFor="rename-title">Titre</label>
+          <label htmlFor="rename-title">{t('library.rename.field')}</label>
           <input
             aria-describedby={error ? 'rename-error' : undefined}
             aria-invalid={Boolean(error)}
@@ -136,9 +142,9 @@ export function RenameDialog({ cv, onClose }: DialogProps) {
           {error && <p className="field-error" id="rename-error">{error}</p>}
         </div>
         <div className="acts">
-          <button className="btn" onClick={onClose} type="button">Annuler</button>
+          <button className="btn" onClick={onClose} type="button">{t('common.cancel')}</button>
           <button aria-busy={rename.isPending} className="btn pri" disabled={rename.isPending} type="submit">
-            Renommer
+            {t('library.rename.submit')}
           </button>
         </div>
       </form>
@@ -149,19 +155,19 @@ export function RenameDialog({ cv, onClose }: DialogProps) {
 type DeleteProps = DialogProps & { variantCount: number; onDeleted?: () => void }
 
 export function DeleteDialog({ cv, variantCount, onClose, onDeleted }: DeleteProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const { remove } = useCvActions()
   const [error, setError] = useState('')
 
   if (cv.kind === 'base' && variantCount > 0) {
     return (
-      <Modal onClose={onClose} title="Garder le CV de base">
+      <Modal onClose={onClose} title={t('library.delete.keepTitle')}>
         <p>
-          Le CV de base sert de point de départ à tes {variantCount} variante{variantCount > 1 ? 's' : ''}.
-          Supprime d’abord les variantes, ou duplique-le avant.
+          {t('library.delete.keepBody', { count: variantCount })}
         </p>
         <div className="acts">
-          <button className="btn" onClick={onClose} type="button">Compris</button>
+          <button className="btn" onClick={onClose} type="button">{t('library.delete.understood')}</button>
         </div>
       </Modal>
     )
@@ -171,24 +177,24 @@ export function DeleteDialog({ cv, variantCount, onClose, onDeleted }: DeletePro
     onSuccess: () => {
       onClose()
       onDeleted?.()
-      toast.success('CV supprimé')
+      toast.success(t('library.delete.done'))
     },
-    onError: (failure) => setError(messageOf(failure))
+    onError: (failure) => setError(messageOf(failure, t))
   })
 
   const revisions = cv.revision.number
   return (
-    <Modal onClose={onClose} title={`Supprimer « ${cv.title} » ?`}>
+    <Modal onClose={onClose} title={t('library.delete.title', { title: cv.title })}>
       {error && <div className="form-error" role="alert">{error}</div>}
       <p className="mut">
-        {revisions > 1 ? `Ses ${revisions} révisions et leurs PDF seront supprimés.` : 'Sa révision et son PDF seront supprimés.'}
-        {cv.kind === 'variant' && ' Le CV de base n’est pas touché.'}
+        {t('library.delete.revisions', { count: revisions })}
+        {cv.kind === 'variant' && ` ${t('library.delete.baseUntouched')}`}
       </p>
       <div className="acts">
-        <button className="btn" onClick={onClose} type="button">Annuler</button>
+        <button className="btn" onClick={onClose} type="button">{t('common.cancel')}</button>
         <button aria-busy={remove.isPending} className="btn dark" disabled={remove.isPending} onClick={confirm} type="button">
           <Icon name="trash" size={16} />
-          Supprimer
+          {t('common.delete')}
         </button>
       </div>
     </Modal>
