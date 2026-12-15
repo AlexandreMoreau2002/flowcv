@@ -1,5 +1,14 @@
 # Journal des versions
 
+## Non publié · Passe 6
+
+### Bloc 0 · Socle
+- Interface en français et en anglais : dictionnaires, pluriels, dates localisées, détecteur de textes en dur dans `npm run lint`.
+- Langue rattachée au compte (`PUT /api/me/locale`, colonne `users.locale`), avec repli sur le dernier choix local puis sur le navigateur.
+- Chaque erreur serveur porte un `reason` stable que l'app web traduit.
+- Document de CV en version 2 (`factIds` facultatifs) : les révisions v1 sont relues et exportées en v2 sans être réécrites.
+- Documentation dans `docs/e06-produit-complet/` et requêtes dans `http/e06-produit-complet.http`.
+
 ## v1.1.0 · 10 décembre 2026
 
 Mise en production de flowcv (passe 5) sur https://flowcv.51.178.37.35.nip.io.

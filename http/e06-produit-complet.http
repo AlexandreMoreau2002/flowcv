@@ -1,0 +1,65 @@
+### flowcv · passe 6, bloc 0 (E06 · langues, erreurs traduites, documents v2)
+# À ouvrir avec l’extension VS Code REST Client.
+# Prérequis : `npm run seed` puis `npm run dev`.
+# Les routes /api passent par le proxy Vite (5173). REST Client garde les cookies entre requêtes.
+# Le parcours crée un compte jetable. Jouer les requêtes dans l’ordre. Données fictives uniquement.
+
+@baseUrl = http://localhost:5173/api
+@email = lea.langue@exemple.fr
+@password = essai-lea
+
+### 1. Créer un compte jetable (le cookie de session est gardé par REST Client)
+# @name signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 2. Lire le profil : "locale": null (pas de choix, le navigateur décide)
+GET {{baseUrl}}/me
+
+### 3. Choisir le français → 200 { user: { ..., locale: "fr" } }
+PUT {{baseUrl}}/me/locale
+Content-Type: application/json
+
+{ "locale": "fr" }
+
+### 4. Choisir l’anglais → 200 { user: { ..., locale: "en" } }
+PUT {{baseUrl}}/me/locale
+Content-Type: application/json
+
+{ "locale": "en" }
+
+### 5. Relire le profil : "locale": "en"
+GET {{baseUrl}}/me
+
+### 6. Revenir à « pas de choix » → 200, "locale": null
+PUT {{baseUrl}}/me/locale
+Content-Type: application/json
+
+{ "locale": null }
+
+### 7. Langue inconnue → 400, error.reason = "invalidInput", la langue ne change pas
+PUT {{baseUrl}}/me/locale
+Content-Type: application/json
+
+{ "locale": "de" }
+
+### 8. Voir le reason : mauvais mot de passe actuel → 400, error.reason = "wrongCurrentPassword"
+# Réponse : { "error": { "code": "VALIDATION", "reason": "wrongCurrentPassword", "message": "…" } }
+POST {{baseUrl}}/me/password
+Content-Type: application/json
+
+{ "currentPassword": "pas-le-bon", "newPassword": "essai-lea-2" }
+
+### 9. Voir le reason : connexion refusée → 401, error.reason = "wrongCredentials"
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "pas-le-bon" }
+
+### 10. Voir le reason : CV inexistant → 404, error.reason = "cvNotFound"
+GET {{baseUrl}}/cvs/00000000-0000-0000-0000-000000000000
+
+### 11. Bibliothèque du compte jetable (vide). Les documents v2 se voient avec un CV créé via http/e02-coeur.http
+GET {{baseUrl}}/cvs
