@@ -42,7 +42,11 @@ export const fr = {
     dataFactNotFound: 'Ce fait de la Data est introuvable',
     dataDuplicateId: 'Cet identifiant est déjà utilisé dans la Data',
     dataMergeSameEntry: 'Une entrée ne peut pas être fusionnée avec elle-même',
-    dataMergeSectionMismatch: 'Deux entrées de rubriques différentes ne peuvent pas être fusionnées'
+    dataMergeSectionMismatch: 'Deux entrées de rubriques différentes ne peuvent pas être fusionnées',
+    fileTooLarge: 'Ce fichier est trop lourd.',
+    fileTypeNotAllowed: 'Ce type de fichier n’est pas accepté.',
+    fileNotFound: 'Ce fichier est introuvable.',
+    photoNotFound: 'Aucune photo n’est enregistrée.'
   },
   author: {
     me: 'Alexandre'

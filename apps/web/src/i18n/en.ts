@@ -31,7 +31,11 @@ export const en: Messages = {
     dataFactNotFound: 'This Data fact cannot be found',
     dataDuplicateId: 'This identifier is already used in the Data',
     dataMergeSameEntry: 'An entry cannot be merged with itself',
-    dataMergeSectionMismatch: 'Entries from different sections cannot be merged'
+    dataMergeSectionMismatch: 'Entries from different sections cannot be merged',
+    fileTooLarge: 'This file is too large.',
+    fileTypeNotAllowed: 'This file type is not accepted.',
+    fileNotFound: 'This file was not found.',
+    photoNotFound: 'No photo is saved.'
   },
   author: { me: 'Alexandre' },
   loader: { opening: 'Opening your library…' },
