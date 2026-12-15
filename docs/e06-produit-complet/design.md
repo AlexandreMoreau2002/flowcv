@@ -12,11 +12,11 @@
 |---|---|
 | Interface de la Data | Édition complète dans l'app, en plus de l'accès MCP |
 | Note ATS | Deux notes distinctes : lisibilité du PDF et correspondance avec l'offre |
-| CV de base | Devient un gabarit : mise en page, plan des sections, ton. Il ne porte plus de faits |
+| CV de base | Devient un template : mise en page, plan des sections, ton. Il ne porte plus de faits |
 | Provenance | Par fait (réalisation, compétence, contexte), pas seulement par entrée |
 | Écriture dans la Data | Mixte : ce qui vient d'Alexandre est confirmé, ce qui est déduit est à vérifier, journal avec annulation |
 | Lecture des sources | Côté agent. Le serveur stocke et contrôle, il n'analyse pas |
-| Gabarits | Plusieurs gabarits réutilisables, l'agent en choisit un par offre |
+| Templates | Plusieurs templates réutilisables, l'agent en choisit un par offre |
 | i18n | Toute l'app est traduite par défaut (français, anglais) : critère de recette de chaque écran |
 | Plus tard | Génération de CV en anglais, réponses aux formulaires de candidature |
 | Exclu | Toute consigne cachée dans le PDF visant à influencer l'évaluation du recruteur ou de son outil |
@@ -83,7 +83,7 @@ GitHub (accès agent) ─┘     (CV et LinkedIn : confirmé ; GitHub : à véri
                     entretien d'approfondissement, expérience par expérience
                     (contexte, stack, chiffres, résultats) ─► faits confirmés, source chat
                                          │
-                    premier gabarit créé d'après la mise en page de la capture
+                    premier template créé d'après la mise en page de la capture
 ```
 
 Les questions arrivent par petits lots. Alexandre peut s'arrêter à tout moment ; la Data est utilisable même incomplète.
@@ -94,7 +94,7 @@ Les questions arrivent par petits lots. Alexandre peut s'arrêter à tout moment
 2. L'agent fait des recherches sur l'entreprise : site, produit, stack, actualité, et **avis des salariés** (sources accessibles sans connexion). Il en tire des **points de vigilance** : les critiques qui reviennent (management, turnover, charge, salaires, ambiance), avec le nombre d'avis et les sources, pas un avis isolé. Il propose quelques questions à poser en entretien. Tout cela est rangé avec la candidature, pas dans la Data, et n'influence pas le CV.
 3. Il relève les exigences de l'offre (obligatoire ou souhaitée, mots-clés et variantes) et les enregistre avec la candidature.
 4. Il cherche une preuve dans la Data pour chaque exigence et pose **3 à 5 questions ciblées** sur ce qui manque ou reste à vérifier. Les réponses entrent dans la Data, confirmées, source chat.
-5. Il choisit un gabarit, compose la variante en ne reprenant que des faits confirmés, chaque élément relié à ses faits.
+5. Il choisit un template, compose la variante en ne reprenant que des faits confirmés, chaque élément relié à ses faits.
 6. Il sauvegarde, lit le retour de `check_revision` et corrige deux ou trois fois au plus.
 7. Il rend : lien de la révision, PDF, les deux notes, les exigences sans preuve, les points de vigilance.
 
@@ -130,7 +130,7 @@ Calculée par le serveur, de façon déterministe. Chaque contrôle a un poids e
 - aucun texte caché ou illisible (taille minimale, contraste) ;
 - deux pages au plus.
 
-Une note dégradée par les colonnes propose de passer à un gabarit sur une colonne.
+Une note dégradée par les colonnes propose de passer à un template sur une colonne.
 
 ### Note de correspondance avec l'offre (sur 100)
 
@@ -143,21 +143,21 @@ Une note dégradée par les colonnes propose de passer à un gabarit sur une col
 
 Deux pastilles de note sur chaque révision (éditeur, historique, page de révision), un panneau de détail, et la comparaison des notes entre deux révisions.
 
-## 4. Gabarits et mise en page
+## 4. Templates et mise en page
 
 ### Document de CV v2
 
 ```
-Gabarit (réutilisable)            Variante (figée)
-├─ nom                            ├─ gabarit d'origine + copie figée de sa mise en page
+Template (réutilisable)            Variante (figée)
+├─ nom                            ├─ template d'origine + copie figée de sa mise en page
 ├─ mise en page v2                ├─ contenu : sections → éléments, chacun avec ses factIds
 └─ plan : rubriques, ordre,       └─ candidature : offre, exigences, entreprise, vigilance
    colonne, affichage par section
 ```
 
-- Appliquer un gabarit remplace la mise en page et le plan d'une variante, sans toucher au texte.
-- Modifier un gabarit ne change pas les variantes existantes. Une action « Reprendre la dernière version du gabarit » le fait à la demande.
-- Migration : chaque CV v1 passe en v2 automatiquement ; l'ancien CV de base devient le premier gabarit. Les révisions et les PDF exportés restent intacts.
+- Appliquer un template remplace la mise en page et le plan d'une variante, sans toucher au texte.
+- Modifier un template ne change pas les variantes existantes. Une action « Reprendre la dernière version du template » le fait à la demande.
+- Migration : chaque CV v1 passe en v2 automatiquement ; l'ancien CV de base devient le premier template. Les révisions et les PDF exportés restent intacts.
 
 ### Mise en page v2
 
@@ -165,9 +165,9 @@ Tous les réglages de l'annexe A. Polices : une douzaine de familles courantes h
 
 ### Dans l'app
 
-- Page « Gabarits » : liste, création depuis un CV, duplication, renommage, suppression.
+- Page « Templates » : liste, création depuis un CV, duplication, renommage, suppression.
 - Panneau de mise en page de l'éditeur réorganisé par groupes, avec aperçu en direct.
-- Sur téléphone : changer de gabarit ; les réglages fins restent sur ordinateur.
+- Sur téléphone : changer de template ; les réglages fins restent sur ordinateur.
 
 ### Accès MCP
 
@@ -179,7 +179,7 @@ Tous les réglages de l'annexe A. Polices : une douzaine de familles courantes h
 
 - Tous les textes de l'interface dans des fichiers de traduction, français par défaut et anglais, y compris les écrans existants.
 - Le serveur renvoie des codes d'erreur traduits côté app. Dates et nombres par `Intl`.
-- Langue de l'interface réglable dans Compte (langue du navigateur par défaut), distincte de la langue d'un CV (réglage du gabarit).
+- Langue de l'interface réglable dans Compte (langue du navigateur par défaut), distincte de la langue d'un CV (réglage du template).
 - Recette : un test échoue si une clé manque dans une langue ; le lint signale les textes en dur dans les composants ; un passage e2e en anglais couvre les parcours principaux.
 
 ### Sécurité et données
@@ -204,7 +204,7 @@ Chaque bloc est déployé dès qu'il est terminé.
 | 1 | Data : stockage, MCP, écrans, photo, Sources | Le profil complet en un seul endroit |
 | 2 | Skill réécrit : cadrage, candidature, avis salariés | Une offre collée suffit |
 | 3 | Retour visuel et deux notes ATS | Des CV contrôlés avant l'envoi |
-| 4 | Gabarits et mise en page au niveau de FlowCV | Des CV aussi soignés que sur FlowCV |
+| 4 | Templates et mise en page au niveau de FlowCV | Des CV aussi soignés que sur FlowCV |
 
 Les blocs 0 à 3 sont prioritaires pour janvier. Le bloc 4 peut se terminer en janvier sans bloquer la prospection.
 
