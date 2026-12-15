@@ -22,7 +22,7 @@ const baseLayout: CvDocument['layout'] = {
 }
 
 export const camilleBase: CvDocument = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   header: {
     name: 'Camille Exemple',
     role: 'Développeuse web full-stack',
@@ -76,7 +76,7 @@ export const camilleVariant: CvDocument = {
 }
 
 export const louisBase: CvDocument = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   header: {
     name: 'Louis Fictif',
     role: 'Chef de projet data',

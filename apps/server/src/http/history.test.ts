@@ -1,4 +1,5 @@
 import { createApp } from './app'
+import { fixtureCvDocument } from '@flowcv/cv'
 import { createDatabase } from '../db/database'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -86,6 +87,24 @@ describe('revision history API', () => {
     expect(Buffer.from(await (await app.request(`/api/cvs/${r1.id}/revisions/${r1.revision.id}/pdf`, { headers: { cookie: session } })).arrayBuffer())).toEqual(Buffer.from(await firstPdf.arrayBuffer()))
     expect(Buffer.from(await (await app.request(`/api/cvs/${r1.id}/revisions/${r2.revision.id}/pdf`, { headers: { cookie: session } })).arrayBuffer())).toEqual(Buffer.from(await secondPdf.arrayBuffer()))
     expect(firstExportBody.sha256).toBe(secondExportBody.sha256)
+  })
+
+  it('relit et exporte une révision v1 stockée avant la passe 6', async () => {
+    const { app, database } = setup()
+    const session = cookie(await signup(app, 'legacy@a.fr'))
+    const created = (await (await app.request('/api/cvs', { method: 'POST', headers: { cookie: session } })).json()).cv
+    const legacy = { schemaVersion: 1, header: { name: 'Camille Demo', role: 'Dev', contacts: '' }, layout: fixtureCvDocument.layout, sections: [] }
+    database.$client.prepare('UPDATE revisions SET document = ? WHERE id = ?').run(JSON.stringify(legacy), created.revision.id)
+
+    const read = (await (await app.request(`/api/cvs/${created.id}`, { headers: { cookie: session } })).json()).cv
+    expect(read.document.schemaVersion).toBe(2)
+    expect(read.document.header.name).toBe('Camille Demo')
+
+    const stored = database.$client.prepare('SELECT document FROM revisions WHERE id = ?').get(created.revision.id) as { document: string }
+    expect(JSON.parse(stored.document).schemaVersion).toBe(1)
+
+    const exported = await app.request(`/api/cvs/${created.id}/revisions/${created.revision.id}/export`, { method: 'POST', headers: { cookie: session } })
+    expect(exported.status).toBe(201)
   })
 
   it('rejects a stale restore base with the current CV', async () => {
