@@ -29,9 +29,10 @@ export function uniqueEmail() {
 
 export async function createAccount(page: Page, address = uniqueEmail()) {
   await page.goto('/inscription')
-  await page.getByLabel('Adresse e-mail').fill(address)
-  await page.getByLabel('Mot de passe', { exact: true }).fill('Bloc-8a-au-Sappey!')
-  await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  // Sélecteurs indépendants de la langue de l'interface.
+  await page.locator('#email').fill(address)
+  await page.locator('#password').fill('Bloc-8a-au-Sappey!')
+  await page.locator('form button[type=submit]').click()
   await expect(page).toHaveURL(/bibliotheque/)
   return address
 }
