@@ -2,6 +2,8 @@
 
 Décisions prises par Alexandre le 10 décembre 2026, après le premier import réel d'un CV de base en production. Rien n'est encore planifié : ce document sert de point de départ au prochain cadrage (brainstorming, puis PRD et épopées).
 
+**Mise à jour du 15 décembre 2026** : le cadrage a eu lieu. Le design de la passe 6 est dans [Passe 6 · Le produit complet](e06-produit-complet/design.md) ; il prime sur ce document en cas d'écart.
+
 ## Constat
 
 L'agent n'a aujourd'hui que le CV de base et ce qui est collé dans le chat. Le MCP n'expose que des opérations sur les CV (`list_cvs`, `get_cv`, `create_cv`, `save_revision`, `export_pdf`, `create_variant`). Aucune source de profil n'est stockée ni lisible. Personne n'a envie de réécrire son dossier de compétences à chaque candidature.
