@@ -48,7 +48,7 @@ describe('auth API', () => {
     const duplicate = await signup(app, 'a@a.fr')
 
     expect(duplicate.status).toBe(409)
-    expect(await duplicate.json()).toEqual({ error: { code: 'CONFLICT', message: 'Cette adresse e-mail est déjà utilisée' } })
+    expect(await duplicate.json()).toEqual({ error: { code: 'CONFLICT', reason: 'emailTaken', message: 'Cette adresse e-mail est déjà utilisée' } })
   })
 
   it('rejects a four-character password and accepts five characters', async () => {

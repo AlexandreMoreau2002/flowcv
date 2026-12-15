@@ -26,13 +26,13 @@ function parseStoredDocument(document: string, id: string) {
 
 function validateDocument(document: unknown) {
   const parsed = parseCvDocument(document)
-  if (!parsed.ok) throw new DomainError('VALIDATION', 'Le document du CV est invalide')
+  if (!parsed.ok) throw new DomainError('VALIDATION', 'invalidCvDocument', 'Le document du CV est invalide')
   return parsed.data
 }
 
 function findCv(db: AppDatabase, user: AuthUser, id: string) {
   const cv = db.select().from(cvs).where(and(eq(cvs.id, id), eq(cvs.ownerId, user.id))).get()
-  if (!cv) throw new DomainError('NOT_FOUND', 'Ce CV est introuvable')
+  if (!cv) throw new DomainError('NOT_FOUND', 'cvNotFound', 'Ce CV est introuvable')
   return cv
 }
 
@@ -88,7 +88,7 @@ export function getCvAtRevision(db: AppDatabase, user: AuthUser, id: string, rev
 export function setApplication(db: AppDatabase, user: AuthUser, id: string, input: ApplicationInput) {
   const cv = findCv(db, user, id)
   const text = input.text.trim()
-  if (!text) throw new DomainError('VALIDATION', 'Le texte de l’offre est obligatoire')
+  if (!text) throw new DomainError('VALIDATION', 'offerTextRequired', 'Le texte de l’offre est obligatoire')
 
   const createdAt = now()
   db.insert(applications).values({
@@ -152,9 +152,9 @@ export function createCv(db: AppDatabase, user: AuthUser) {
 export function duplicateCv(db: AppDatabase, user: AuthUser, sourceId: string, input: { title: string; application?: ApplicationInput }) {
   const source = findCv(db, user, sourceId)
   const title = input.title.trim()
-  if (!title) throw new DomainError('VALIDATION', 'Le titre est obligatoire')
+  if (!title) throw new DomainError('VALIDATION', 'titleRequired', 'Le titre est obligatoire')
   if (input.application && !input.application.text.trim()) {
-    throw new DomainError('VALIDATION', 'Le texte de l’offre est obligatoire')
+    throw new DomainError('VALIDATION', 'offerTextRequired', 'Le texte de l’offre est obligatoire')
   }
 
   const id = db.transaction((tx) => {
@@ -208,7 +208,7 @@ export function duplicateCv(db: AppDatabase, user: AuthUser, sourceId: string, i
 export function renameCv(db: AppDatabase, user: AuthUser, id: string, title: string) {
   const cv = findCv(db, user, id)
   const trimmedTitle = title.trim()
-  if (!trimmedTitle) throw new DomainError('VALIDATION', 'Le titre est obligatoire')
+  if (!trimmedTitle) throw new DomainError('VALIDATION', 'titleRequired', 'Le titre est obligatoire')
   db.update(cvs).set({ title: trimmedTitle, updatedAt: now() }).where(eq(cvs.id, cv.id)).run()
   return getCv(db, user, cv.id)
 }
@@ -217,7 +217,7 @@ export function deleteCv(db: AppDatabase, user: AuthUser, id: string) {
   const cv = findCv(db, user, id)
   if (cv.kind === 'base') {
     const variant = db.select({ id: cvs.id }).from(cvs).where(and(eq(cvs.ownerId, user.id), eq(cvs.kind, 'variant'))).get()
-    if (variant) throw new DomainError('CONFLICT', 'Le CV de base sert de point de départ à tes variantes. Supprime d’abord les variantes.')
+    if (variant) throw new DomainError('CONFLICT', 'baseCvHasVariants', 'Le CV de base sert de point de départ à tes variantes. Supprime d’abord les variantes.')
   }
   const files = db.select({ path: exports.path }).from(exports).where(eq(exports.cvId, cv.id)).all()
   db.transaction((tx) => {

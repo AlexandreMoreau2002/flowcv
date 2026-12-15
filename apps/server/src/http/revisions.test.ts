@@ -73,7 +73,7 @@ describe('revision API', () => {
 
     expect(first.status).toBe(201)
     expect(second.status).toBe(409)
-    expect(body).toMatchObject({ error: { code: 'CONFLICT', message: 'Une autre session a enregistré une révision plus récente.' }, cv: { revision: { number: 2 } } })
+    expect(body).toMatchObject({ error: { code: 'CONFLICT', reason: 'staleRevision', message: 'Une autre session a enregistré une révision plus récente.' }, cv: { revision: { number: 2 } } })
     expect(database.select().from(revisions).where(eq(revisions.cvId, CAMILLE_CV)).all()).toHaveLength(2)
   })
 
@@ -139,7 +139,7 @@ describe('revision API', () => {
     })
 
     expect(response.status).toBe(400)
-    expect(await response.json()).toEqual({ error: { code: 'VALIDATION', message: 'Le document du CV est invalide' } })
+    expect(await response.json()).toEqual({ error: { code: 'VALIDATION', reason: 'invalidCvDocument', message: 'Le document du CV est invalide' } })
     expect(database.select().from(revisions).where(eq(revisions.cvId, CAMILLE_CV)).all()).toHaveLength(1)
   })
 

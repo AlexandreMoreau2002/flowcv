@@ -41,13 +41,13 @@ function findOwnedAccess(db: AppDatabase, user: AuthUser, id: string) {
     .from(agentTokens)
     .where(and(eq(agentTokens.id, id), eq(agentTokens.ownerId, user.id)))
     .get()
-  if (!access) throw new DomainError('NOT_FOUND', 'Cet accès est introuvable')
+  if (!access) throw new DomainError('NOT_FOUND', 'accessNotFound', 'Cet accès est introuvable')
   return access
 }
 
 export function createAgentToken(db: AppDatabase, user: AuthUser, client: AgentClient) {
   if (!AGENT_CLIENTS.includes(client)) {
-    throw new DomainError('VALIDATION', 'Le client agent est invalide')
+    throw new DomainError('VALIDATION', 'invalidAgentClient', 'Le client agent est invalide')
   }
   const token = `fcv_${randomBytes(32).toString('base64url')}`
   const access = {
@@ -88,10 +88,10 @@ export function authenticateAgentToken(db: AppDatabase, bearer: string) {
     .from(agentTokens)
     .where(and(eq(agentTokens.tokenHash, hashToken(bearer)), isNull(agentTokens.revokedAt)))
     .get()
-  if (!access) throw new DomainError('UNAUTHORIZED', 'Le jeton agent est invalide ou révoqué')
+  if (!access) throw new DomainError('UNAUTHORIZED', 'invalidAgentToken', 'Le jeton agent est invalide ou révoqué')
 
   const user = db.select({ id: users.id, email: users.email, name: users.name }).from(users).where(eq(users.id, access.ownerId)).get()
-  if (!user) throw new DomainError('UNAUTHORIZED', 'Le jeton agent est invalide ou révoqué')
+  if (!user) throw new DomainError('UNAUTHORIZED', 'invalidAgentToken', 'Le jeton agent est invalide ou révoqué')
   const lastUsedAt = now()
   db.update(agentTokens).set({ lastUsedAt }).where(eq(agentTokens.id, access.id)).run()
   return { user: { id: user.id, email: user.email, name: user.name }, access: toAccess({ ...access, lastUsedAt }) }

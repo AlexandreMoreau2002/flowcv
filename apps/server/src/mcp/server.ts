@@ -10,8 +10,8 @@ import { getCv, listCvs, createCv, duplicateCv, renameCv } from '../domain/cvs'
 import { authenticateAgentToken, type AgentClient } from '../domain/agentTokens'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 
-function unauthorized(message: string) {
-  return Response.json({ error: { code: 'UNAUTHORIZED', message } }, { status: 401 })
+function unauthorized(message: string, reason: string) {
+  return Response.json({ error: { code: 'UNAUTHORIZED', reason, message } }, { status: 401 })
 }
 
 function bearerToken(request: Request) {
@@ -213,13 +213,13 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
 export function createMcpHandler(database: AppDatabase, webUrl = config.webUrl, exportDependencies: ExportDependencies = {}) {
   return async (request: Request) => {
     const token = bearerToken(request)
-    if (!token) return unauthorized('Un jeton agent est requis')
+    if (!token) return unauthorized('Un jeton agent est requis', 'agentTokenRequired')
 
     let authenticated: ReturnType<typeof authenticateAgentToken>
     try {
       authenticated = authenticateAgentToken(database, token)
     } catch (error) {
-      if (error instanceof DomainError && error.code === 'UNAUTHORIZED') return unauthorized(error.message)
+      if (error instanceof DomainError && error.code === 'UNAUTHORIZED') return unauthorized(error.message, error.reason)
       throw error
     }
 

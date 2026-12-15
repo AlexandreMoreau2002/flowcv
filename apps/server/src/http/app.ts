@@ -91,7 +91,7 @@ async function parseCredentials(c: Context) {
   const parsed = credentials.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? 'Données invalides'
-    throw new DomainError('VALIDATION', message)
+    throw new DomainError('VALIDATION', 'invalidInput', message)
   }
   return parsed.data
 }
@@ -100,7 +100,7 @@ async function parseBody<T extends z.ZodType>(c: Context, schema: T): Promise<z.
   const parsed = schema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? 'Données invalides'
-    throw new DomainError('VALIDATION', message)
+    throw new DomainError('VALIDATION', 'invalidInput', message)
   }
   return parsed.data
 }
@@ -236,10 +236,10 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
 
   app.onError((error, c) => {
     if (error instanceof DomainError) {
-      const body = { error: { code: error.code, message: error.message }, ...error.details }
+      const body = { error: { code: error.code, reason: error.reason, message: error.message }, ...error.details }
       return c.json(body, errorStatuses[error.code])
     }
-    const body = { error: { code: 'INTERNAL', message: 'Une erreur interne est survenue' } }
+    const body = { error: { code: 'INTERNAL', reason: 'internal', message: 'Une erreur interne est survenue' } }
     return c.json(body, 500)
   })
 

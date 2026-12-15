@@ -232,7 +232,7 @@ describe('CV API', () => {
 
     expect(foreign.status).toBe(404)
     expect(unknown.status).toBe(404)
-    expect(foreignBody).toEqual({ error: { code: 'NOT_FOUND', message: 'Ce CV est introuvable' } })
+    expect(foreignBody).toEqual({ error: { code: 'NOT_FOUND', reason: 'cvNotFound', message: 'Ce CV est introuvable' } })
     expect(await unknown.json()).toEqual(foreignBody)
   })
 

@@ -74,7 +74,7 @@ describe('MCP server', () => {
     const unknown = await mcp(app, 'fcv_unknown', initialize)
 
     expect(missing.response.status).toBe(401)
-    expect(missing.body).toEqual({ error: { code: 'UNAUTHORIZED', message: 'Un jeton agent est requis' } })
+    expect(missing.body).toEqual({ error: { code: 'UNAUTHORIZED', reason: 'agentTokenRequired', message: 'Un jeton agent est requis' } })
     expect(unknown.response.status).toBe(401)
     expect(unknown.body.error.code).toBe('UNAUTHORIZED')
   })

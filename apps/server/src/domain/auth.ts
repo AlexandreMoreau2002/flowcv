@@ -27,7 +27,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export function signup(db: AppDatabase, email: string, password: string, sessionDays: number) {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new DomainError('VALIDATION', 'Le mot de passe doit contenir au moins 5 caractères')
+    throw new DomainError('VALIDATION', 'passwordTooShort', 'Le mot de passe doit contenir au moins 5 caractères')
   }
   const normalizedEmail = email.toLowerCase()
   const existing = db
@@ -36,7 +36,7 @@ export function signup(db: AppDatabase, email: string, password: string, session
     .where(eq(users.email, normalizedEmail))
     .get()
   if (existing) {
-    throw new DomainError('CONFLICT', 'Cette adresse e-mail est déjà utilisée')
+    throw new DomainError('CONFLICT', 'emailTaken', 'Cette adresse e-mail est déjà utilisée')
   }
   const user = {
     id: randomUUID(),
@@ -55,7 +55,7 @@ export function signup(db: AppDatabase, email: string, password: string, session
 export function login(db: AppDatabase, email: string, password: string, sessionDays: number) {
   const user = db.select().from(users).where(eq(users.email, email.toLowerCase())).get()
   if (!user || !verifyPassword(password, user.passwordHash)) {
-    throw new DomainError('UNAUTHORIZED', 'E-mail ou mot de passe incorrect')
+    throw new DomainError('UNAUTHORIZED', 'wrongCredentials', 'E-mail ou mot de passe incorrect')
   }
   return {
     user: { id: user.id, email: user.email, name: user.name },
@@ -68,14 +68,14 @@ export function logout(db: AppDatabase, sessionId: string | undefined): void {
 }
 
 export function getSessionUser(db: AppDatabase, sessionId: string | undefined): AuthUser {
-  if (!sessionId) throw new DomainError('UNAUTHORIZED', SESSION_REQUIRED)
+  if (!sessionId) throw new DomainError('UNAUTHORIZED', 'sessionRequired', SESSION_REQUIRED)
   const user = db
     .select({ id: users.id, email: users.email, name: users.name })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, sessionId), gt(sessions.expiresAt, new Date().toISOString())))
     .get()
-  if (!user) throw new DomainError('UNAUTHORIZED', SESSION_REQUIRED)
+  if (!user) throw new DomainError('UNAUTHORIZED', 'sessionRequired', SESSION_REQUIRED)
   return user
 }
 
@@ -87,7 +87,7 @@ export function updateProfile(db: AppDatabase, user: AuthUser, name: string, ema
     .where(eq(users.email, normalizedEmail))
     .get()
   if (existing && existing.id !== user.id) {
-    throw new DomainError('CONFLICT', 'Cette adresse est déjà utilisée')
+    throw new DomainError('CONFLICT', 'emailTaken', 'Cette adresse est déjà utilisée')
   }
   const next = { name: name.trim() || null, email: normalizedEmail }
   db.update(users).set(next).where(eq(users.id, user.id)).run()
@@ -97,10 +97,10 @@ export function updateProfile(db: AppDatabase, user: AuthUser, name: string, ema
 export function changePassword(db: AppDatabase, user: AuthUser, sessionId: string, currentPassword: string, newPassword: string) {
   const account = db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, user.id)).get()
   if (!account || !verifyPassword(currentPassword, account.passwordHash)) {
-    throw new DomainError('VALIDATION', 'Le mot de passe actuel est incorrect')
+    throw new DomainError('VALIDATION', 'wrongCurrentPassword', 'Le mot de passe actuel est incorrect')
   }
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    throw new DomainError('VALIDATION', 'Le mot de passe doit contenir au moins 5 caractères')
+    throw new DomainError('VALIDATION', 'passwordTooShort', 'Le mot de passe doit contenir au moins 5 caractères')
   }
   db.update(users).set({ passwordHash: hashPassword(newPassword) }).where(eq(users.id, user.id)).run()
   db.delete(sessions).where(and(eq(sessions.userId, user.id), ne(sessions.id, sessionId))).run()
@@ -126,11 +126,11 @@ export function requestPasswordReset(db: AppDatabase, email: string) {
 
 export function resetPassword(db: AppDatabase, token: string, password: string) {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new DomainError('VALIDATION', 'Le mot de passe doit contenir au moins 5 caractères')
+    throw new DomainError('VALIDATION', 'passwordTooShort', 'Le mot de passe doit contenir au moins 5 caractères')
   }
   const reset = db.select().from(passwordResets).where(eq(passwordResets.tokenHash, hashToken(token))).get()
   if (!reset || reset.usedAt || reset.expiresAt <= new Date().toISOString()) {
-    throw new DomainError('VALIDATION', INVALID_RESET)
+    throw new DomainError('VALIDATION', 'invalidResetLink', INVALID_RESET)
   }
   db.update(users).set({ passwordHash: hashPassword(password) }).where(eq(users.id, reset.userId)).run()
   db.update(passwordResets).set({ usedAt: new Date().toISOString() }).where(eq(passwordResets.id, reset.id)).run()

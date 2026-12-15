@@ -24,7 +24,7 @@ function now() {
 
 function parseDocument(document: unknown) {
   const parsed = parseCvDocument(document)
-  if (!parsed.ok) throw new DomainError('VALIDATION', 'Le document du CV est invalide')
+  if (!parsed.ok) throw new DomainError('VALIDATION', 'invalidCvDocument', 'Le document du CV est invalide')
   return parsed.data
 }
 
@@ -36,14 +36,14 @@ function parseStoredDocument(document: string, id: string) {
 
 function ownedCv(db: AppDatabase, user: AuthUser, cvId: string) {
   const cv = db.select().from(cvs).where(and(eq(cvs.id, cvId), eq(cvs.ownerId, user.id))).get()
-  if (!cv) throw new DomainError('NOT_FOUND', 'Ce CV est introuvable')
+  if (!cv) throw new DomainError('NOT_FOUND', 'cvNotFound', 'Ce CV est introuvable')
   return cv
 }
 
 function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId: string) {
   const cv = ownedCv(db, user, cvId)
   const revision = db.select().from(revisions).where(and(eq(revisions.id, revisionId), eq(revisions.cvId, cv.id))).get()
-  if (!revision) throw new DomainError('NOT_FOUND', 'Cette révision est introuvable')
+  if (!revision) throw new DomainError('NOT_FOUND', 'revisionNotFound', 'Cette révision est introuvable')
   return { cv, revision }
 }
 
@@ -85,7 +85,7 @@ function insertRevision(
 function saveRevisionTransaction(db: AppDatabase, user: AuthUser, cvId: string, input: SaveRevisionInput) {
   return db.transaction((tx) => {
     const cv = tx.select().from(cvs).where(and(eq(cvs.id, cvId), eq(cvs.ownerId, user.id))).get()
-    if (!cv) throw new DomainError('NOT_FOUND', 'Ce CV est introuvable')
+    if (!cv) throw new DomainError('NOT_FOUND', 'cvNotFound', 'Ce CV est introuvable')
 
     if (input.idempotencyKey) {
       const existing = tx.select().from(revisions).where(and(
@@ -99,7 +99,7 @@ function saveRevisionTransaction(db: AppDatabase, user: AuthUser, cvId: string, 
     const currentRevision = tx.select().from(revisions).where(eq(revisions.id, cv.currentRevisionId ?? '')).get()
     if (!currentRevision) throw new Error(`Current revision for CV ${cv.id} is missing`)
     if (currentRevision.id !== input.baseRevisionId) {
-      throw new DomainError('CONFLICT', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
+      throw new DomainError('CONFLICT', 'staleRevision', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
     }
 
     const revision = insertRevision(tx, cv, currentRevision, {
@@ -157,13 +157,13 @@ export function getRevision(db: AppDatabase, user: AuthUser, cvId: string, revis
 export function restoreRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId: string, input: { baseRevisionId: string }) {
   const newRevisionId = db.transaction((tx) => {
     const cv = tx.select().from(cvs).where(and(eq(cvs.id, cvId), eq(cvs.ownerId, user.id))).get()
-    if (!cv) throw new DomainError('NOT_FOUND', 'Ce CV est introuvable')
+    if (!cv) throw new DomainError('NOT_FOUND', 'cvNotFound', 'Ce CV est introuvable')
     const sourceRevision = tx.select().from(revisions).where(and(eq(revisions.id, revisionId), eq(revisions.cvId, cv.id))).get()
-    if (!sourceRevision) throw new DomainError('NOT_FOUND', 'Cette révision est introuvable')
+    if (!sourceRevision) throw new DomainError('NOT_FOUND', 'revisionNotFound', 'Cette révision est introuvable')
     const currentRevision = tx.select().from(revisions).where(eq(revisions.id, cv.currentRevisionId ?? '')).get()
     if (!currentRevision) throw new Error(`Current revision for CV ${cv.id} is missing`)
     if (currentRevision.id !== input.baseRevisionId) {
-      throw new DomainError('CONFLICT', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
+      throw new DomainError('CONFLICT', 'staleRevision', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
     }
     const revision = insertRevision(tx, cv, currentRevision, {
       document: parseStoredDocument(sourceRevision.document, sourceRevision.id),

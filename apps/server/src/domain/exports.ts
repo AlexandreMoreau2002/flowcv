@@ -27,7 +27,7 @@ function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId
   const revision = cv
     ? db.select().from(revisions).where(and(eq(revisions.id, revisionId), eq(revisions.cvId, cv.id))).get()
     : undefined
-  if (!cv || !revision) throw new DomainError('NOT_FOUND', 'Cette révision est introuvable')
+  if (!cv || !revision) throw new DomainError('NOT_FOUND', 'revisionNotFound', 'Cette révision est introuvable')
   return { cv, revision }
 }
 
