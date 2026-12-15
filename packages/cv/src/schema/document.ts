@@ -27,7 +27,8 @@ const itemSchema = z.object({
   l: z.string().optional(),
   t: z.string().optional(),
   b: z.array(z.string()).optional(),
-  k: z.string().optional()
+  k: z.string().optional(),
+  factIds: z.array(z.string()).optional()
 })
 
 const sectionSchema = z.object({
@@ -38,12 +39,15 @@ const sectionSchema = z.object({
   items: z.array(itemSchema)
 })
 
-export const cvDocumentSchema = z.object({
-  schemaVersion: z.literal(1).default(1),
+const documentBody = {
   header: z.object({ name: z.string(), role: z.string(), contacts: z.string() }),
   layout: layoutSchema,
   sections: z.array(sectionSchema)
-})
+}
+
+const cvDocumentV1Schema = z.object({ schemaVersion: z.literal(1).default(1), ...documentBody })
+
+export const cvDocumentSchema = z.object({ schemaVersion: z.literal(2), ...documentBody })
 
 export type CvDocument = z.infer<typeof cvDocumentSchema>
 
@@ -53,16 +57,17 @@ export type CvParseResult =
 
 export function createBlankDocument(): CvDocument {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     header: { name: '', role: '', contacts: '' },
     layout: { ...fixtureCvDocument.layout },
     sections: []
   }
 }
 
-export function parseCvDocument(input: unknown): CvParseResult {
-  const parsed = cvDocumentSchema.safeParse(input)
-  if (parsed.success) return { ok: true, data: parsed.data }
+type SafeResult = { success: true; data: unknown } | { success: false; error: z.ZodError }
+
+function toResult(parsed: SafeResult): CvParseResult {
+  if (parsed.success) return { ok: true, data: parsed.data as CvDocument }
   return {
     ok: false,
     issues: parsed.error.issues.map((issue) => ({
@@ -70,4 +75,24 @@ export function parseCvDocument(input: unknown): CvParseResult {
       message: issue.message
     }))
   }
+}
+
+function versionOf(input: unknown) {
+  return typeof input === 'object' && input !== null ? (input as { schemaVersion?: unknown }).schemaVersion : undefined
+}
+
+// v1 vers v2 : seuls les factIds facultatifs apparaissent, le contenu ne change pas.
+export function upgradeCvDocument(input: unknown): CvDocument {
+  const parsed = parseCvDocument(input)
+  if (!parsed.ok) throw new Error('Document de CV invalide')
+  return parsed.data
+}
+
+export function parseCvDocument(input: unknown): CvParseResult {
+  const version = versionOf(input)
+  if (version === 2) return toResult(cvDocumentSchema.safeParse(input))
+  if (version !== undefined && version !== 1) return toResult(cvDocumentSchema.safeParse(input))
+  const v1 = cvDocumentV1Schema.safeParse(input)
+  if (!v1.success) return toResult(v1)
+  return { ok: true, data: { ...structuredClone(v1.data), schemaVersion: 2 } }
 }
