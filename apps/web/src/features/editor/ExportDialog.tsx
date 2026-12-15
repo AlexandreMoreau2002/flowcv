@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useQuery } from '@tanstack/react-query'
 import { authorName } from '../../lib/format'
+import { errorMessage } from '../../lib/errors'
 import { useI18n } from '../../i18n/I18nProvider'
 import type { CvExport, RevisionSummary } from '../../lib/types'
 
@@ -28,51 +29,51 @@ export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = fa
   const href = `/api/cvs/${cvId}/revisions/${revision.id}/pdf`
 
   return (
-    <Modal onClose={onClose} title="Télécharger le PDF">
+    <Modal onClose={onClose} title={t('editor.export.title')}>
       <div className="exhd">
         <span className="av ag"><Icon name="doc" /></span>
         <div>
-          <b className="any">{file ? breakableFileName(file.fileName) : 'Génération du PDF…'}</b>
-          <div className="mut small">Révision {revision.number} · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</div>
+          <b className="any">{file ? breakableFileName(file.fileName) : t('editor.export.generatingTitle')}</b>
+          <div className="mut small">{t('editor.export.revision', { number: revision.number })} · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</div>
         </div>
       </div>
 
       {unsaved && onSaveFirst && (
         <div className="banner" role="alert">
           <Icon name="alert" size={20} />
-          <p>Tes modifications non enregistrées ne sont pas dans ce PDF.</p>
-          <button className="btn sm dark" disabled={saving} onClick={onSaveFirst} type="button">Enregistrer d’abord</button>
+          <p>{t('editor.export.unsavedWarning')}</p>
+          <button className="btn sm dark" disabled={saving} onClick={onSaveFirst} type="button">{t('editor.export.saveFirst')}</button>
         </div>
       )}
 
-      {exported.isPending && <p aria-live="polite" className="mut small">Génération sur le serveur…</p>}
+      {exported.isPending && <p aria-live="polite" className="mut small">{t('editor.export.generating')}</p>}
       {exported.isError && (
         <div className="banner" role="alert">
           <Icon name="alert" size={20} />
-          <p>Le PDF n’a pas pu être généré. {exported.error.message}</p>
-          <button className="btn sm" onClick={() => void exported.refetch()} type="button">Réessayer</button>
+          <p>{t('editor.export.failed', { reason: errorMessage(exported.error, t) })}</p>
+          <button className="btn sm" onClick={() => void exported.refetch()} type="button">{t('common.retry')}</button>
         </div>
       )}
 
       {file && (
         <>
           <span className={`chip start ${file.pageCount > 1 ? 'warn' : 'plain'}`} role="status">
-            {file.pageCount > 1 ? <><Icon name="alert" size={13} /> Déborde sur {file.pageCount} pages</> : fmt ? `${fmt} · 1 page` : '1 page'}
+            {file.pageCount > 1 ? <><Icon name="alert" size={13} /> {t('editor.overflow', { count: file.pageCount })}</> : fmt ? t('editor.onePage', { format: fmt }) : t('editor.export.onePage')}
           </span>
-          <p className="mut small">Généré sur le serveur à partir de cette révision : texte sélectionnable, polices intégrées. Le même fichier reste disponible même si le modèle évolue.</p>
+          <p className="mut small">{t('editor.export.note')}</p>
           <details className="exd">
-            <summary>Texte extrait du PDF</summary>
-            <pre className="ext" aria-label="Texte extrait du PDF">{file.text.trim() || 'Aucun texte : le CV est vide.'}</pre>
+            <summary>{t('editor.export.extracted')}</summary>
+            <pre className="ext" aria-label={t('editor.export.extracted')}>{file.text.trim() || t('editor.export.empty')}</pre>
           </details>
           <p className="mono small mut any">SHA-256 {file.sha256.slice(0, 16)}…</p>
         </>
       )}
 
       <div className="acts">
-        <button className="btn" onClick={onClose} type="button">Fermer</button>
+        <button className="btn" onClick={onClose} type="button">{t('common.close')}</button>
         {file
-          ? <a className="btn pri" download={file.fileName} href={href}><Icon name="dl" size={16} /> Télécharger</a>
-          : <button className="btn pri" disabled type="button"><Icon name="dl" size={16} /> Télécharger</button>}
+          ? <a className="btn pri" download={file.fileName} href={href}><Icon name="dl" size={16} /> {t('editor.export.download')}</a>
+          : <button className="btn pri" disabled type="button"><Icon name="dl" size={16} /> {t('editor.export.download')}</button>}
       </div>
     </Modal>
   )

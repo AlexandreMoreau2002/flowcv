@@ -9,7 +9,8 @@ import { Modal } from '../../components/Modal'
 import { Link, useNavigate } from 'react-router'
 import type { CvSummary } from '../../lib/types'
 import { useToast } from '../../components/Toast'
-import { useI18n } from '../../i18n/I18nProvider'
+import { errorMessage } from '../../lib/errors'
+import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
 import { authorName } from '../../lib/format'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
@@ -17,7 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 type Tab = 'contenu' | 'page' | 'offre'
 
-const TABS: [Tab, string][] = [['contenu', 'Contenu'], ['page', 'Mise en page'], ['offre', 'Offre']]
+const TABS: [Tab, TranslationKey][] = [['contenu', 'editor.tabs.content'], ['page', 'editor.tabs.layout'], ['offre', 'editor.tabs.offer']]
 
 export function EditorPage({ cv }: { cv: CvSummary }) {
   const { formatDate, t } = useI18n()
@@ -51,11 +52,11 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
         setSaved(next)
         setDraft(next.document)
         setConflict(null)
-        toast.success(`Révision ${next.revision.number} enregistrée`)
+        toast.success(t('editor.revisionSaved', { number: next.revision.number }))
       },
       onError: (error) => {
         if (error instanceof SaveConflict) return setConflict(error.current)
-        toast.error({ title: 'Révision non enregistrée', message: error.message, retry: () => submit(base) })
+        toast.error({ title: t('editor.revisionNotSaved'), message: errorMessage(error, t), retry: () => submit(base) })
       }
     })
   }
@@ -74,25 +75,25 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   return (
     <div className="editor">
       <div className="edtop">
-        <button aria-label="Retour à la bibliothèque" className="ib" onClick={() => leave('/bibliotheque')} type="button"><Icon name="back" /></button>
+        <button aria-label={t('editor.back')} className="ib" onClick={() => leave('/bibliotheque')} type="button"><Icon name="back" /></button>
         <div className="ttl grow">
           <h1>{cv.title}</h1>
           <span aria-live="polite" className="mut small">
             {dirty
-              ? <span className="unsaved">Modifications non enregistrées</span>
+              ? <span className="unsaved">{t('editor.unsaved')}</span>
               : <><span className="mono">r{revision.number}</span> · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</>}
           </span>
         </div>
-        <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> Historique</button>
-        <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name={dirty || save.isPending ? 'save' : 'check'} size={16} /> {save.isPending ? 'Enregistrement…' : dirty ? 'Enregistrer' : 'Enregistré'}</button>
-        <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> PDF</button>
+        <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> {t('editor.history')}</button>
+        <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name={dirty || save.isPending ? 'save' : 'check'} size={16} /> {save.isPending ? t('editor.saving') : dirty ? t('common.save') : t('editor.saved')}</button>
+        <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> {t('editor.pdf')}</button>
       </div>
 
       <div className="ed">
-        <aside aria-label="Panneau de l’éditeur" className="panel">
+        <aside aria-label={t('editor.panel')} className="panel">
           <div className="tabs" role="tablist">
-            {TABS.map(([key, label]) => (
-              <button aria-controls="editor-panel" aria-selected={tab === key} className={tab === key ? 'on' : ''} id={`tab-${key}`} key={key} onClick={() => setTab(key)} role="tab" type="button">{label}</button>
+            {TABS.map(([key, labelKey]) => (
+              <button aria-controls="editor-panel" aria-selected={tab === key} className={tab === key ? 'on' : ''} id={`tab-${key}`} key={key} onClick={() => setTab(key)} role="tab" type="button">{t(labelKey)}</button>
             ))}
           </div>
           <div aria-labelledby={`tab-${tab}`} className="pbody" id="editor-panel" key={generation} role="tabpanel">
@@ -102,28 +103,28 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           </div>
         </aside>
 
-        <section aria-label="Aperçu" className="stage">
+        <section aria-label={t('editor.preview')} className="stage">
           {conflict && (
             <div className="banner" role="alert">
               <Icon name="alert" size={20} />
-              <p><b>{conflict.revision.author === 'agent' ? conflict.revision.via : 'Une autre session'} a enregistré la révision {conflict.revision.number} pendant que tu modifiais.</b> Enregistrer créera une nouvelle révision par-dessus, sans l’effacer.</p>
-              <button className="btn sm" onClick={reload} type="button">Recharger</button>
-              <button className="btn sm dark" disabled={save.isPending} onClick={() => submit(conflict)} type="button">Enregistrer quand même</button>
+              <p><b>{t('editor.conflict.headline', { who: conflict.revision.author === 'agent' ? conflict.revision.via : t('editor.conflict.otherSession'), number: conflict.revision.number })}</b> {t('editor.conflict.body')}</p>
+              <button className="btn sm" onClick={reload} type="button">{t('editor.conflict.reload')}</button>
+              <button className="btn sm dark" disabled={save.isPending} onClick={() => submit(conflict)} type="button">{t('editor.conflict.saveAnyway')}</button>
             </div>
           )}
           <div className="stbar">
             {showText
-              ? <span className="chip plain">Ordre de lecture du PDF : en-tête, colonne principale, colonne latérale</span>
+              ? <span className="chip plain">{t('editor.readingOrder')}</span>
               : (
                 <span className={`chip ${pages > 1 ? 'warn' : 'plain'}`} role="status">
-                  {pages > 1 ? <><Icon name="alert" size={13} /> Déborde sur {pages} pages</> : `${draft.layout.fmt} · 1 page`}
+                  {pages > 1 ? <><Icon name="alert" size={13} /> {t('editor.overflow', { count: pages })}</> : t('editor.onePage', { format: draft.layout.fmt })}
                 </span>
               )}
             <span className="grow" />
-            <button aria-pressed={showText} className={`btn sm ${showText ? 'dark' : ''}`} onClick={() => setShowText((value) => !value)} type="button"><Icon name="text" size={16} /> Texte extrait</button>
+            <button aria-pressed={showText} className={`btn sm ${showText ? 'dark' : ''}`} onClick={() => setShowText((value) => !value)} type="button"><Icon name="text" size={16} /> {t('editor.extractedText')}</button>
           </div>
           {showText
-            ? <pre aria-label="Texte extrait" className="ext">{extractCvText(draft).join('\n')}</pre>
+            ? <pre aria-label={t('editor.extractedText')} className="ext">{extractCvText(draft).join('\n')}</pre>
             : <CvPreview className="shadow" document={draft} onPages={setPages} />}
         </section>
       </div>
@@ -133,11 +134,11 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
       )}
 
       {leaving && (
-        <Modal onClose={() => setLeaving(null)} title="Quitter sans enregistrer ?">
-          <p className="mut">Tes modifications depuis la révision {revision.number} seront perdues.</p>
+        <Modal onClose={() => setLeaving(null)} title={t('editor.leave.title')}>
+          <p className="mut">{t('editor.leave.body', { number: revision.number })}</p>
           <div className="acts">
-            <button className="btn" onClick={() => setLeaving(null)} type="button">Rester</button>
-            <Link className="btn dark" to={leaving}>Quitter sans enregistrer</Link>
+            <button className="btn" onClick={() => setLeaving(null)} type="button">{t('editor.leave.stay')}</button>
+            <Link className="btn dark" to={leaving}>{t('editor.leave.confirm')}</Link>
           </div>
         </Modal>
       )}
