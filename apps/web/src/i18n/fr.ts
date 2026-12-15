@@ -35,7 +35,14 @@ export const fr = {
     wrongCredentials: 'E-mail ou mot de passe incorrect',
     accessNotFound: 'Cet accès est introuvable',
     baseCvHasVariants: 'Le CV de base sert de point de départ à tes variantes. Supprime d’abord les variantes.',
-    emailTaken: 'Cette adresse e-mail est déjà utilisée'
+    emailTaken: 'Cette adresse e-mail est déjà utilisée',
+    staleData: 'La Data a été modifiée entre-temps. Relis-la avant de réessayer.',
+    dataRevisionNotFound: 'Cette révision de la Data est introuvable',
+    dataEntryNotFound: 'Cette entrée de la Data est introuvable',
+    dataFactNotFound: 'Ce fait de la Data est introuvable',
+    dataDuplicateId: 'Cet identifiant est déjà utilisé dans la Data',
+    dataMergeSameEntry: 'Une entrée ne peut pas être fusionnée avec elle-même',
+    dataMergeSectionMismatch: 'Deux entrées de rubriques différentes ne peuvent pas être fusionnées'
   },
   author: {
     me: 'Alexandre'

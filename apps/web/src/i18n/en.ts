@@ -24,7 +24,14 @@ export const en: Messages = {
     wrongCredentials: 'Wrong email or password',
     accessNotFound: 'This access cannot be found',
     baseCvHasVariants: 'The base CV is the starting point of your variants. Delete the variants first.',
-    emailTaken: 'This email address is already in use'
+    emailTaken: 'This email address is already in use',
+    staleData: 'The Data was changed in the meantime. Read it again before retrying.',
+    dataRevisionNotFound: 'This Data revision cannot be found',
+    dataEntryNotFound: 'This Data entry cannot be found',
+    dataFactNotFound: 'This Data fact cannot be found',
+    dataDuplicateId: 'This identifier is already used in the Data',
+    dataMergeSameEntry: 'An entry cannot be merged with itself',
+    dataMergeSectionMismatch: 'Entries from different sections cannot be merged'
   },
   author: { me: 'Alexandre' },
   loader: { opening: 'Opening your library…' },
