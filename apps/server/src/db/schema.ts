@@ -89,7 +89,37 @@ export const exports = sqliteTable('exports', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens, passwordResets }
+export const dataRevisions = sqliteTable('data_revisions', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  number: integer('number').notNull(),
+  document: text('document').notNull(),
+  author: text('author').notNull(),
+  via: text('via').notNull(),
+  label: text('label').notNull(),
+  baseRevisionId: text('base_revision_id'),
+  restoredFromId: text('restored_from_id'),
+  idempotencyKey: text('idempotency_key'),
+  createdAt: text('created_at').notNull()
+}, (table) => ({
+  ownerNumberUnique: uniqueIndex('data_revisions_owner_number_unique').on(table.ownerId, table.number),
+  ownerIdempotencyUnique: uniqueIndex('data_revisions_owner_idempotency_key_unique').on(table.ownerId, table.idempotencyKey)
+}))
+
+export const dataFiles = sqliteTable('data_files', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  mime: text('mime').notNull(),
+  size: integer('size').notNull(),
+  sha256: text('sha256').notNull(),
+  path: text('path').notNull(),
+  readAt: text('read_at'),
+  createdAt: text('created_at').notNull()
+})
+
+export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens, passwordResets, dataRevisions, dataFiles }
 
 export type User = typeof users.$inferSelect
 export type AgentToken = typeof agentTokens.$inferSelect
@@ -98,3 +128,5 @@ export type Cv = typeof cvs.$inferSelect
 export type Revision = typeof revisions.$inferSelect
 export type Application = typeof applications.$inferSelect
 export type Export = typeof exports.$inferSelect
+export type DataRevision = typeof dataRevisions.$inferSelect
+export type DataFile = typeof dataFiles.$inferSelect
