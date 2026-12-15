@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>flowcv · compte</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/personal-brand/colors_and_type.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Josefin+Sans:wght@300;400&display=swap">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#86624A}
+input[type=checkbox]{accent-color:#86624A;width:20px;height:20px;margin:0}
+</style>
+</helmet>
+<div style="min-height: 1040px; background: #E9E4DA; color: #1A1A1A; font-family: Inter, system-ui, sans-serif">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 40px; border-bottom: 1px solid rgba(26,26,26,.10)">
+    <span style="display: flex; align-items: center; gap: 10px; font-family: 'Josefin Sans', sans-serif; font-size: 21px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.5" aria-hidden="true"><rect x="5" y="3" width="12" height="16" rx="2"></rect><path d="M8 21h11V7"></path></svg>flowcv
+    </span>
+    <nav style="display: flex; gap: 4px; flex-grow: 1">
+      <a href="#" style="padding: 8px 14px; border-radius: 12px; text-decoration: none; font-size: 14px; color: #5E5E5E">Bibliothèque</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 12px; text-decoration: none; font-size: 14px; color: #5E5E5E">Data</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 12px; text-decoration: none; font-size: 14px; color: #5E5E5E">Templates</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 12px; background: #F7F5F1; text-decoration: none; font-size: 14px; font-weight: 500">Compte</a>
+    </nav>
+    <a href="#" aria-label="Mon compte" style="width: 36px; height: 36px; border-radius: 50%; background: #1A1A1A; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none">CD</a>
+  </header>
+  <main style="max-width: 980px; margin: 0 auto; box-sizing: border-box; padding: 48px 40px 64px; display: flex; flex-direction: column">
+    <h1 style="margin: 0 0 28px; font-family: 'Josefin Sans', sans-serif; font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">Compte</h1>
+    <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 28px 0; border-top: 1px solid rgba(26,26,26,.14)">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Profil</h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">Ces informations apparaissent dans ton espace flowcv.</p></div>
+      <div style="flex: 2 1 420px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
+        <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px">
+          <label for="ac-nm" style="font-size: 13px; font-weight: 500">Nom</label>
+          <input id="ac-nm" type="text" value="Camille Demo" style="height: 46px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 14px; background: #F7F5F1; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14); font: 15px Inter, sans-serif; color: #1A1A1A">
+        </div>
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px">
+          <label for="ac-em" style="font-size: 13px; font-weight: 500">Adresse e-mail</label>
+          <input id="ac-em" type="email" value="camille.demo@exemple.fr" style="height: 46px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 14px; background: #F7F5F1; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14); font: 15px Inter, sans-serif; color: #1A1A1A">
+        </div>
+        <button type="button" style="height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #86624A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Enregistrer</button>
+      </div>
+    </section>
+    <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 28px 0; border-top: 1px solid rgba(26,26,26,.14)">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Mot de passe</h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">Change ton mot de passe régulièrement pour protéger ton compte.</p></div>
+      <div style="flex: 2 1 420px; display: flex; align-items: center">
+        <button type="button" style="height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #F7F5F1; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14); font: 14px Inter, sans-serif; color: #1A1A1A">Changer le mot de passe</button>
+      </div>
+    </section>
+    <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 28px 0; border-top: 1px solid rgba(26,26,26,.14)">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Accès des agents</h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">Claude Code ou Codex, sur ton Mac, lisent et retouchent tes CV avec ce jeton. Chaque écriture devient une révision signée.</p><button type="button" style="align-self: flex-start; margin-top: 10px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #86624A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Créer un accès</button></div>
+      <div style="flex: 2 1 420px; display: flex; flex-direction: column; border-radius: 22px; background: #F7F5F1">
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="2">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: {{a.rule}}">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">{{a.name}}</span><span style="font-size: 13px; color: #5E5E5E">{{a.last}}</span></div>
+            <button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14); font: 14px Inter, sans-serif; color: #8A2F24; display: {{a.revokeDisplay}}">Révoquer</button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 28px 0; border-top: 1px solid rgba(26,26,26,.14)">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Langue de l’interface</h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">Par défaut, celle de ton navigateur. La langue d’un CV se règle dans son template.</p></div>
+      <div style="flex: 2 1 420px; display: flex; align-items: center">
+        <div role="radiogroup" aria-label="Langue de l’interface" style="display: flex; padding: 4px; border-radius: 14px; background: #EFE8DC">
+          <button type="button" role="radio" aria-checked="true" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #FFFFFF; font: 500 14px Inter, sans-serif; color: #1A1A1A">Français</button>
+          <button type="button" role="radio" aria-checked="false" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">English</button>
+        </div>
+      </div>
+    </section>
+    <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 28px 0; border-top: 1px solid rgba(26,26,26,.14)">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Tes données</h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">Tout ce que flowcv garde, révisions et PDF compris.</p></div>
+      <div style="flex: 2 1 420px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <button type="button" style="height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #1A1A1A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Exporter mes CV</button>
+        <button type="button" style="height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: transparent; font: 14px Inter, sans-serif; color: #8A2F24; text-decoration: underline">Supprimer le compte</button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { agents: [
+      { name: 'Claude Code', last: 'Créé le 2 déc. · Dernière utilisation : aujourd’hui à 08:14', rule: '1px solid rgba(26,26,26,.10)', revokeDisplay: 'inline-block' },
+      { name: 'Codex', last: 'Créé le 8 déc. · Jamais utilisé', rule: '1px solid rgba(26,26,26,.10)', revokeDisplay: 'inline-block' },
+      { name: 'Claude Code', last: 'Créé le 12 nov. · Accès révoqué', rule: '0', revokeDisplay: 'none' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>
