@@ -2,7 +2,8 @@ node_modules/
 dist/
 test-results/
 playwright-report/
-data/
+/data/
+/apps/server/data/
 .env
 .env.*
 !.env.example

@@ -2,3 +2,4 @@ export { createBlankDocument, cvDocumentSchema, parseCvDocument, upgradeCvDocume
 export type { CvDocument, CvParseResult } from './schema/document'
 export * from './schema/fixture'
 export * from './render'
+export * from './data/schema'
