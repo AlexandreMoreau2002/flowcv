@@ -47,7 +47,7 @@ export const dataOperationSchema = z.discriminatedUnion('op', [
 export const dataOperationsSchema = z.array(dataOperationSchema).min(1).max(200)
 
 export type DataOperation = z.input<typeof dataOperationSchema>
-export type DataOperationContext = { now: string; newId: () => string }
+export type DataOperationContext = { now: string; newId: () => string; author: 'user' | 'agent' }
 export type DataOperationsResult =
   | { ok: true; data: DataDocument; created: { entries: string[]; facts: string[] } }
   | { ok: false; index: number; reason: string; message: string }
@@ -133,7 +133,12 @@ export function applyDataOperations(input: DataDocument, operations: DataOperati
           break
         case 'update_fact': {
           const fact = factOf(entryOf(operation.entryId), operation.factId)
-          if (operation.patch.text !== undefined) fact.text = operation.patch.text.trim()
+          const text = operation.patch.text?.trim()
+          if (text !== undefined && text !== fact.text) {
+            fact.text = text
+            // Les anciennes sources ne prouvent pas un texte réécrit par l'agent : le candidat doit le revalider.
+            if (context.author === 'agent') fact.status = 'to_verify'
+          }
           if (operation.patch.type !== undefined) fact.type = operation.patch.type
           if (operation.patch.level === null) delete fact.level
           else if (operation.patch.level !== undefined) fact.level = operation.patch.level
@@ -149,7 +154,7 @@ export function applyDataOperations(input: DataDocument, operations: DataOperati
           const fact = factOf(entryOf(operation.entryId), operation.factId)
           const [source] = withDates([operation.source])
           if (!fact.sources.some((existing) => sourceKey(existing) === sourceKey(source!))) fact.sources.push(source!)
-          fact.status = factStatus(fact.sources, fact.status)
+          fact.status = factStatus([source!], fact.status)
           break
         }
         case 'confirm_fact':
@@ -168,7 +173,7 @@ export function applyDataOperations(input: DataDocument, operations: DataOperati
               continue
             }
             for (const extra of fact.sources) if (!twin.sources.some((existing) => sourceKey(existing) === sourceKey(extra))) twin.sources.push(extra)
-            twin.status = fact.status === 'confirmed' ? 'confirmed' : factStatus(twin.sources, twin.status)
+            if (fact.status === 'confirmed') twin.status = 'confirmed'
           }
           const dates = [target.lastVerifiedAt, source.lastVerifiedAt].filter((date): date is string => Boolean(date)).sort()
           target.lastVerifiedAt = dates.at(-1) ?? null

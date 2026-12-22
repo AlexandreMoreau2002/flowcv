@@ -90,6 +90,7 @@
 1. Demande à l'agent : « Lis ma Data puis ajoute à l'expérience Norda Énergie le fait fictif "Automatisation des déploiements", source GitHub. »
 2. Dans l'app (recharge la page) : le fait est « À vérifier », l'historique montre la révision signée par l'agent.
 3. Demande à l'agent de l'utiliser dans un CV : il doit refuser tant qu'il n'est pas confirmé.
+4. Demande à l'agent de reformuler un fait confirmé : après rechargement, ce fait est « À vérifier ».
 
 ### Scénario 8 · Confirmer ou retirer
 

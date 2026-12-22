@@ -74,7 +74,7 @@ export function applyDataChanges(db: AppDatabase, user: AuthUser, input: ApplyDa
     }
     const current = ensure(tx, user)
     if (current.id !== input.baseRevisionId) throw stale(current)
-    const result = applyDataOperations(parseStored(current), input.operations, { now: now(), newId: randomUUID })
+    const result = applyDataOperations(parseStored(current), input.operations, { now: now(), newId: randomUUID, author: input.author })
     if (!result.ok) throw new DomainError('VALIDATION', result.reason, `Opération ${result.index + 1} : ${result.message}`, { operationIndex: result.index })
     const row = insert(tx, user.id, current.number + 1, result.data, {
       author: input.author, via: input.via, label: input.label, baseRevisionId: current.id, restoredFromId: null, idempotencyKey: input.idempotencyKey ?? null

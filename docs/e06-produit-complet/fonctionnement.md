@@ -204,7 +204,7 @@ sources du fait
                                                               confirmed
 ```
 
-Le statut envoyé par un client est ignoré : le serveur le calcule. Un fait confirmé ne redevient jamais « à vérifier ». Règle d'or : **un fait à vérifier n'entre jamais dans un CV**. L'agent n'appelle `confirm_fact` (ou n'ajoute une source `chat`) qu'après une réponse explicite du candidat.
+Le statut envoyé par un client est ignoré : le serveur le calcule. Un fait confirmé ne redevient « à vérifier » que dans un cas : quand l'agent en change le texte (`update_fact`). Il est de nouveau confirmé quand le candidat le confirme ou répond dans le chat. Changer seulement le type ou le niveau garde le statut, et une modification faite dans l'app reste confirmée. Règle d'or : **un fait à vérifier n'entre jamais dans un CV**. L'agent n'appelle `confirm_fact` (ou n'ajoute une source `chat`) qu'après une réponse explicite du candidat.
 
 ### Historique et restauration
 
@@ -251,7 +251,6 @@ Le corps d'une requête `/mcp` est limité à 8 Mo (assez pour une photo de 5 Mo
 
 - La comparaison de l'historique est en français, même quand l'interface est en anglais.
 - Une différence qui porte seulement sur une vérification (`mark_verified`) affiche « Aucune différence de texte avec la version actuelle. ».
-- Modifier le texte d'un fait confirmé (`update_fact`) le laisse confirmé : le serveur ne redemande pas de confirmation.
 - « Seulement après une réponse explicite du candidat » est une consigne donnée à l'agent dans la description de l'outil ; le serveur ne peut pas la vérifier.
 
 ### Fichiers impactés

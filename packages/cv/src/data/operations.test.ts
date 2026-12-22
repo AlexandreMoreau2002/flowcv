@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { applyDataOperations, type DataOperation } from './operations'
 
 const now = '2026-12-15T10:00:00.000Z'
-function context() {
+function context(author: 'user' | 'agent' = 'user') {
   let next = 0
-  return { now, newId: () => `id${++next}` }
+  return { now, author, newId: () => `id${++next}` }
 }
 
-function apply(operations: DataOperation[], data = createBlankData()) {
-  return applyDataOperations(data, operations, context())
+function apply(operations: DataOperation[], data = createBlankData(), author: 'user' | 'agent' = 'user') {
+  return applyDataOperations(data, operations, context(author))
 }
 
 describe('applyDataOperations', () => {
@@ -127,7 +127,7 @@ describe('applyDataOperations', () => {
     })
 
     it('saute les ids générés déjà pris', () => {
-      const result = applyDataOperations(base(), [{ op: 'add_entry', entry: { section: 'skill', fields: {} } }], { now, newId: ((ids) => () => ids.shift()!)(['f1', 'e1', 'libre']) })
+      const result = applyDataOperations(base(), [{ op: 'add_entry', entry: { section: 'skill', fields: {} } }], { now, author: 'user', newId: ((ids) => () => ids.shift()!)(['f1', 'e1', 'libre']) })
       expect(result.ok && result.created.entries).toEqual(['libre'])
     })
   })
@@ -197,5 +197,42 @@ describe('applyDataOperations', () => {
     ])
     if (!first.ok) throw new Error('setup')
     expect(apply([{ op: 'merge_entries', targetId: 'a', sourceId: 'b' }], first.data)).toMatchObject({ ok: false, reason: 'dataMergeSectionMismatch' })
+  })
+
+  describe("texte réécrit par l'agent", () => {
+    const rewrite = { op: 'update_fact', entryId: 'e1', factId: 'f1', patch: { text: 'Python et Django' } } as const
+    const base = () => {
+      const result = apply([{ op: 'add_entry', entry: { id: 'e1', section: 'skill', fields: {}, facts: [{ id: 'f1', type: 'skill', text: 'Python', sources: [{ type: 'cv', label: 'CV' }] }] } }])
+      if (!result.ok) throw new Error('setup')
+      return result.data
+    }
+    const statusAfter = (operations: DataOperation[], author: 'user' | 'agent') => {
+      const result = apply(operations, base(), author)
+      if (!result.ok) throw new Error(result.message)
+      return result.data.entries[0]!.facts[0]!.status
+    }
+
+    it('repasse à vérifier, mais reste confirmé si le candidat le réécrit', () => {
+      expect(statusAfter([rewrite], 'agent')).toBe('to_verify')
+      expect(statusAfter([rewrite], 'user')).toBe('confirmed')
+    })
+
+    it('reste confirmé si le texte ne change pas', () => {
+      expect(statusAfter([{ op: 'update_fact', entryId: 'e1', factId: 'f1', patch: { text: ' Python ', type: 'context' } }], 'agent')).toBe('confirmed')
+    })
+
+    it('se reconfirme par une réponse du candidat, pas par une source déduite', () => {
+      expect(statusAfter([rewrite, { op: 'add_source', entryId: 'e1', factId: 'f1', source: { type: 'github', label: 'repo' } }], 'agent')).toBe('to_verify')
+      expect(statusAfter([rewrite, { op: 'add_source', entryId: 'e1', factId: 'f1', source: { type: 'chat', label: 'Réponse' } }], 'agent')).toBe('confirmed')
+      expect(statusAfter([rewrite, { op: 'confirm_fact', entryId: 'e1', factId: 'f1' }], 'agent')).toBe('confirmed')
+    })
+
+    it("n'est pas reconfirmé par la fusion avec un fait à vérifier", () => {
+      expect(statusAfter([
+        rewrite,
+        { op: 'add_entry', entry: { id: 'e2', section: 'skill', fields: {}, facts: [{ type: 'skill', text: 'Python et Django', sources: [{ type: 'github', label: 'repo' }] }] } },
+        { op: 'merge_entries', targetId: 'e1', sourceId: 'e2' }
+      ], 'agent')).toBe('to_verify')
+    })
   })
 })

@@ -38,6 +38,19 @@ describe('domaine Data', () => {
       .toThrow(expect.objectContaining({ code: 'CONFLICT', reason: 'staleData' }))
   })
 
+  it("repasse à vérifier un fait confirmé réécrit par l'agent, pas par le candidat", () => {
+    for (const [author, status] of [['agent', 'to_verify'], ['user', 'confirmed']] as const) {
+      const db = setup()
+      const saved = applyDataChanges(db, camille, {
+        baseRevisionId: getData(db, camille).revision.id, author, via: 'Test', label: 'Réécriture', operations: [
+          { op: 'add_entry', entry: { id: 'e1', section: 'skill', fields: {}, facts: [{ id: 'f1', type: 'skill', text: 'Python', sources: [{ type: 'cv', label: 'CV' }] }] } },
+          { op: 'update_fact', entryId: 'e1', factId: 'f1', patch: { text: 'Python et Django' } }
+        ]
+      })
+      expect(saved.data.document.entries[0]!.facts[0]!.status).toBe(status)
+    }
+  })
+
   it("rejoue une clé d'idempotence sans nouvelle révision", () => {
     const db = setup()
     const base = getData(db, camille).revision.id

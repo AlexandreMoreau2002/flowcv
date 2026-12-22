@@ -56,7 +56,7 @@ export const camilleData: DataOperation[] = [
 export function seedData(tx: Tx, ownerId: string, operations: DataOperation[], createdAt: string) {
   if (tx.select({ id: dataRevisions.id }).from(dataRevisions).where(eq(dataRevisions.ownerId, ownerId)).limit(1).get()) return
   const id = `seed-data-${ownerId}`
-  const result = applyDataOperations(createBlankData(), operations, { now: createdAt, newId: () => id })
+  const result = applyDataOperations(createBlankData(), operations, { now: createdAt, newId: () => id, author: 'user' })
   if (!result.ok) throw new Error(`Invalid seed Data for ${ownerId}: ${result.message}`)
   tx.insert(dataRevisions).values({
     id,

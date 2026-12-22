@@ -93,7 +93,7 @@ export function registerDataTools(server: McpServer, context: Context) {
   })
 
   server.registerTool('apply_data_changes', {
-    description: "Applique un lot d'opérations à la Data en une révision. baseRevisionId vient de get_data. Le statut des faits est calculé par le serveur : sources cv, linkedin, chat, manual, file = confirmé ; github, research seuls = à vérifier, et un fait à vérifier n'entre jamais dans un CV. Quand deux sources se contredisent, ne tranche jamais seul : pose la question au candidat. N'utilise confirm_fact, ou une source chat, qu'après une réponse explicite du candidat.",
+    description: "Applique un lot d'opérations à la Data en une révision. baseRevisionId vient de get_data. Le statut des faits est calculé par le serveur : sources cv, linkedin, chat, manual, file = confirmé ; github, research seuls = à vérifier, et un fait à vérifier n'entre jamais dans un CV. Changer le texte d'un fait confirmé avec update_fact le repasse à vérifier. Quand deux sources se contredisent, ne tranche jamais seul : pose la question au candidat. N'utilise confirm_fact, ou une source chat, qu'après une réponse explicite du candidat.",
     inputSchema: { baseRevisionId: z.string().min(1), label: z.string().trim().min(1), operations: dataOperationsSchema, idempotencyKey: z.string().min(1).max(100).optional() }
   }, async ({ baseRevisionId, label, operations, idempotencyKey }) => {
     try {
