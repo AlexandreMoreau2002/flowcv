@@ -1,14 +1,15 @@
 import { eq } from 'drizzle-orm'
-import { applications, cvs, revisions, users } from '../db/schema'
 import { parseCvDocument } from '@flowcv/cv'
-import type { CvDocument } from '@flowcv/cv'
 import { hashPassword } from '../domain/auth'
+import { camilleData, seedData } from './data'
 import type { AppDatabase } from '../db/database'
+import type { CvDocument, DataOperation } from '@flowcv/cv'
+import { applications, cvs, revisions, users } from '../db/schema'
 import { camilleBase, camilleVariant, louisBase } from './documents'
 
 type SeedApplication = { company: string; role: string; link: string | null; text: string }
 type SeedCv = { id: string; title: string; kind: 'base' | 'variant'; sourceCvId?: string; document: CvDocument; application?: SeedApplication }
-type SeedAccount = { id: string; email: string; password: string; cvs: SeedCv[] }
+type SeedAccount = { id: string; email: string; password: string; data: DataOperation[]; cvs: SeedCv[] }
 
 // Fixed ids make the seed idempotent; demo passwords are fictitious and local-only.
 export const seedAccounts: SeedAccount[] = [
@@ -16,6 +17,7 @@ export const seedAccounts: SeedAccount[] = [
     id: '00000000-0000-4000-8000-00000000000a',
     email: 'camille.demo@exemple.fr',
     password: 'demo-camille',
+    data: camilleData,
     cvs: [
       {
         id: '00000000-0000-4000-8000-0000000000a1',
@@ -42,6 +44,7 @@ export const seedAccounts: SeedAccount[] = [
     id: '00000000-0000-4000-8000-00000000000b',
     email: 'louis.demo@exemple.fr',
     password: 'demo-louis',
+    data: [],
     cvs: [
       {
         id: '00000000-0000-4000-8000-0000000000b1',
@@ -72,6 +75,8 @@ export function seed(db: AppDatabase) {
           createdAt
         }).run()
       }
+
+      seedData(tx, ownerId, account.data, createdAt)
 
       account.cvs.forEach((cv, index) => {
         const cvCreatedAt = new Date(Date.parse(createdAt) - index * 1000).toISOString()
