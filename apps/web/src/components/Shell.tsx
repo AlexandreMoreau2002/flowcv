@@ -25,6 +25,12 @@ function CardsIcon() {
   )
 }
 
+function initials(user: User) {
+  const source = user.name?.trim() || user.email
+  const words = source.split(/[\s@._-]+/).filter(Boolean)
+  return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase()
+}
+
 export function Shell({ children, user }: { children: React.ReactNode; user: User }) {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -52,9 +58,10 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
         <NavLink aria-label={t('nav.data')} className="top-data" to="/data">
           <CardsIcon />
         </NavLink>
-        <button className="btn ghost logout" onClick={logout} type="button">
+        <Link aria-label={t('nav.myAccount')} className="top-avatar" to="/compte">{initials(user)}</Link>
+        <button aria-label={t('nav.logout')} className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
-          {t('nav.logout')}
+          <span className="logout-label">{t('nav.logout')}</span>
         </button>
       </header>
       {children}
