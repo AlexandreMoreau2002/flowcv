@@ -1,6 +1,8 @@
 # Journal des versions
 
-## Non publié · Passe 6
+## v1.2.0 · 23 décembre 2026
+
+Passe 6, blocs 0 et 1 : le socle bilingue et la Data.
 
 ### Bloc 0 · Socle
 - Interface en français et en anglais : dictionnaires, pluriels, dates localisées, détecteur de textes en dur dans `npm run lint`.
@@ -17,6 +19,9 @@
 - Outils MCP `get_data`, `apply_data_changes`, `set_photo`, `list_data_history`, `restore_data`, `list_source_files` et `get_source_file`.
 - Data fictive pour le compte de démonstration Camille, parcours e2e dans `e2e/data.spec.ts`.
 - nginx accepte des envois de 21 Mo ; mise en ligne préparée dans `docs/e06-produit-complet/mise-en-ligne.md`.
+
+### Téléphone
+- La navigation reste accessible en portrait : icône Data et pastille du compte dans l'en-tête.
 
 ## v1.1.0 · 10 décembre 2026
 
