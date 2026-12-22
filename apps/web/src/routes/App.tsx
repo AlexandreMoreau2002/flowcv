@@ -8,6 +8,7 @@ import { AccountPage } from '../features/account/AccountPage'
 import { DataInfosPage } from '../features/data/DataInfosPage'
 import { RequireSession } from '../features/auth/RequireSession'
 import { RevisionPage } from '../features/revision/RevisionPage'
+import { DataHistoryPage } from '../features/data/DataHistoryPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 
@@ -22,6 +23,7 @@ export function App() {
       <Route path="/compte" element={<RequireSession><AccountPage /></RequireSession>} />
       <Route path="/data" element={<RequireSession><DataPage /></RequireSession>} />
       <Route path="/data/informations" element={<RequireSession><DataInfosPage /></RequireSession>} />
+      <Route path="/data/historique" element={<RequireSession><DataHistoryPage /></RequireSession>} />
       <Route path="/data/:section" element={<RequireSession><DataPage /></RequireSession>} />
       <Route path="/cv/:id" element={<RequireSession><CvPage /></RequireSession>} />
       <Route path="/cv/:id/historique" element={<RequireSession><HistoryPage /></RequireSession>} />

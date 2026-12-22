@@ -471,7 +471,17 @@ export const en: Messages = {
       dropHint: 'LinkedIn export, CV, screenshots. The agent will read them next session.'
     },
     history: {
-      link: 'History · revision {number}'
+      link: 'History · revision {number}',
+      title: 'Data history',
+      list: 'Data revisions',
+      restoredFrom: 'Back to revision {number}',
+      pick: 'Pick a revision to compare it with the current version.',
+      compare: 'From revision {number} to the current version',
+      same: 'No text difference with the current version.',
+      restore: 'Go back to this revision',
+      confirm: 'Go back to revision {number}?',
+      confirmBody: 'A new revision will reuse its content, nothing is erased from history. The photo and Sources files do not change.',
+      restored: 'Revision {source} restored as revision {target}'
     }
   },
   history: {

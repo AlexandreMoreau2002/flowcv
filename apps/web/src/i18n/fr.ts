@@ -495,7 +495,17 @@ export const fr = {
       dropHint: 'Export LinkedIn, CV, captures. L’agent les lira à la prochaine session.'
     },
     history: {
-      link: 'Historique · révision {number}'
+      link: 'Historique · révision {number}',
+      title: 'Historique de la Data',
+      list: 'Révisions de la Data',
+      restoredFrom: 'Retour à la révision {number}',
+      pick: 'Choisis une révision pour la comparer à la version actuelle.',
+      compare: 'De la révision {number} à la version actuelle',
+      same: 'Aucune différence de texte avec la version actuelle.',
+      restore: 'Revenir à cette révision',
+      confirm: 'Revenir à la révision {number} ?',
+      confirmBody: 'Une nouvelle révision reprendra son contenu, rien n’est effacé de l’historique. La photo et les fichiers Sources ne changent pas.',
+      restored: 'Révision {source} reprise dans la révision {target}'
     }
   },
   history: {
