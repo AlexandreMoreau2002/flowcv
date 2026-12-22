@@ -66,3 +66,94 @@
 - [ ] L'export PDF d'un ancien CV réussit.
 - [ ] Une nouvelle révision est enregistrée en v2.
 - [ ] `npm run check` passe (typecheck, lint avec détecteur de textes en dur, tests, e2e).
+
+## Bloc 1 · La Data
+
+### Prérequis
+
+- `npm run seed` puis `npm run dev` (web sur http://localhost:5173, serveur sur http://localhost:8787).
+- Compte de démonstration : `camille.demo@exemple.fr` / `demo-camille`. Le seed remplit sa Data seulement si elle n'existe pas encore : pour repartir d'une Data fraîche, utilise un dossier de données neuf.
+- Un accès agent : page « Compte », « Accès des agents », « Créer un accès », puis colle le message dans une nouvelle conversation de l'agent.
+- Fichiers d'essai **fictifs** : une petite image PNG, un PDF, un ZIP avec un CSV (`http/e06-fixtures/` en contient), un ZIP sans CSV, un fichier de 21 Mo.
+
+### Scénario 6 · Saisir dans l'app
+
+1. Connecte-toi en Camille et ouvre « Data » : la page arrive sur « Expériences », avec « Développeuse backend », Norda Énergie et deux réalisations « Confirmé ».
+2. « Ajouter une expérience » : saisis un intitulé et une organisation fictifs, « Enregistrer ».
+3. « Ajouter un fait » : saisis « Migration vers PostgreSQL ». Il apparaît « Confirmé », avec « Saisie · Saisie dans flowcv ».
+4. Modifie le fait, puis supprime-le : une confirmation est demandée.
+5. « Marquer comme vérifiée » : la date de vérification s'affiche sur l'entrée.
+6. Ouvre « Informations et sources », change le titre visé, ajoute un lien, « Enregistrer ».
+
+### Scénario 7 · L'agent écrit
+
+1. Demande à l'agent : « Lis ma Data puis ajoute à l'expérience Norda Énergie le fait fictif "Automatisation des déploiements", source GitHub. »
+2. Dans l'app (recharge la page) : le fait est « À vérifier », l'historique montre la révision signée par l'agent.
+3. Demande à l'agent de l'utiliser dans un CV : il doit refuser tant qu'il n'est pas confirmé.
+
+### Scénario 8 · Confirmer ou retirer
+
+1. Le raccourci « À vérifier · N » apparaît sous les rubriques.
+2. « Confirmer » le fait Kubernetes : il passe « Confirmé » et sort de la liste.
+3. Sur un autre fait à vérifier, « Retirer » : il disparaît. Quand il n'en reste plus, la vue affiche « Rien à vérifier pour l’instant » et le raccourci disparaît.
+
+### Scénario 9 · Un conflit
+
+1. Ouvre « Ajouter un fait » et saisis un texte sans enregistrer.
+2. Sans masquer cette fenêtre (place-la à côté d’une seconde fenêtre ou de l’agent, sinon l’app relit la Data au retour sur l’onglet), fais un petit changement dans la Data par l’agent ou par la seconde fenêtre.
+3. « Enregistrer » : la fenêtre reste ouverte, le message dit que la Data a été modifiée entre-temps et que ta saisie est conservée.
+4. « Enregistrer » à nouveau : le fait est ajouté, le changement de l'agent est toujours là.
+
+### Scénario 10 · Historique
+
+1. « Historique » : les révisions sont listées, la plus récente en haut.
+2. Choisis une ancienne révision : la différence avec la version actuelle s'affiche.
+3. « Revenir à cette révision », confirme : une nouvelle révision « Retour à la révision N » apparaît, rien n'a disparu de la liste, la photo et les sources sont intactes.
+
+### Scénario 11 · Photo
+
+1. « Informations et sources », « Ajouter une photo » : choisis le PNG. La pastille montre l'image.
+2. « Remplacer la photo » avec une autre image, puis « Supprimer » et confirme : les initiales reviennent.
+
+### Scénario 12 · Sources
+
+1. Glisse le ZIP et le PDF dans la zone, ou « Choisir des fichiers » : ils apparaissent « Pas encore lu ».
+2. Demande à l'agent : « Liste mes sources et lis le CSV du ZIP. »
+3. Recharge la page : la source lue affiche « Lu par l’agent le ... ».
+4. Supprime une source : une confirmation est demandée.
+
+### Scénario 13 · Téléphone
+
+1. Passe la fenêtre en 375 × 812 (outils du navigateur) et ouvre `/data`.
+2. La liste des rubriques s'affiche, avec le premier fait à vérifier en tête s'il y en a un.
+3. Ouvre une rubrique, confirme un fait, reviens avec le lien « Data ».
+4. « Déposer une source » mène à la zone Sources. Rien ne déborde horizontalement.
+
+### Scénario 14 · Anglais
+
+1. « Compte », langue « English », puis « Data ».
+2. Rubriques (« Experience »...), boutons, statuts (« Confirmed », « To check ») et messages sont en anglais. Ce que tu as saisi reste tel quel.
+3. Limite connue : dans l'historique, le texte comparé reste en français.
+
+### Cas limites
+
+- Fichier de 21 Mo dans les Sources : refusé avec son nom et « Ce fichier est trop lourd. », les autres fichiers du même envoi passent.
+- PDF choisi comme photo (choisir « tous les fichiers » dans la fenêtre du système) : « Ce type de fichier n’est pas accepté. ».
+- Fichier texte renommé en `.png` : refusé aussi, le type est lu dans le contenu.
+- ZIP sans CSV : accepté ; l'agent voit la liste des fichiers, et demander `Positions.csv` répond que le fichier est absent de l'archive. Lister le ZIP suffit à marquer la source lue, une demande en échec ne la marque pas.
+- Opération sur une entrée supprimée (agent : `add_fact` sur un `entryId` disparu) : « Opération 1 : L'entrée ... est introuvable », aucune opération du lot n'est enregistrée.
+- Second compte : il ne voit ni la Data, ni la photo, ni les sources du premier.
+- Comparaison avec une révision qui ne diffère que par une vérification : « Aucune différence de texte avec la version actuelle. » (limite connue).
+
+### Checklist finale
+
+- [ ] Un fait saisi dans l'app est « Confirmé », source « Saisie dans flowcv ».
+- [ ] Un fait `github` seul est « À vérifier » jusqu'à confirmation.
+- [ ] Un conflit ne perd ni la saisie ni le changement de l'autre.
+- [ ] Revenir à une révision crée une nouvelle révision.
+- [ ] Photo : dépôt, remplacement, suppression.
+- [ ] Sources : dépôt, « Pas encore lu » puis « Lu par l’agent le ... », suppression.
+- [ ] Les fichiers trop lourds ou de mauvais type sont refusés avec un message clair.
+- [ ] Un autre compte ne voit rien.
+- [ ] Téléphone et anglais utilisables.
+- [ ] `npm run check` passe.

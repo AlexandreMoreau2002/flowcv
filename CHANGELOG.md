@@ -9,6 +9,13 @@
 - Document de CV en version 2 (`factIds` facultatifs) : les révisions v1 sont relues et exportées en v2 sans être réécrites.
 - Documentation dans `docs/e06-produit-complet/` et requêtes dans `http/e06-produit-complet.http`.
 
+### Bloc 1 · La Data
+- Nouvelle page « Data » : le profil complet par rubrique, chaque fait avec ses sources et son statut (confirmé ou à vérifier), sur ordinateur et téléphone, en français et en anglais.
+- Data versionnée : écritures par lots d'opérations, conflits refusés sans rien écraser, historique, comparaison et retour à une révision.
+- Photo et zone Sources privées (images, PDF, ZIP), type contrôlé sur le contenu.
+- Outils MCP `get_data`, `apply_data_changes`, `set_photo`, `list_data_history`, `restore_data`, `list_source_files` et `get_source_file`.
+- Data fictive pour le compte de démonstration Camille, parcours e2e dans `e2e/data.spec.ts`.
+
 ## v1.1.0 · 10 décembre 2026
 
 Mise en production de flowcv (passe 5) sur https://flowcv.51.178.37.35.nip.io.

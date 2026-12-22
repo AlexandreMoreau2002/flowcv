@@ -25,7 +25,17 @@ Le jeton reste dans la configuration du client. Ne jamais l’écrire dans un fi
 | `save_revision` | Enregistrer un document complet, avec un libellé court qui dit ce qui change. |
 | `export_pdf` | Figer une révision en PDF et obtenir son lien. |
 
-Chaque outil d’écriture renvoie `links.revision` (la révision dans l’historique) et, pour l’export, `links.pdf`.
+| `get_data` | Lire la Data du candidat (profil complet, faits avec sources et statut) et sa `revision.id`. Facultatif : `section`. |
+| `apply_data_changes` | Écrire un lot d’opérations dans la Data (`baseRevisionId`, `label`, `operations`). |
+| `set_photo` | Déposer ou remplacer la photo, en base64 (5 Mo au plus). |
+| `list_data_history` | Lister les révisions de la Data. |
+| `restore_data` | Revenir à une révision antérieure de la Data. |
+| `list_source_files` | Lister les fichiers déposés dans la zone Sources. |
+| `get_source_file` | Lire une source : image, texte d’un PDF, liste puis contenu (`entry`) d’un ZIP. Si `nextOffset` n’est pas nul, rappeler avec `offset`. |
+
+**Un fait à vérifier n’entre jamais dans un CV.** Un fait `to_verify` (sources GitHub ou recherche seules) reste hors du CV tant qu’Alexandre ne l’a pas confirmé. N’appeler `confirm_fact`, ou ajouter une source `chat`, qu’après sa réponse explicite. Quand deux sources se contredisent, lui poser la question. Conflit sur la Data : relire `get_data`, puis rejouer le lot.
+
+Chaque outil d’écriture de CV renvoie `links.revision` (la révision dans l’historique) et, pour l’export, `links.pdf`.
 
 ## Document
 

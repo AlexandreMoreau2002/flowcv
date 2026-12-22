@@ -122,3 +122,153 @@ sur les éléments. Le contenu ne change pas.
 | `scripts/check-i18n.mjs`, `package.json` | Détecteur de textes en dur dans `npm run lint` |
 | `e2e/i18n.spec.ts`, `e2e/helpers.ts`, `playwright.config.ts` | Parcours en anglais |
 | `http/e06-produit-complet.http` | Requêtes de l'API pour le bloc 0 |
+
+## Bloc 1 · La Data
+
+La **Data** est le profil complet du candidat : tout son parcours, rangé par rubrique, où chaque fait garde sa preuve. L'agent y pioche pour les CV et n'y reprend que ce qui est confirmé. Elle se lit et se modifie dans l'app (lien « Data », `/data`) et par l'agent (MCP).
+
+### Comme si tu avais 8 ans
+
+**La Data.** C'est un grand classeur. Il y a un intercalaire par sujet (expériences, compétences, langues...). Sur chaque fiche, tu écris des phrases (« j'ai construit un pont en Lego »), et à côté de chaque phrase tu colles une étiquette qui dit d'où elle vient : « c'est moi qui l'ai dit », « c'est écrit sur mon ancien CV », « un robot l'a deviné en regardant mes dessins ».
+
+**Vert ou orange.** Si c'est toi qui l'as dit, ou si c'est écrit sur un de tes papiers, la phrase est **confirmée**. Si seul le robot l'a deviné (GitHub, recherche), elle est **à vérifier** : tu dois dire oui avant qu'elle puisse aller dans un CV.
+
+**Les photocopies.** On ne gomme jamais le classeur : à chaque changement, on en fait une photocopie numérotée. Tu peux toujours reprendre une ancienne photocopie, qui devient alors la nouvelle.
+
+### Le document Data
+
+```text
+DataDocument (schemaVersion: 1)
+├─ infos   : name, title, email, phone, address, links[{ label, url }]
+└─ entries[]
+    ├─ id, section, lastVerifiedAt (date ou null)
+    ├─ fields : title, org, location, start, end, url, description (tous facultatifs)
+    └─ facts[]
+        ├─ id, type (achievement | skill | context), text, level (1 à 5, facultatif)
+        ├─ status (confirmed | to_verify), calculé par le serveur
+        └─ sources[] : type, label, ref (facultatif), date
+                       type = cv | linkedin | github | chat | manual | research | file
+```
+
+Les rubriques, dans l'ordre d'un CV : `profile`, `experience`, `skill`, `soft_skill`, `project`, `education`, `language`, `interest`, `reference`.
+
+La photo et les fichiers Sources ne sont **pas** dans le document : ce sont des fichiers à part.
+
+### Flux 4 · Une écriture par lot
+
+Personne n'envoie le document entier. L'app comme l'agent envoient une liste d'opérations (200 au plus), appliquée en bloc : tout passe, ou rien ne passe.
+
+```text
+{ baseRevisionId: r3, operations: [ ... ], idempotencyKey? }
+        │
+        ▼
+clé d'idempotence déjà vue ? ── oui ──► on renvoie la révision déjà écrite (rien de neuf)
+        │ non
+        ▼
+r3 est-elle la révision courante ? ── non ──► conflit (flux 5)
+        │ oui
+        ▼
+on applique les opérations une par une sur une copie
+        ├─ une échoue ──► 400 « Opération 2 : ... », RIEN n'est enregistré
+        └─ toutes réussissent ──► nouvelle révision r4 (auteur, outil, libellé, date)
+```
+
+Les opérations : `set_infos`, `add_entry`, `update_entry` (une chaîne vide efface le champ), `remove_entry`, `mark_verified`, `add_fact`, `update_fact`, `remove_fact`, `add_source`, `confirm_fact`, `merge_entries`.
+
+`merge_entries` fusionne deux entrées de la même rubrique : les champs de la cible l'emportent, deux faits au même texte (sans tenir compte de la casse ni des espaces) n'en font qu'un qui cumule les sources.
+
+### Flux 5 · Un conflit
+
+```text
+   Téléphone (app)                 Serveur                    Agent (MCP)
+         │  lit r3                    │                  lit r3     │
+         │                            │◄──── lot basé sur r3 ───────│
+         │                            │───── r4 enregistrée ───────►│
+         │── lot basé sur r3 ────────►│
+         │◄─ 409 staleData + r4 ──────│   rien n'est écrasé
+         │  l'app relit la Data, garde la saisie,
+         │  et demande de vérifier puis d'enregistrer à nouveau
+```
+
+L'agent reçoit le même refus avec le numéro de la révision courante : il doit relire avec `get_data` puis rejouer son lot.
+
+### Flux 6 · Le statut calculé
+
+```text
+sources du fait
+   ├─ au moins une parmi cv, linkedin, chat, manual, file ──► confirmed
+   └─ seulement github et/ou research ──────────────────────► to_verify
+                                                                  │
+                                    confirm_fact, ou ajout d'une source sûre
+                                                                  ▼
+                                                              confirmed
+```
+
+Le statut envoyé par un client est ignoré : le serveur le calcule. Un fait confirmé ne redevient jamais « à vérifier ». Règle d'or : **un fait à vérifier n'entre jamais dans un CV**. L'agent n'appelle `confirm_fact` (ou n'ajoute une source `chat`) qu'après une réponse explicite du candidat.
+
+### Historique et restauration
+
+Chaque écriture crée une révision immuable. La révision 1 est la Data vide, créée à la première lecture (dans les comptes de démonstration, `npm run seed` écrit une révision 1 déjà remplie pour Camille). `/data/historique` compare le texte d'une révision avec la version actuelle. « Revenir à cette révision » crée une **nouvelle** révision (« Retour à la révision N ») : rien n'est effacé. La photo et les fichiers Sources ne bougent pas.
+
+### La photo et la zone Sources
+
+```text
+PUT  /api/data/photo     image PNG, JPEG ou WebP, 5 Mo au plus (une seule, remplacée)
+POST /api/data/sources   PNG, JPEG, WebP, PDF ou ZIP, 20 Mo au plus par fichier
+        │
+        ▼
+le type est lu dans les premiers octets (le nom et l'extension ne comptent pas)
+        │
+        ▼
+disque : <dossier de données>/files/<compte>/<id>   +   ligne dans data_files
+```
+
+Tout est privé : chaque route filtre par compte, un fichier d'un autre compte répond « introuvable ». La photo est enregistrée mais aucun rendu de CV ne l'affiche encore.
+
+Une source affiche « Pas encore lu » tant que l'agent ne l'a pas lue. Elle n'est marquée lue qu'après une lecture réussie par `get_source_file` (lister le contenu d'un ZIP compte). La télécharger depuis l'API web ne la marque pas.
+
+### Les outils de l'agent
+
+| Outil | Usage |
+| --- | --- |
+| `get_data` | Lire la Data (toute, ou une rubrique) et l'identifiant de la révision courante |
+| `apply_data_changes` | Écrire un lot d'opérations basé sur cette révision, avec un libellé |
+| `set_photo` | Déposer la photo en base64, 5 Mo au plus |
+| `list_data_history` | Lister les révisions |
+| `restore_data` | Revenir à une révision antérieure |
+| `list_source_files` | Lister les fichiers déposés et leur date de lecture |
+| `get_source_file` | Lire un fichier : image telle quelle, texte d'un PDF, liste puis contenu d'un ZIP |
+
+Détails de `get_source_file` :
+
+- un texte long est coupé à 200 000 caractères. La réponse donne `totalLength` et `nextOffset` ; tant que `nextOffset` n'est pas nul, on rappelle l'outil avec `offset` ;
+- dans un ZIP, seuls les fichiers CSV, TXT, JSON, MD, HTML et XML sont lisibles, un à la fois (`entry`) ;
+- limites : image de 5 Mo au plus, archive de 1000 fichiers et 200 Mo décompressés au plus, 5 Mo par fichier extrait.
+
+Le corps d'une requête `/mcp` est limité à 8 Mo (assez pour une photo de 5 Mo en base64). Les corps JSON de `/api/data/*` sont limités à 2 Mo.
+
+### Limites connues
+
+- La comparaison de l'historique est en français, même quand l'interface est en anglais.
+- Une différence qui porte seulement sur une vérification (`mark_verified`) affiche « Aucune différence de texte avec la version actuelle. ».
+- Modifier le texte d'un fait confirmé (`update_fact`) le laisse confirmé : le serveur ne redemande pas de confirmation.
+- « Seulement après une réponse explicite du candidat » est une consigne donnée à l'agent dans la description de l'outil ; le serveur ne peut pas la vérifier.
+
+### Fichiers impactés
+
+| Fichier | Rôle |
+| --- | --- |
+| `packages/cv/src/data/schema.ts` | Schéma du document, statut calculé, `createBlankData` |
+| `packages/cv/src/data/operations.ts` | Les opérations et leur application (code pur) |
+| `packages/cv/src/data/text.ts` | `dataToText`, pour comparer deux révisions |
+| `apps/server/src/db/schema.ts`, `apps/server/drizzle/` | Tables `data_revisions` et `data_files` |
+| `apps/server/src/domain/data.ts` | Lire, appliquer, historique, restaurer |
+| `apps/server/src/domain/dataFiles.ts` | Photo et Sources : contrôle, stockage, lecture |
+| `apps/server/src/http/data.ts`, `app.ts` | Routes `/api/data/*`, limites de taille |
+| `apps/server/src/mcp/dataTools.ts`, `server.ts` | Outils MCP de la Data |
+| `apps/server/src/seed/data.ts`, `seed.ts` | Data fictive des comptes de démonstration |
+| `apps/web/src/features/data/*` | Pages Data, Informations et sources, Historique, vue téléphone |
+| `apps/web/src/components/Shell.tsx`, `apps/web/src/main.tsx` | Lien « Data » et adresses `/data` |
+| `apps/web/src/lib/api.ts`, `apps/web/src/i18n/fr.ts`, `en.ts` | Envoi de fichiers, textes |
+| `e2e/data.spec.ts` | Parcours de bout en bout |
+| `http/e06-produit-complet.http`, `http/e06-fixtures/` | Requêtes de l'API et fichiers fictifs |

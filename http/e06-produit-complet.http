@@ -63,3 +63,108 @@ GET {{baseUrl}}/cvs/00000000-0000-0000-0000-000000000000
 
 ### 11. Bibliothèque du compte jetable (vide). Les documents v2 se voient avec un CV créé via http/e02-coeur.http
 GET {{baseUrl}}/cvs
+
+###############################################################################
+# Bloc 1 : la Data (/api/data/*)
+# Jouer dans l’ordre, sur le même compte jetable. Les identifiants d’entrées et de faits sont fixés
+# par le lot 14 : pour tout rejouer, partir d’un compte neuf (changer @email en tête de fichier).
+# Les fichiers fictifs envoyés sont dans http/e06-fixtures/.
+###############################################################################
+
+### 12. Se connecter (inutile juste après la requête 1)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 13. Lire la Data → { data: { revision, document }, photo, sourceCount }
+# @name readData
+GET {{baseUrl}}/data
+
+### 14. Un lot avec chaque type d’opération, en une seule révision → 201
+# @name changes
+POST {{baseUrl}}/data/changes
+Content-Type: application/json
+
+{
+  "baseRevisionId": "{{readData.response.body.data.revision.id}}",
+  "idempotencyKey": "lot-demo-1",
+  "operations": [
+    { "op": "set_infos", "infos": { "name": "Léa Demo", "title": "Développeuse backend", "address": "Lyon", "links": [{ "label": "Site", "url": "https://exemple.fr" }] } },
+    { "op": "add_entry", "entry": { "id": "exp-norda", "section": "experience", "fields": { "title": "Développeuse backend", "org": "Norda Énergie", "start": "2023", "end": "2025" }, "facts": [
+      { "id": "fait-api", "type": "achievement", "text": "Conception d’une API de relevés", "sources": [{ "type": "cv", "label": "CV fictif" }] },
+      { "id": "fait-doublon", "type": "context", "text": "Fait saisi par erreur", "sources": [{ "type": "manual", "label": "Saisie" }] }
+    ] } },
+    { "op": "add_entry", "entry": { "id": "exp-doublon", "section": "experience", "fields": { "title": "Développeuse", "location": "Lyon" } } },
+    { "op": "add_entry", "entry": { "id": "exp-ancienne", "section": "experience", "fields": { "title": "Stage fictif" } } },
+    { "op": "update_entry", "entryId": "exp-norda", "fields": { "description": "Équipe relevés, données fictives." } },
+    { "op": "add_fact", "entryId": "exp-norda", "fact": { "id": "fait-k8s", "type": "skill", "text": "Kubernetes", "level": 3, "sources": [{ "type": "github", "label": "norda-infra" }] } },
+    { "op": "add_fact", "entryId": "exp-norda", "fact": { "id": "fait-recherche", "type": "context", "text": "Équipe de six personnes", "sources": [{ "type": "research", "label": "Recherche fictive", "ref": "https://exemple.fr/equipe" }] } },
+    { "op": "update_fact", "entryId": "exp-norda", "factId": "fait-api", "patch": { "text": "Conception de l’API de relevés", "level": 4 } },
+    { "op": "add_source", "entryId": "exp-norda", "factId": "fait-api", "source": { "type": "linkedin", "label": "Export fictif" } },
+    { "op": "confirm_fact", "entryId": "exp-norda", "factId": "fait-k8s" },
+    { "op": "remove_fact", "entryId": "exp-norda", "factId": "fait-doublon" },
+    { "op": "merge_entries", "targetId": "exp-norda", "sourceId": "exp-doublon" },
+    { "op": "remove_entry", "entryId": "exp-ancienne" },
+    { "op": "mark_verified", "entryId": "exp-norda" }
+  ]
+}
+
+### 15. Conflit : lot basé sur la révision d’avant → 409, error.reason = "staleData", data = révision courante
+POST {{baseUrl}}/data/changes
+Content-Type: application/json
+
+{ "baseRevisionId": "{{readData.response.body.data.revision.id}}", "operations": [{ "op": "mark_verified", "entryId": "exp-norda" }] }
+
+### 16. Entrée supprimée → 400, error.reason = "dataEntryNotFound", operationIndex = 0, rien n’est enregistré
+POST {{baseUrl}}/data/changes
+Content-Type: application/json
+
+{ "baseRevisionId": "{{changes.response.body.data.revision.id}}", "operations": [{ "op": "mark_verified", "entryId": "exp-ancienne" }] }
+
+### 17. Historique, de la plus récente à la plus ancienne
+GET {{baseUrl}}/data/revisions
+
+### 18. Une révision (ici la révision d’avant le lot)
+GET {{baseUrl}}/data/revisions/{{readData.response.body.data.revision.id}}
+
+### 19. Revenir à cette révision → 201, nouvelle révision « Retour à la révision 1 »
+POST {{baseUrl}}/data/revisions/{{readData.response.body.data.revision.id}}/restore
+Content-Type: application/json
+
+{ "baseRevisionId": "{{changes.response.body.data.revision.id}}" }
+
+### 20. Déposer la photo (PNG, JPEG ou WebP, 5 Mo au plus)
+PUT {{baseUrl}}/data/photo
+Content-Type: application/octet-stream
+
+< ./e06-fixtures/photo.png
+
+### 21. Relire la photo
+GET {{baseUrl}}/data/photo
+
+### 22. Supprimer la photo → 204
+DELETE {{baseUrl}}/data/photo
+
+### 23. Déposer une source (PNG, JPEG, WebP, PDF ou ZIP, 20 Mo au plus) → 201
+# @name source
+POST {{baseUrl}}/data/sources
+Content-Type: application/octet-stream
+X-File-Name: export-fictif.zip
+
+< ./e06-fixtures/export-fictif.zip
+
+### 24. Lister les sources
+GET {{baseUrl}}/data/sources
+
+### 25. Télécharger la source (ne la marque pas comme lue)
+GET {{baseUrl}}/data/sources/{{source.response.body.file.id}}
+
+### 26. Supprimer la source → 204
+DELETE {{baseUrl}}/data/sources/{{source.response.body.file.id}}
+
+### 27. Type refusé → 400, error.reason = "fileTypeNotAllowed"
+PUT {{baseUrl}}/data/photo
+Content-Type: application/octet-stream
+
+ceci n’est pas une image
