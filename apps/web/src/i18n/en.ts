@@ -321,6 +321,117 @@ export const en: Messages = {
       edit: 'Edit the offer'
     }
   },
+  data: {
+    title: 'Data',
+    intro: 'Your whole background, each fact with its evidence. The agent draws on it for every CV and only reuses what is confirmed.',
+    untitled: 'Untitled',
+    period: '{start} to {end}',
+    level: '{level}/5',
+    nav: {
+      label: 'Sections',
+      infos: 'Details and sources',
+      informations: 'Details',
+      sources: 'Sources',
+      files: { one: '{count} file', other: '{count} files' },
+      toVerify: 'To check · {count}',
+      history: 'History'
+    },
+    sections: {
+      profile: 'Profile',
+      experience: 'Experience',
+      skill: 'Skills',
+      soft_skill: 'Soft skills',
+      project: 'Projects',
+      education: 'Education and certifications',
+      language: 'Languages',
+      interest: 'Interests',
+      reference: 'References'
+    },
+    add: {
+      profile: 'Add a profile',
+      experience: 'Add an experience',
+      skill: 'Add a skill',
+      soft_skill: 'Add a soft skill',
+      project: 'Add a project',
+      education: 'Add education',
+      language: 'Add a language',
+      interest: 'Add an interest',
+      reference: 'Add a reference'
+    },
+    fields: {
+      title: 'Title',
+      org: 'Organisation',
+      location: 'Location',
+      start: 'Start',
+      end: 'End',
+      url: 'Link',
+      description: 'Description',
+      factType: 'Fact type',
+      factText: 'Fact text',
+      level: 'Level (optional)',
+      noLevel: 'Not set'
+    },
+    factType: { achievement: 'Achievement', skill: 'Skill', context: 'Context' },
+    sourceType: { cv: 'CV', linkedin: 'LinkedIn', github: 'GitHub', chat: 'Chat', manual: 'Typed', research: 'Research', file: 'File' },
+    source: { manualLabel: 'Typed in flowcv' },
+    status: { confirmed: 'Confirmed', to_verify: 'To check' },
+    entry: {
+      verified: 'Checked on {date}',
+      neverVerified: 'Never checked',
+      facts: { one: '{count} fact', other: '{count} facts' },
+      toVerify: '{count} to check',
+      edit: 'Edit',
+      editOf: 'Edit: {name}',
+      verify: 'Mark as checked',
+      verifyOf: 'Mark as checked: {name}',
+      deleteOf: 'Delete: {name}',
+      addFact: 'Add a fact',
+      addFactTo: 'Add a fact: {name}'
+    },
+    fact: {
+      confirm: 'Confirm',
+      confirmOf: 'Confirm: {text}',
+      remove: 'Remove',
+      removeOf: 'Remove: {text}',
+      editOf: 'Edit fact: {text}',
+      deleteOf: 'Delete fact: {text}'
+    },
+    review: { title: 'To check' },
+    empty: {
+      section: 'No entry yet',
+      review: 'Nothing to check for now',
+      add: 'Add'
+    },
+    dialog: {
+      editEntry: 'Edit entry',
+      addFact: 'Add a fact',
+      editFact: 'Edit fact',
+      kept: 'Your input is still here: check it, then save again.',
+      removeEntry: 'Delete “{name}”?',
+      removeEntryBody: 'The entry and its facts will be removed from the Data. History lets you go back.',
+      removeFact: 'Delete this fact?'
+    },
+    toast: {
+      entryAdded: 'Entry added',
+      entrySaved: 'Entry saved',
+      entryVerified: 'Entry marked as checked',
+      entryRemoved: 'Entry deleted',
+      factAdded: 'Fact added',
+      factSaved: 'Fact saved',
+      factConfirmed: 'Fact confirmed',
+      factRemoved: 'Fact removed',
+      failed: 'Change not saved'
+    },
+    phone: {
+      toVerify: { one: '{count} fact to check', other: '{count} facts to check' },
+      see: 'View',
+      drop: 'Add a source',
+      dropHint: 'LinkedIn export, CV, screenshots. The agent will read them next session.'
+    },
+    history: {
+      link: 'History · revision {number}'
+    }
+  },
   history: {
     back: 'Back to the editor',
     title: 'History',

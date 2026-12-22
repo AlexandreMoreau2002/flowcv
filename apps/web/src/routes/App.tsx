@@ -1,5 +1,6 @@
 import { CvPage } from '../features/cv/CvPage'
 import { AuthPage } from '../features/auth/AuthPage'
+import { DataPage } from '../features/data/DataPage'
 import { Navigate, Route, Routes } from 'react-router'
 import { HistoryPage } from '../features/history/HistoryPage'
 import { LibraryPage } from '../features/library/LibraryPage'
@@ -18,6 +19,8 @@ export function App() {
       <Route path="/reinitialiser" element={<ResetPasswordPage />} />
       <Route path="/bibliotheque" element={<RequireSession><LibraryPage /></RequireSession>} />
       <Route path="/compte" element={<RequireSession><AccountPage /></RequireSession>} />
+      <Route path="/data" element={<RequireSession><DataPage /></RequireSession>} />
+      <Route path="/data/:section" element={<RequireSession><DataPage /></RequireSession>} />
       <Route path="/cv/:id" element={<RequireSession><CvPage /></RequireSession>} />
       <Route path="/cv/:id/historique" element={<RequireSession><HistoryPage /></RequireSession>} />
       <Route path="/cv/:id/revisions/:revisionId" element={<RequireSession><RevisionPage /></RequireSession>} />

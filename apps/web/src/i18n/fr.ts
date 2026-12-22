@@ -345,6 +345,117 @@ export const fr = {
       edit: 'Modifier l’offre'
     }
   },
+  data: {
+    title: 'Data',
+    intro: 'Tout ton parcours, chaque fait avec sa preuve. L’agent y pioche pour chaque CV et n’y reprend que ce qui est confirmé.',
+    untitled: 'Sans intitulé',
+    period: '{start} à {end}',
+    level: '{level}/5',
+    nav: {
+      label: 'Rubriques',
+      infos: 'Informations et sources',
+      informations: 'Informations',
+      sources: 'Sources',
+      files: { one: '{count} fichier', other: '{count} fichiers' },
+      toVerify: 'À vérifier · {count}',
+      history: 'Historique'
+    },
+    sections: {
+      profile: 'Profil',
+      experience: 'Expériences',
+      skill: 'Compétences',
+      soft_skill: 'Soft skills',
+      project: 'Projets',
+      education: 'Formations et certifications',
+      language: 'Langues',
+      interest: 'Centres d’intérêt',
+      reference: 'Références'
+    },
+    add: {
+      profile: 'Ajouter un profil',
+      experience: 'Ajouter une expérience',
+      skill: 'Ajouter une compétence',
+      soft_skill: 'Ajouter un soft skill',
+      project: 'Ajouter un projet',
+      education: 'Ajouter une formation',
+      language: 'Ajouter une langue',
+      interest: 'Ajouter un centre d’intérêt',
+      reference: 'Ajouter une référence'
+    },
+    fields: {
+      title: 'Intitulé',
+      org: 'Organisation',
+      location: 'Lieu',
+      start: 'Début',
+      end: 'Fin',
+      url: 'Lien',
+      description: 'Description',
+      factType: 'Type de fait',
+      factText: 'Texte du fait',
+      level: 'Niveau (facultatif)',
+      noLevel: 'Non précisé'
+    },
+    factType: { achievement: 'Réalisation', skill: 'Compétence', context: 'Contexte' },
+    sourceType: { cv: 'CV', linkedin: 'LinkedIn', github: 'GitHub', chat: 'Chat', manual: 'Saisie', research: 'Recherche', file: 'Fichier' },
+    source: { manualLabel: 'Saisie dans flowcv' },
+    status: { confirmed: 'Confirmé', to_verify: 'À vérifier' },
+    entry: {
+      verified: 'Vérifiée le {date}',
+      neverVerified: 'Jamais vérifiée',
+      facts: { one: '{count} fait', other: '{count} faits' },
+      toVerify: 'dont {count} à vérifier',
+      edit: 'Modifier',
+      editOf: 'Modifier : {name}',
+      verify: 'Marquer comme vérifiée',
+      verifyOf: 'Marquer comme vérifiée : {name}',
+      deleteOf: 'Supprimer : {name}',
+      addFact: 'Ajouter un fait',
+      addFactTo: 'Ajouter un fait : {name}'
+    },
+    fact: {
+      confirm: 'Confirmer',
+      confirmOf: 'Confirmer : {text}',
+      remove: 'Retirer',
+      removeOf: 'Retirer : {text}',
+      editOf: 'Modifier le fait : {text}',
+      deleteOf: 'Supprimer le fait : {text}'
+    },
+    review: { title: 'À vérifier' },
+    empty: {
+      section: 'Aucune entrée pour l’instant',
+      review: 'Rien à vérifier pour l’instant',
+      add: 'Ajouter'
+    },
+    dialog: {
+      editEntry: 'Modifier l’entrée',
+      addFact: 'Ajouter un fait',
+      editFact: 'Modifier le fait',
+      kept: 'Ta saisie est conservée : vérifie puis enregistre à nouveau.',
+      removeEntry: 'Supprimer « {name} » ?',
+      removeEntryBody: 'L’entrée et ses faits seront retirés de la Data. L’historique permet de revenir en arrière.',
+      removeFact: 'Supprimer ce fait ?'
+    },
+    toast: {
+      entryAdded: 'Entrée ajoutée',
+      entrySaved: 'Entrée enregistrée',
+      entryVerified: 'Entrée marquée comme vérifiée',
+      entryRemoved: 'Entrée supprimée',
+      factAdded: 'Fait ajouté',
+      factSaved: 'Fait enregistré',
+      factConfirmed: 'Fait confirmé',
+      factRemoved: 'Fait retiré',
+      failed: 'Modification non enregistrée'
+    },
+    phone: {
+      toVerify: { one: '{count} fait à vérifier', other: '{count} faits à vérifier' },
+      see: 'Voir',
+      drop: 'Déposer une source',
+      dropHint: 'Export LinkedIn, CV, captures. L’agent les lira à la prochaine session.'
+    },
+    history: {
+      link: 'Historique · révision {number}'
+    }
+  },
   history: {
     back: 'Retour à l’éditeur',
     title: 'Historique',
