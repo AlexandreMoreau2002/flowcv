@@ -422,6 +422,48 @@ export const en: Messages = {
       factRemoved: 'Fact removed',
       failed: 'Change not saved'
     },
+    infos: {
+      name: 'Name',
+      title: 'Target title',
+      email: 'Email address',
+      phone: 'Phone',
+      address: 'Address',
+      links: 'Links',
+      linkLabel: 'Label of link {number}',
+      linkUrl: 'Address of link {number}',
+      removeLink: 'Remove link {number}',
+      addLink: 'Add a link',
+      saved: 'Details saved'
+    },
+    photo: {
+      title: 'Photo',
+      alt: 'Your photo',
+      help: 'Only shown by templates that include a photo. JPG, PNG or WebP, 5 MB at most.',
+      add: 'Add a photo',
+      replace: 'Replace photo',
+      delete: 'Delete',
+      sending: 'Sending photo',
+      saved: 'Photo saved',
+      removed: 'Photo deleted',
+      confirmDelete: 'Delete the photo?',
+      confirmDeleteBody: 'The file will be erased. Data history does not restore it.'
+    },
+    sources: {
+      intro: 'Drop your files here, even from your phone. The agent reads them and fills in the Data. They stay private.',
+      examples: 'LinkedIn export (ZIP), PDF CV, screenshots',
+      help: 'Images, PDF or ZIP · 20 MB at most per file',
+      choose: 'Choose files',
+      sending: { one: 'Sending {count} file', other: 'Sending {count} files' },
+      sent: { one: '{count} file added', other: '{count} files added' },
+      refused: '{name}: {message}',
+      empty: 'No file yet',
+      added: 'added on {date}',
+      read: 'Read by the agent on {date}',
+      unread: 'Not read yet',
+      deleteOf: 'Delete: {name}',
+      confirmDelete: 'Delete this file?',
+      removed: 'File deleted'
+    },
     phone: {
       toVerify: { one: '{count} fact to check', other: '{count} facts to check' },
       see: 'View',

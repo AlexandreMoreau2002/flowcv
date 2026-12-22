@@ -446,6 +446,48 @@ export const fr = {
       factRemoved: 'Fait retiré',
       failed: 'Modification non enregistrée'
     },
+    infos: {
+      name: 'Nom',
+      title: 'Titre visé',
+      email: 'Adresse e-mail',
+      phone: 'Téléphone',
+      address: 'Adresse',
+      links: 'Liens',
+      linkLabel: 'Libellé du lien {number}',
+      linkUrl: 'Adresse du lien {number}',
+      removeLink: 'Retirer le lien {number}',
+      addLink: 'Ajouter un lien',
+      saved: 'Informations enregistrées'
+    },
+    photo: {
+      title: 'Photo',
+      alt: 'Ta photo',
+      help: 'Affichée seulement par les templates qui prévoient une photo. JPG, PNG ou WebP, 5 Mo au plus.',
+      add: 'Ajouter une photo',
+      replace: 'Remplacer la photo',
+      delete: 'Supprimer',
+      sending: 'Envoi de la photo',
+      saved: 'Photo enregistrée',
+      removed: 'Photo supprimée',
+      confirmDelete: 'Supprimer la photo ?',
+      confirmDeleteBody: 'Le fichier sera effacé. L’historique de la Data ne le restaure pas.'
+    },
+    sources: {
+      intro: 'Dépose tes fichiers ici, même depuis le téléphone. L’agent les lit et remplit la Data. Ils restent privés.',
+      examples: 'Export LinkedIn (ZIP), CV en PDF, captures',
+      help: 'Images, PDF ou ZIP · 20 Mo au plus par fichier',
+      choose: 'Choisir des fichiers',
+      sending: { one: 'Envoi de {count} fichier', other: 'Envoi de {count} fichiers' },
+      sent: { one: '{count} fichier déposé', other: '{count} fichiers déposés' },
+      refused: '{name} : {message}',
+      empty: 'Aucun fichier déposé',
+      added: 'déposé le {date}',
+      read: 'Lu par l’agent le {date}',
+      unread: 'Pas encore lu',
+      deleteOf: 'Supprimer : {name}',
+      confirmDelete: 'Supprimer ce fichier ?',
+      removed: 'Fichier supprimé'
+    },
     phone: {
       toVerify: { one: '{count} fait à vérifier', other: '{count} faits à vérifier' },
       see: 'Voir',
