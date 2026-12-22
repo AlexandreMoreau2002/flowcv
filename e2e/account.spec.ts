@@ -94,3 +94,16 @@ test('double-clicking login sends one request', async ({ page }) => {
   await expect(page).toHaveURL(/bibliotheque/)
   expect(requests).toBe(1)
 })
+
+test('on a phone the header gives access to the Data', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await createAccount(page)
+  const data = page.getByRole('link', { name: 'Data', exact: true })
+
+  await expect(data).toBeVisible()
+  await data.click()
+
+  await expect(page).toHaveURL(/\/data$/)
+  await expect(page.getByRole('heading', { name: 'Data', level: 1 })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})

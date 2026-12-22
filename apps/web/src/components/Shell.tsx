@@ -17,6 +17,14 @@ function LogoutIcon() {
   )
 }
 
+function CardsIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <path d="M4 9h13v11H4zM7 9V5h13v11h-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 export function Shell({ children, user }: { children: React.ReactNode; user: User }) {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -36,10 +44,14 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
         </Link>
         <nav className="nav">
           <Link aria-current={inLibrary ? 'page' : undefined} className={inLibrary ? 'on' : undefined} to="/bibliotheque">{t('nav.library')}</Link>
+          <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/data">{t('nav.data')}</NavLink>
           <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">{t('nav.account')}</NavLink>
         </nav>
         <span className="grow" />
         <span className="top-user">{user.name ?? user.email}</span>
+        <NavLink aria-label={t('nav.data')} className="top-data" to="/data">
+          <CardsIcon />
+        </NavLink>
         <button className="btn ghost logout" onClick={logout} type="button">
           <LogoutIcon />
           {t('nav.logout')}
