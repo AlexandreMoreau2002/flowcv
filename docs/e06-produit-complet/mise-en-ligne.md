@@ -1,6 +1,6 @@
 # Mise en ligne des blocs 0 et 1
 
-Préparée le 22 décembre 2026, **pas encore exécutée**. À faire sur feu vert d'Alexandre, après lecture du document d'exploitation du VPS.
+**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. La procédure reste valable pour les prochaines versions.
 
 ## Ce qui change en production
 
@@ -26,11 +26,24 @@ Le script construit l'app sur le Mac, envoie la version puis déclenche Dokploy 
 
 ## Après
 
-- [ ] `/api/me` et `/mcp` répondent 401 sans session ni jeton.
-- [ ] Connexion, puis ouverture d'un CV existant et export PDF.
-- [ ] `/data` s'ouvre, un fait s'ajoute.
-- [ ] Une photo de 3 à 5 Mo est acceptée (contrôle de la limite nginx).
-- [ ] Bascule en anglais, puis retour en français.
-- [ ] `get_data` répond depuis un agent.
-- [ ] Le lendemain, l'archive `files` de la sauvegarde contient la photo.
-- [ ] Documentation du VPS et page Notion mises à jour avec la nouvelle version.
+Contrôlé le 23 décembre 2026 :
+
+- [x] `/api/me`, `/api/data` et `/mcp` répondent 401 sans session ni jeton.
+- [x] Migrations appliquées, base intègre, les 5 révisions existantes se relisent au format 2.
+- [x] nginx laisse passer 5 Mo et refuse 22,5 Mo (413).
+- [x] Dans le conteneur de production, sur une base jetable : connexion, export PDF, photo de 4 Mo, bascule anglais puis français, `get_data` avec un jeton agent.
+- [x] `list_cvs` répond depuis l'agent déjà connecté.
+
+Reste à voir :
+
+- [ ] Ouvrir l'app avec son vrai compte, sur téléphone et sur ordinateur.
+- [ ] Après le premier dépôt de fichier, l'archive `files` de la sauvegarde nocturne contient bien ce fichier.
+
+## Revenir en arrière
+
+La version 1.1.0 ne sait pas relire les CV au format 2 : il faut remettre l'ancienne base **et** l'ancienne version. Tout ce qui a été saisi depuis serait perdu. Sur le VPS :
+
+- `~/flowcv-avant-v1.2.0/` : base, PDF et numéro de version d'avant le déploiement.
+- Images Docker `flowcv-server:v1.1.0` et `flowcv-web:v1.1.0`.
+
+À supprimer quand la version 1.2.0 aura fait ses preuves.
