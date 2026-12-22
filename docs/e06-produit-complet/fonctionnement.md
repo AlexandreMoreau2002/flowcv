@@ -268,7 +268,7 @@ Le corps d'une requête `/mcp` est limité à 8 Mo (assez pour une photo de 5 Mo
 | `apps/server/src/mcp/dataTools.ts`, `server.ts` | Outils MCP de la Data |
 | `apps/server/src/seed/data.ts`, `seed.ts` | Data fictive des comptes de démonstration |
 | `apps/web/src/features/data/*` | Pages Data, Informations et sources, Historique, vue téléphone |
-| `apps/web/src/components/Shell.tsx`, `apps/web/src/main.tsx` | Lien « Data » et adresses `/data` |
+| `apps/web/src/components/Shell.tsx`, `apps/web/src/routes/App.tsx` | Lien « Data » et adresses `/data` |
 | `apps/web/src/lib/api.ts`, `apps/web/src/i18n/fr.ts`, `en.ts` | Envoi de fichiers, textes |
 | `e2e/data.spec.ts` | Parcours de bout en bout |
 | `http/e06-produit-complet.http`, `http/e06-fixtures/` | Requêtes de l'API et fichiers fictifs |
