@@ -32,3 +32,9 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return body as T
 }
+
+export async function upload<T>(path: string, file: Blob, init: { method?: 'POST' | 'PUT'; name?: string } = {}): Promise<T> {
+  const headers: Record<string, string> = { 'content-type': 'application/octet-stream' }
+  if (init.name) headers['x-file-name'] = encodeURIComponent(init.name)
+  return api<T>(path, { method: init.method ?? 'POST', body: file, headers })
+}
