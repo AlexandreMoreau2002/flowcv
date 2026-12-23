@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { callMcp, createAccount, mcpHeaders } from './helpers'
+import { agentToken, callMcp, createAccount, mcpHeaders } from './helpers'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
@@ -9,16 +9,6 @@ const githubFact = { type: 'achievement', text: 'Automatisation des déploiement
 const experience = (facts: unknown[] = []) => ({ op: 'add_entry', entry: { section: 'experience', fields: { title: 'Développeuse backend', org: 'Norda Énergie' }, facts } })
 
 type DataRead = { revision: { id: string; number: number }; entries: { facts: { status: string }[] }[] }
-
-async function agentToken(page: Page) {
-  await page.goto('/compte')
-  await page.getByRole('button', { name: 'Créer un accès' }).click()
-  await page.getByRole('button', { name: 'Créer l’accès' }).click()
-  const token = await page.getByRole('dialog', { name: 'Branche Claude Code à flowcv' }).locator('.setup-token code').textContent()
-  expect(token).toMatch(/^fcv_/)
-  await page.getByRole('button', { name: 'C’est fait' }).click()
-  return token ?? ''
-}
 
 const readData = (request: APIRequestContext, token: string) => callMcp(request, token, 1, 'get_data') as Promise<DataRead>
 

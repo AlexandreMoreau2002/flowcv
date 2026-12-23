@@ -66,3 +66,13 @@ export async function duplicateWithOffer(page: Page, source: string, offer: { co
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: `${offer.role} · ${offer.company}` })).toBeVisible()
 }
+
+export async function agentToken(page: Page) {
+  await page.goto('/compte')
+  await page.getByRole('button', { name: 'Créer un accès' }).click()
+  await page.getByRole('button', { name: 'Créer l’accès' }).click()
+  const token = await page.getByRole('dialog', { name: 'Branche Claude Code à flowcv' }).locator('.setup-token code').textContent()
+  expect(token).toMatch(/^fcv_/)
+  await page.getByRole('button', { name: 'C’est fait' }).click()
+  return token ?? ''
+}
