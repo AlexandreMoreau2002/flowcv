@@ -136,7 +136,8 @@ export const fr = {
       variant: 'Variante',
       offer: 'Offre · {detail}',
       pastedText: 'texte collé',
-      noOffer: 'Aucune offre'
+      noOffer: 'Aucune offre',
+      notAdapted: 'Pas encore adapté'
     },
     empty: {
       none: 'Aucun CV pour l’instant.',

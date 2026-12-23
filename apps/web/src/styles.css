@@ -314,6 +314,14 @@ textarea.in.tall { min-height: 180px; }
 .banner p { flex: 1 1 240px; margin: 0; }
 .sk-block { height: 120px; border-radius: 14px; background: var(--skel); animation: breathe 1.6s ease-in-out infinite alternate; }
 @media (max-width: 980px) { .ed { grid-template-columns: minmax(0, 1fr); } .panel { position: static; max-height: none; border-right: 0; } }
+/* Desktop: the editor fills the window, only the panel and the preview scroll. */
+@media (min-width: 981px) {
+  #root:has(.editor) { display: flex; flex-direction: column; height: 100dvh; }
+  .editor { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .ed { flex: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  .ed .panel { position: static; max-height: none; }
+  .ed .stage { overflow: auto; }
+}
 .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sf); border: 1px solid var(--line); }
 .seg button { flex: 1; min-height: 36px; padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: var(--mut); font-size: 14px; }
 .seg button.on { background: var(--sf2); color: var(--ink); font-weight: 500; box-shadow: var(--sh1), inset 0 0 0 1px var(--line); }

@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router'
 import type { CvSummary } from '../../lib/types'
 import { useToast } from '../../components/Toast'
 import { errorMessage } from '../../lib/errors'
+import { isNotAdapted } from '../../lib/cvStatus'
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
@@ -83,6 +84,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
               : formatDate(revision.createdAt, 'short')}
           </span>
         </div>
+        {isNotAdapted(saved) && <span className="chip warn">{t('library.card.notAdapted')}</span>}
         <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> {t('editor.history')}</button>
         <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name={dirty || save.isPending ? 'save' : 'check'} size={16} /> {save.isPending ? t('editor.saving') : dirty ? t('common.save') : t('editor.saved')}</button>
         <button className="btn sm pri" onClick={() => setExporting(true)} type="button"><Icon name="dl" size={16} /> {t('editor.pdf')}</button>

@@ -75,3 +75,18 @@ test('l’onglet Offre tient sur un téléphone, en anglais', async ({ page, req
   await expect(page.getByLabel('Requirement 1', { exact: true })).toHaveValue('Python')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('une variante pas encore composée est signalée, dans la bibliothèque et dans l’éditeur', async ({ page, request }) => {
+  const { token, cvId } = await prepare(page, request)
+  const flag = page.getByText('Pas encore adapté')
+  await page.goto('/bibliotheque')
+  await expect(flag).toHaveCount(1)
+  await page.goto(`/cv/${cvId}`)
+  await expect(flag).toBeVisible()
+
+  const cv = await callMcp(request, token, 6, 'get_cv', { cvId }) as Read
+  await callMcp(request, token, 7, 'save_revision', { cvId, baseRevisionId: cv.revision.id, label: 'Variante adaptée', document: { ...cv.document, sections: section(['python']) } })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Backend · Norda Énergie' })).toBeVisible()
+  await expect(flag).toHaveCount(0)
+})

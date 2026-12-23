@@ -121,3 +121,15 @@ test('leaving with unsaved changes asks first', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Rester' }).click()
   await expect(page.getByLabel('Nom', { exact: true })).toHaveValue('Brouillon')
 })
+
+test('on desktop the page never scrolls, the panel and the preview do', async ({ page }) => {
+  const cvUrl = await accountWithBaseCv(page)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(cvUrl)
+  await expect.poll(() => page.locator('.ed .stage').evaluate((stage) => stage.scrollHeight > stage.clientHeight)).toBe(true)
+  for (const tab of ['Contenu', 'Mise en page', 'Offre']) {
+    await page.getByRole('tab', { name: tab }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  }
+  expect(await page.locator('.edtop').evaluate((bar) => bar.getBoundingClientRect().bottom)).toBeLessThan(200)
+})

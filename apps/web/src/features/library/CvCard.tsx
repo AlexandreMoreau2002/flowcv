@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import type { CvSummary } from '../../lib/types'
+import { isNotAdapted } from '../../lib/cvStatus'
 import { useI18n } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
 
@@ -20,6 +21,7 @@ export function CvCard({ cv, onAction }: Props) {
         {cv.kind === 'base'
           ? <span className="chip">{t('library.card.base')}</span>
           : <span className="chip plain">{t('library.card.variant')}</span>}
+        {isNotAdapted(cv) && <span className="chip warn">{t('library.card.notAdapted')}</span>}
       </div>
       <h3>{cv.title}</h3>
       <p className="mut meta">{formatDate(revision.createdAt, 'short')}</p>

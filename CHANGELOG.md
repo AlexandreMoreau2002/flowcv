@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v1.5.0 · à mettre en ligne
+
+Fin de la passe 6.
+
+- Bibliothèque et éditeur : une variante liée à une offre mais jamais modifiée affiche « Pas encore adapté ».
+- Éditeur sur ordinateur : la page ne défile plus, seuls le panneau de gauche et l'aperçu défilent.
+
 ## v1.4.1 · 23 décembre 2026
 
 Retours du deuxième test réel.

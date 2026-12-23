@@ -114,7 +114,8 @@ export const en: Messages = {
       variant: 'Variant',
       offer: 'Offer · {detail}',
       pastedText: 'pasted text',
-      noOffer: 'No offer'
+      noOffer: 'No offer',
+      notAdapted: 'Not adapted yet'
     },
     empty: {
       none: 'No CV yet.',
