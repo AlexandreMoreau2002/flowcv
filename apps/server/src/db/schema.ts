@@ -73,6 +73,7 @@ export const applications = sqliteTable('applications', {
   role: text('role'),
   link: text('link'),
   text: text('text').notNull(),
+  details: text('details'),
   createdAt: text('created_at').notNull()
 })
 

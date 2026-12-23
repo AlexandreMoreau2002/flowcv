@@ -4,7 +4,7 @@ import type { AuthUser } from './auth'
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import type { AppDatabase } from '../db/database'
-import { createBlankDocument, parseCvDocument } from '@flowcv/cv'
+import { createBlankDocument, parseApplicationDetails, parseCvDocument } from '@flowcv/cv'
 import { applications, cvs, exports, revisions } from '../db/schema'
 
 type ApplicationInput = {
@@ -62,7 +62,8 @@ function toCvDto(db: AppDatabase, cv: typeof cvs.$inferSelect, revisionId = cv.c
       role: application.role,
       link: application.link,
       text: application.text,
-      createdAt: application.createdAt
+      createdAt: application.createdAt,
+      ...parseApplicationDetails(application.details)
     } : null
   }
 }
