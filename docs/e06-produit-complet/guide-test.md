@@ -206,3 +206,54 @@
 - [ ] Un fait à vérifier est refusé.
 - [ ] Les exigences corrigées sont gardées.
 - [ ] L'onglet Offre est lisible sur téléphone, en anglais et en sombre.
+
+## Bloc 3 · Retour visuel et notes ATS
+
+### Prérequis
+
+- Les mêmes que le bloc 2. Reconnecte l'agent : l'outil `check_revision` est nouveau.
+- Une offre **fictive** avec un choix, par exemple : « Norda Énergie. Indispensable : Python. Au moins une compétence parmi Docker et Kubernetes. Apprécié : Rust. »
+- Dans la Data : deux faits confirmés qui nomment Python et Docker, rien sur Kubernetes ni Rust.
+
+### Scénario 19 · L'agent corrige avec les notes
+
+1. Demande une candidature. L'agent met Docker et Kubernetes dans un même groupe, avec un minimum de 1.
+2. Il enregistre, lit `check`, corrige, puis appelle `check_revision` avant l'export.
+3. Au rendu, il donne les deux notes. Python et Docker dans le CV : correspondance **86** (3 + 3 sur 7). Rust est annoncé sans preuve et n'est pas dans le CV.
+
+### Scénario 20 · L'onglet Contrôle
+
+1. Ouvre la variante : deux pastilles en haut. Clique sur l'une, l'onglet « Contrôle » s'ouvre.
+2. Vérifie les pages, le remplissage, « Voir le texte lu dans le PDF », puis chaque point avec sa correction.
+3. Modifie une ligne sans enregistrer : l'onglet dit que les notes portent sur la version enregistrée.
+
+### Scénario 21 · Une note qui suit les exigences et la Data
+
+1. Onglet « Offre » : retire Rust, enregistre. La correspondance passe à **100**.
+2. Demande « au moins 2 » dans le groupe, enregistre : **67**.
+3. Dans la Data, supprime le fait Docker, puis rouvre le CV : la note baisse et Docker devient « Sans preuve », écrit dans le CV sans fait confirmé.
+
+### Scénario 22 · Historique et comparaison
+
+1. Une révision jamais contrôlée propose « Contrôler ». Clique : ses pastilles apparaissent.
+2. Coche deux révisions : « Notes ATS » montre « avant → après » et les points qui changent.
+3. Ouvre le lien d'une révision (page de révision) : le détail est au-dessus de l'aperçu.
+
+### Cas limites
+
+- CV sans offre : la lisibilité seule, avec une phrase qui explique pourquoi.
+- CV vide : lisibilité basse, « Le CV n'a aucun contenu visible ».
+- Deux colonnes : si les lignes se mélangent, le point « Ordre de lecture » le dit.
+- Supprimer un membre d'un groupe : le nombre demandé redescend au nombre restant.
+- Téléphone (375 × 812) : les pastilles passent sous le titre, rien ne déborde.
+- Anglais : tout est traduit, sauf les noms d'exigences et les faits.
+
+### Checklist finale
+
+- [ ] Les deux notes sont les mêmes dans l'app et chez l'agent.
+- [ ] Une exigence sans fait confirmé ne compte jamais.
+- [ ] Un groupe « N parmi M » ne pénalise pas au-delà de N.
+- [ ] La note change après une correction des exigences ou de la Data.
+- [ ] L'agent n'écarte aucune offre à cause d'une note.
+- [ ] Aucun numéro de révision ni nom d'agent à l'écran.
+- [ ] `npm run check` passe.

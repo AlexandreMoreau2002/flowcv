@@ -6,6 +6,11 @@ Fin de la passe 6.
 
 - Bibliothèque et éditeur : une variante liée à une offre mais jamais modifiée affiche « Pas encore adapté ».
 - Éditeur sur ordinateur : la page ne défile plus, seuls le panneau de gauche et l'aperçu défilent.
+- Deux notes ATS sur 100, calculées par le serveur sur le vrai PDF : lisibilité et correspondance avec l'offre, avec une correction proposée par point. Une exigence ne compte que si elle est visible dans le CV et prouvée par un fait confirmé.
+- Les notes s'affichent dans l'éditeur (onglet « Contrôle »), l'historique, la comparaison et la page de révision. La correspondance se recalcule quand les exigences ou la Data changent.
+- Exigences « N parmi M » : plusieurs exigences peuvent former un groupe avec un nombre minimum, modifiable dans l'onglet « Offre ».
+- Agent : nouvel outil `check_revision`, contrôle joint à `save_revision` et `edit_cv`. Reconnecter flowcv pour le voir.
+- Skill : corriger avec les notes avant le rendu, sans jamais les gonfler ni écarter une offre à cause d'elles.
 
 ## v1.4.1 · 23 décembre 2026
 

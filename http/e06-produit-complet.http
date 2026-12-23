@@ -316,3 +316,31 @@ Accept: application/json, text/event-stream
     }
   } }
 }
+###############################################################################
+# Bloc 3 : notes ATS
+# Le CV est celui de la requête 28, avec l’offre de la requête 30.
+###############################################################################
+
+### 41. Contrôle d'une révision : pages, remplissage, texte, lisibilité et correspondance (null sans exigences)
+GET {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/revisions/{{offerCv.response.body.cv.revision.id}}/check
+
+### 42. Notes de chaque révision : scores = null si elle n'a jamais été contrôlée
+GET {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/revisions
+
+### 43. Exigences avec un groupe « 1 parmi 2 » (le CV doit avoir une offre liée). Relancer la 41 : la note suit
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
+Content-Type: application/json
+
+{
+  "requirements": [
+    { "name": "Python", "variants": [], "importance": "required" },
+    { "name": "Docker", "variants": [], "importance": "required", "group": { "name": "Compétences clés", "min": 1 } },
+    { "name": "Kubernetes", "variants": ["K8s"], "importance": "required", "group": { "name": "Compétences clés", "min": 1 } }
+  ]
+}
+
+### 44. Groupe impossible (3 demandées sur 1) → 400, error.reason = "invalidInput"
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
+Content-Type: application/json
+
+{ "requirements": [{ "name": "Docker", "variants": [], "importance": "required", "group": { "name": "Compétences clés", "min": 3 } }] }

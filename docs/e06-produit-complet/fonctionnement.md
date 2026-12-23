@@ -363,7 +363,7 @@ Le branchement depuis une session cloud est décrit dans [agents-cloud.md](agent
 - Le serveur contrôle les faits cités, pas la façon dont la phrase est tournée. Relis chaque CV avant de l'envoyer.
 - Un élément sans fait lié est accepté, mais signalé à l'agent dans `itemsWithoutFacts`.
 - Suivre `get_guide` et rapporter honnêtement les avis sont des consignes : le serveur ne peut pas les vérifier.
-- Pas encore de note ATS (bloc 3) ni de choix de template (bloc 4) : le CV de base sert de modèle.
+- Pas encore de choix de template (bloc 4) : le CV de base sert de modèle.
 
 ### Fichiers impactés
 
@@ -380,3 +380,103 @@ Le branchement depuis une session cloud est décrit dans [agents-cloud.md](agent
 | `apps/web/src/features/editor/RequirementsCard.tsx`, `ResearchCard.tsx`, `OfferPanel.tsx` | Onglet Offre |
 | `deploy/Dockerfile.server`, `scripts/deploy-prod.sh` | Le skill dans l'image de production |
 | `e2e/application.spec.ts` | Parcours de bout en bout |
+
+## Bloc 3 · Retour visuel et notes ATS
+
+Chaque révision reçoit un contrôle : nombre de pages, remplissage, texte lu dans le PDF, et deux notes sur 100. L'agent s'en sert pour corriger avant de rendre le CV, et tu les vois dans l'app.
+
+### Comme si tu avais 8 ans
+
+Avant de donner ta carte de joueur au club, tu la montres à deux personnes.
+
+La première porte des lunettes bizarres : elle lit la carte comme une machine. Elle te dit « je n'arrive pas à lire ton numéro » ou « tes deux colonnes se mélangent ». C'est la **lisibilité**.
+
+La seconde tient l'affiche du club et ton classeur de médailles. Pour chaque chose demandée, elle regarde si c'est écrit sur la carte **et** s'il y a une médaille dans le classeur. Écrit sans médaille : ça ne compte pas. Médaille oubliée sur la carte : « ajoute-la ! ». C'est la **correspondance**.
+
+Et si l'affiche dit « trois qualités sur ces quatre », il en suffit de trois.
+
+### Les deux notes
+
+| Lisibilité ATS | Points | Correspondance avec l'offre | Poids |
+| --- | --- | --- | --- |
+| Ordre de lecture | 30 | Exigence obligatoire | 3 |
+| Coordonnées en texte | 20 | Exigence souhaitée | 1 |
+| Titres de section courants | 15 | Groupe « N parmi M » | N exigences |
+| Caractères lisibles, sans icône | 15 | | |
+| Texte visible (taille, contraste) | 10 | | |
+| Deux pages au plus | 10 | | |
+
+La lisibilité dépend seulement du PDF : même révision, même note. La correspondance dépend aussi des exigences et de la Data. Un CV sans exigences n'a que la première.
+
+| État d'une exigence | Dans le CV | Fait confirmé | Compte |
+| --- | --- | --- | --- |
+| Couverte | Oui | Oui | Oui |
+| À ajouter | Non | Oui | Non |
+| Sans preuve | Oui ou non | Non | Non |
+| Pas nécessaire | | | Le groupe a déjà son nombre |
+
+### Flux 9 · Du CV enregistré aux deux notes
+
+```text
+ save_revision / edit_cv / check_revision / onglet Contrôle
+     |
+     v
+ PDF figé de la révision       un seul rendu, celui qui est téléchargé
+     |
+     v
+ Mesure du PDF                 pages, remplissage, texte, positions, tailles
+     |
+     |----> Lisibilité         calculée une fois, puis rangée
+     |
+     '----> Correspondance     texte du PDF + exigences + faits confirmés
+     |
+     v
+ revision_checks               une ligne par révision
+```
+
+### Flux 10 · Une note qui reste vraie
+
+```text
+ Lecture d'une note
+     |
+     v
+ Les exigences ou la Data ont-elles changé depuis le calcul ?
+     | non                  | oui
+     v                      v
+ note rangée            nouveau calcul (sans refaire le PDF), puis rangée
+```
+
+Retirer une exigence, confirmer un fait ou revenir à une ancienne Data change donc la note à la lecture suivante, même pour une vieille révision.
+
+### Où voir les notes
+
+| Écran | Ce qu'il montre |
+| --- | --- |
+| Éditeur | Deux pastilles en haut, le détail dans l'onglet « Contrôle » |
+| Historique | Les pastilles de chaque révision, ou « Contrôler » si elle ne l'a jamais été |
+| Comparaison | « avant → après » pour chaque note et chaque point qui change |
+| Page de révision | Le détail complet, au-dessus de l'aperçu |
+
+Dans l'onglet « Offre », chaque exigence peut compter seule ou dans un groupe, avec son nombre demandé.
+
+### Limites connues
+
+- La correspondance compare des mots, pas du sens. « Bonne maîtrise de Python » a besoin de la variante « Python ». Un niveau (« 5 ans », « courant ») n'est pas jugé.
+- La lisibilité suit des règles connues, pas le comportement d'un logiciel de tri précis.
+- Les notes portent sur la dernière version enregistrée, pas sur le brouillon ouvert.
+- Si le PDF ne peut pas être généré, la révision est gardée et le contrôle est annoncé comme absent.
+
+### Fichiers impactés
+
+| Fichier | Rôle |
+| --- | --- |
+| `packages/cv/src/check/readability.ts`, `match.ts`, `text.ts` | Les deux notes, sans accès au réseau ni à la base |
+| `packages/cv/src/application/schema.ts` | Groupe « N parmi M » sur une exigence |
+| `apps/server/src/render/measure.ts` | Lire le PDF : pages, remplissage, texte, positions |
+| `apps/server/src/domain/checks.ts` | Calculer, ranger et rafraîchir |
+| `apps/server/src/db/schema.ts`, `apps/server/drizzle/0008_revision_checks.sql` | Table `revision_checks`, colonne `exports.reviewed_at` |
+| `apps/server/src/http/app.ts` | `GET /api/cvs/:id/revisions/:revisionId/check` |
+| `apps/server/src/mcp/server.ts`, `checkText.ts` | `check_revision`, contrôle joint aux enregistrements |
+| `apps/web/src/features/check/` | Pastilles, panneau, comparaison |
+| `apps/web/src/features/editor/RequirementsCard.tsx` | Groupes d'exigences |
+| `e2e/check.spec.ts` | Parcours de bout en bout |
