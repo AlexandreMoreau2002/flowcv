@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>flowcv · éditeur, offre et entreprise</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/personal-brand/colors_and_type.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#86624A}
+</style>
+</helmet>
+<div style="min-height: 1240px; background: #E9E4DA; color: #1A1A1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: #F7F5F1; border-bottom: 1px solid rgba(26,26,26,.10)">
+    <a href="#" aria-label="Retour à la bibliothèque" style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+      <span style="font-family: 'Josefin Sans', sans-serif; font-size: 22px; line-height: 1.1">Backend · Norda Énergie</span>
+      <span style="font-size: 13px; color: #5E5E5E">Révision 3 · Claude Code</span>
+    </div>
+    <span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; background: #EFE8DC; font-size: 13px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #1A1A1A; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">94</span>Lisibilité ATS</span>
+    <span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; background: #EFE8DC; font-size: 13px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #86624A; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">81</span>Correspondance</span>
+    <button type="button" style="height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: #86624A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Enregistrer la révision 4</button>
+  </header>
+  <div style="flex-grow: 1; display: flex; flex-wrap: wrap">
+    <aside style="flex: 1 1 520px; max-width: 640px; box-sizing: border-box; padding: 24px 28px; background: #F7F5F1; display: flex; flex-direction: column; gap: 24px; border-right: 1px solid rgba(26,26,26,.10)">
+      <div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EFE8DC">
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Contenu</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Mise en page</button>
+        <button type="button" aria-selected="true" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(26,26,26,.05); font: 500 14px Inter, sans-serif; color: #1A1A1A">Offre</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Contrôle</button>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Offre</h2>
+        <div style="padding: 14px 16px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08); display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 15px; font-weight: 500">Développeur·se backend Python · Norda Énergie</span>
+          <span style="font-size: 13px; color: #5E5E5E">Lyon · hybride · <a href="#">voir l’annonce</a> · texte complet enregistré</span>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Exigences</h2>
+          <span style="font-size: 13px; color: #5E5E5E">Relevées par Claude Code · modifiables</span>
+        </div>
+        <div style="display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+          <sc-for list="{{reqs}}" as="q" hint-placeholder-count="5">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border-bottom: {{q.rule}}">
+              <span style="flex: 1 1 140px; font-size: 14px; font-weight: 500">{{q.name}}</span>
+              <span style="flex: 2 1 180px; font-size: 13px; color: #5E5E5E">{{q.variants}}</span>
+              <select aria-label="Importance" style="height: 34px; padding: 0 8px; border: 0; border-radius: 10px; background: #EFE8DC; font: 13px Inter, sans-serif; color: #1A1A1A"><option>{{q.weight}}</option></select>
+              <button type="button" aria-label="Supprimer l’exigence" style="width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5E5E5E" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+        <button type="button" style="align-self: flex-start; height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: #EFE8DC; font: 14px Inter, sans-serif; color: #1A1A1A">Ajouter une exigence</button>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">L’entreprise</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5">Fournisseur d’électricité verte, 180 salariés, une équipe tech de 25 personnes. Produit : espace client et suivi de consommation. Stack : Python, PostgreSQL, Kubernetes sur Scaleway. Levée de fonds annoncée en octobre.</p>
+        <span style="font-size: 13px; color: #5E5E5E">Sources : site de l’entreprise, page carrières, article de presse du 14 oct.</span>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: #F1E4D2">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B4A33" stroke-width="1.5" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600; color: #4A3324">Points de vigilance</h2>
+        </div>
+        <span style="font-size: 13px; color: #6B4A33">D’après 23 avis de salariés publiés depuis 2024. Seules les critiques qui reviennent sont retenues.</span>
+        <sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #FBF6EE">
+            <span style="font-size: 14px; font-weight: 500">{{a.title}}</span>
+            <span style="font-size: 13px; color: #5E5E5E">{{a.meta}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Questions à poser en entretien</h2>
+        <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45">
+          <li>Combien de personnes ont rejoint et quitté l’équipe tech cette année ?</li>
+          <li>Comment se passent les périodes de clôture de facturation pour les développeurs ?</li>
+          <li>À quelle fréquence avez-vous des points avec votre manager direct ?</li>
+        </ol>
+        <span style="font-size: 12px; color: #5E5E5E">Recherche faite par Claude Code le 12 déc. Rien de cette section n’apparaît dans le CV.</span>
+      </section>
+    </aside>
+    <section style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="width: 556px; height: 787px; overflow: hidden; border-radius: 4px; box-shadow: 0 28px 60px -28px rgba(26,26,26,.28)">
+        <div style="width: 794px; height: 1123px; transform: scale(0.7); transform-origin: 0 0"><dc-import name="CvPage" variant="norda" hint-size="794px,1123px"></dc-import></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const line = '1px solid rgba(26,26,26,.08)';
+    return {
+      reqs: [
+        { name: 'Python', variants: 'Python 3, FastAPI, Django', weight: 'Obligatoire', rule: line },
+        { name: 'PostgreSQL', variants: 'Postgres, SQL', weight: 'Obligatoire', rule: line },
+        { name: 'Kubernetes', variants: 'K8s, Helm', weight: 'Obligatoire', rule: line },
+        { name: 'CI/CD', variants: 'GitHub Actions, GitLab CI', weight: 'Souhaitée', rule: line },
+        { name: 'Anglais professionnel', variants: 'Anglais courant, B2', weight: 'Souhaitée', rule: '0' }
+      ],
+      alerts: [
+        { title: 'Turnover élevé dans l’équipe tech', meta: '7 avis sur 23 · Glassdoor, Indeed' },
+        { title: 'Charge forte pendant les clôtures de facturation', meta: '5 avis sur 23 · Glassdoor' },
+        { title: 'Management jugé distant', meta: '4 avis sur 23 · Welcome to the Jungle, Indeed' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
