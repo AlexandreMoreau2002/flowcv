@@ -4,7 +4,10 @@ import { DomainError } from '../domain/errors'
 import type { AuthUser } from '../domain/auth'
 import type { AppDatabase } from '../db/database'
 import { registerDataTools } from './dataTools'
+import { MCP_INSTRUCTIONS } from './instructions'
 import { saveRevisionWithStatus } from '../domain/revisions'
+import { setApplicationDetails } from '../domain/applications'
+import { itemsWithoutFacts, requirementsSchema, researchSchema } from '@flowcv/cv'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { exportRevision, type ExportDependencies } from '../domain/exports'
 import { getCv, listCvs, createCv, duplicateCv, renameCv } from '../domain/cvs'
@@ -64,7 +67,7 @@ function toolError(error: unknown) {
 }
 
 function createServer(database: AppDatabase, user: AuthUser, client: AgentClient, webUrl: string, exportDependencies: ExportDependencies) {
-  const server = new McpServer({ name: 'flowcv', version: '1.0.0' })
+  const server = new McpServer({ name: 'flowcv', version: '1.0.0' }, { instructions: MCP_INSTRUCTIONS })
 
   server.registerTool('list_cvs', {
     description: 'Liste les CV du propriétaire du jeton agent avec leur révision courante et leur lien éditeur.',
@@ -151,8 +154,21 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
     }
   })
 
+  server.registerTool('set_application_details', {
+    description: "Range avec l'offre d'un CV ses exigences (requirements) et la recherche sur l'entreprise (research). Chaque partie envoyée remplace la précédente, une partie absente est gardée. Avant de renvoyer requirements, relis get_cv : le candidat a pu les corriger. alerts ne contient que des critiques qui reviennent dans au moins deux avis, avec mentions = nombre d'avis concernés et reviews.count = nombre d'avis réellement lus. Sans avis trouvé : reviews null et alerts vide.",
+    inputSchema: { cvId: z.string().min(1), requirements: requirementsSchema.optional(), research: researchSchema.optional() }
+  }, async ({ cvId, requirements, research }) => {
+    try {
+      if (!requirements && !research) throw new DomainError('VALIDATION', 'invalidInput', 'Envoie requirements, research ou les deux')
+      const cv = setApplicationDetails(database, user, cvId, { requirements, research, author: 'agent', via: client })
+      return { content: [{ type: 'text', text: jsonText({ cv: cvSummary(cv), application: cv.application, links: { editor: linkFor(webUrl, cv.id) } }) }] }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
   server.registerTool('save_revision', {
-    description: 'Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit.',
+    description: 'Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait.',
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -175,6 +191,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         content: [{ type: 'text', text: jsonText({
           cv: cvSummary(cv),
           revision: revisionSummary(cv),
+          itemsWithoutFacts: itemsWithoutFacts(cv.document),
           links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
         }) }]
       }

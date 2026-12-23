@@ -86,7 +86,10 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    const { instructions } = initialized.body.result
+    expect(instructions.slice(0, 512)).toContain('appelle get_guide')
+    expect(instructions.slice(0, 512)).toContain('à vérifier')
   })
 
   it('lists owned CVs and reads a current CV as JSON text', async () => {
@@ -165,5 +168,25 @@ describe('MCP server', () => {
     expect(user.email).toBe('camille@exemple.fr')
     expect(call.response.status).toBe(401)
     expect(call.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  it('range exigences et recherche avec l’offre, et signale les éléments sans fait', async () => {
+    const { app, access, camilleCv, louisCv } = setup()
+    const call = async (name: string, args: Record<string, unknown>) => (await mcp(app, access.token, { jsonrpc: '2.0', id: 90, method: 'tools/call', params: { name, arguments: args } })).body.result
+    const read = (result: { content: { text: string }[] }) => JSON.parse(result.content[0]!.text)
+    const variant = read(await call('create_variant', { sourceCvId: camilleCv.id, title: 'Backend · Norda Énergie', application: { text: 'Offre fictive' } }))
+    const requirements = [{ name: 'Python', variants: ['FastAPI'], importance: 'required' }]
+
+    const saved = await call('set_application_details', { cvId: variant.cv.id, requirements })
+    expect(saved.isError).toBeUndefined()
+    const cv = read(await call('get_cv', { cvId: variant.cv.id }))
+    expect(cv.application).toMatchObject({ requirements, requirementsBy: 'Claude Code', research: null })
+
+    expect((await call('set_application_details', { cvId: variant.cv.id })).isError).toBe(true)
+    expect((await call('set_application_details', { cvId: louisCv.id, requirements })).content[0].text).toBe('Ce CV est introuvable')
+
+    cv.document.sections = [{ id: 'exp', title: 'Expériences', col: 'main', vis: true, items: [{ h: 'Backend' }] }]
+    const revision = read(await call('save_revision', { cvId: variant.cv.id, baseRevisionId: cv.revision.id, document: cv.document, label: 'Essai' }))
+    expect(revision.itemsWithoutFacts).toEqual(['Expériences : Backend'])
   })
 })
