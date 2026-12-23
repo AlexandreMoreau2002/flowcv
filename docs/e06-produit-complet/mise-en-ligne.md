@@ -1,6 +1,8 @@
-# Mise en ligne des blocs 0 et 1
+# Mise en ligne de la passe 6 (blocs 0 à 2)
 
-**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. La procédure reste valable pour les prochaines versions.
+**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. Puis version 1.3.0 (bloc 2), tag `v1.3.0`, commit `ab43d23`, le même jour. La procédure reste valable pour les prochaines versions.
+
+Le script refuse de partir si des fichiers non commités traînent dans les dossiers envoyés. Dans ce cas, le lancer depuis un clone propre au tag voulu.
 
 ## Ce qui change en production
 
@@ -34,15 +36,18 @@ Contrôlé le 23 décembre 2026 :
 - [x] Dans le conteneur de production, sur une base jetable : connexion, export PDF, photo de 4 Mo, bascule anglais puis français, `get_data` avec un jeton agent.
 - [x] `list_cvs` répond depuis l'agent déjà connecté.
 
-À contrôler à partir de la v1.3.0 (bloc 2) :
+À contrôler à partir de la v1.3.0 (fait le 23 décembre 2026 pour la v1.3.0, `initialize` et `get_guide` dans le conteneur de production, sur une base jetable) :
 
-- [ ] Avant l'envoi, l'archive contient `.agents/skills/flowcv-candidature/SKILL.md`. Sans lui, le serveur ne démarre pas.
-- [ ] `initialize` renvoie des instructions qui commencent par « Avant toute candidature ».
-- [ ] `get_guide` répond en production avec la bonne version. Compare l'empreinte SHA-256 du texte reçu à celle du skill au tag déployé, sans son en-tête (adapter le tag) :
+- [x] Avant l'envoi, l'archive contient `.agents/skills/flowcv-candidature/SKILL.md`. Sans lui, le serveur ne démarre pas.
+- [x] `initialize` renvoie des instructions qui commencent par « Avant toute candidature ».
+- [x] `get_guide` répond en production avec la bonne version. Compare l'empreinte SHA-256 du texte reçu à celle du skill au tag déployé, sans son en-tête (adapter le tag) :
 
 ```bash
 git show v1.3.0:.agents/skills/flowcv-candidature/SKILL.md | python3 -c "import sys,hashlib; print(hashlib.sha256(sys.stdin.read().split('---\n',2)[2].lstrip().encode()).hexdigest())"
 ```
+
+- [x] Un fait inconnu est refusé par `save_revision`, l'export PDF fonctionne.
+- [x] Base réelle intègre, mêmes nombres de comptes, de CV et de révisions qu'avant.
 
 Reste à voir :
 
@@ -51,9 +56,13 @@ Reste à voir :
 
 ## Revenir en arrière
 
-La version 1.1.0 ne sait pas relire les CV au format 2 : il faut remettre l'ancienne base **et** l'ancienne version. Tout ce qui a été saisi depuis serait perdu. Sur le VPS :
+Vers la v1.2.0, sur le VPS :
 
-- `~/flowcv-avant-v1.2.0/` : base, PDF et numéro de version d'avant le déploiement.
-- Images Docker `flowcv-server:v1.1.0` et `flowcv-web:v1.1.0`.
+- `~/flowcv-avant-v1.3.0/` : base, fichiers et numéro de version d'avant le déploiement.
+- Images Docker `flowcv-server:v1.2.0` et `flowcv-web:v1.2.0`.
 
-À supprimer quand la version 1.2.0 aura fait ses preuves.
+Remettre la base sauvegardée efface tout ce qui a été saisi depuis. Ce retour n'a pas été essayé.
+
+Vers la v1.1.0 : `~/flowcv-avant-v1.2.0/` contient l'ancienne base, mais les images Docker n'existent plus. Il faudrait reconstruire depuis le tag `v1.1.0`, et cette version ne relit pas les CV au format 2 : ancienne base **et** ancienne version vont ensemble.
+
+À supprimer quand la version 1.3.0 aura fait ses preuves.
