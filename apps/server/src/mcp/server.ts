@@ -4,13 +4,14 @@ import { DomainError } from '../domain/errors'
 import type { AuthUser } from '../domain/auth'
 import type { AppDatabase } from '../db/database'
 import { GUIDE } from './guide'
+import { renderPdfPages } from '../render/pages'
 import { registerDataTools } from './dataTools'
 import { MCP_INSTRUCTIONS } from './instructions'
 import { saveRevisionWithStatus } from '../domain/revisions'
 import { setApplicationDetails } from '../domain/applications'
-import { itemsWithoutFacts, requirementsSchema, researchSchema } from '@flowcv/cv'
+import { cvOperationsSchema, itemsWithoutFacts, linkWarnings, requirementsSchema, researchSchema } from '@flowcv/cv'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { exportRevision, type ExportDependencies } from '../domain/exports'
+import { exportRevision, readExportFile, type ExportDependencies } from '../domain/exports'
 import { getCv, listCvs, createCv, duplicateCv, renameCv } from '../domain/cvs'
 import { authenticateAgentToken, type AgentClient } from '../domain/agentTokens'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
@@ -38,6 +39,8 @@ function revisionLinkFor(webUrl: string, cvId: string, revisionId: string) {
   return `${linkFor(webUrl, cvId)}/revisions/${encodeURIComponent(revisionId)}`
 }
 
+const MAX_PAGE_IMAGES = 5
+
 function pdfLinkFor(webUrl: string, cvId: string, revisionId: string) {
   return `${webUrl.replace(/\/$/, '')}/api/cvs/${encodeURIComponent(cvId)}/revisions/${encodeURIComponent(revisionId)}/pdf`
 }
@@ -54,6 +57,16 @@ function revisionSummary(cv: ReturnType<typeof getCv>) {
     via: cv.revision.via,
     label: cv.revision.label
   }
+}
+
+function savedRevision(webUrl: string, cv: ReturnType<typeof getCv>) {
+  return { content: [{ type: 'text' as const, text: jsonText({
+    cv: cvSummary(cv),
+    revision: revisionSummary(cv),
+    itemsWithoutFacts: itemsWithoutFacts(cv.document),
+    linkWarnings: linkWarnings(cv.document),
+    links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
+  }) }] }
 }
 
 function toolError(error: unknown) {
@@ -175,7 +188,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('save_revision', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait, linkWarnings les liens à corriger. Pour changer quelques lignes, préfère edit_cv.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -193,15 +206,25 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         via: client,
         label
       })
-      const cv = result.cv
-      return {
-        content: [{ type: 'text', text: jsonText({
-          cv: cvSummary(cv),
-          revision: revisionSummary(cv),
-          itemsWithoutFacts: itemsWithoutFacts(cv.document),
-          links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
-        }) }]
-      }
+      return savedRevision(webUrl, result.cv)
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('edit_cv', {
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Corrige un CV sans renvoyer tout le document : en-tête, section ou élément. Relis get_cv avant pour obtenir baseRevisionId ; une base périmée produit un conflit. Le lot est appliqué en entier ou pas du tout, et crée une seule révision. itemIndex est la position de l'élément (0 en premier) dans le document lu à baseRevisionId, même si le lot en ajoute, déplace ou retire d'autres. position est la place finale voulue. Dans un patch, seuls les champs envoyés changent, une liste (b, links, factIds) est remplacée en entier et null retire le champ. Mêmes règles que save_revision sur les factIds.",
+    inputSchema: {
+      cvId: z.string().min(1),
+      baseRevisionId: z.string().min(1),
+      operations: cvOperationsSchema,
+      label: z.string().trim().min(1),
+      idempotencyKey: z.string().trim().min(1).max(100).optional()
+    }
+  }, async ({ cvId, baseRevisionId, operations, label, idempotencyKey }) => {
+    try {
+      const { cv } = saveRevisionWithStatus(database, user, cvId, { baseRevisionId, operations, idempotencyKey, author: 'agent', via: client, label })
+      return savedRevision(webUrl, cv)
     } catch (error) {
       return toolError(error)
     }
@@ -226,6 +249,31 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
             pdf: pdfLinkFor(webUrl, cvId, result.export.revisionId)
           }
         }) }]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
+  server.registerTool('review_pdf', {
+    description: `Relit le PDF d'une révision, exactement celui que le candidat télécharge : nombre de pages, texte extrait, adresses cliquables, puis une image par page (${MAX_PAGE_IMAGES} au plus). Sans revisionId, relit la révision courante. À appeler avant de rendre un CV ; export_pdf donne ensuite le lien au candidat.`,
+    inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
+  }, async ({ cvId, revisionId }) => {
+    try {
+      const target = revisionId ?? getCv(database, user, cvId).revision.id
+      const { export: exported, bytes } = await readExportFile(database, user, cvId, target, exportDependencies)
+      const { images, links } = await renderPdfPages(bytes, MAX_PAGE_IMAGES)
+      return {
+        content: [
+          { type: 'text' as const, text: jsonText({
+            revision: { id: exported.revisionId, number: exported.revisionNumber },
+            pageCount: exported.pageCount,
+            imagesShown: images.length,
+            links,
+            text: exported.text
+          }) },
+          ...images.map((image) => ({ type: 'image' as const, data: image.toString('base64'), mimeType: 'image/png' }))
+        ]
       }
     } catch (error) {
       return toolError(error)

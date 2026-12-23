@@ -87,7 +87,7 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'edit_cv', 'export_pdf', 'review_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
     const { instructions } = initialized.body.result
     expect(instructions.slice(0, 512)).toContain('appelle get_guide')
     expect(instructions.slice(0, 512)).toContain('à vérifier')
@@ -100,7 +100,7 @@ describe('MCP server', () => {
     const listed = tools.body.result.tools as { name: string; description: string }[]
 
     expect(guide.body.result.content).toEqual([{ type: 'text', text: GUIDE }])
-    for (const name of ['get_data', 'apply_data_changes', 'create_variant', 'save_revision']) {
+    for (const name of ['get_data', 'apply_data_changes', 'create_variant', 'save_revision', 'edit_cv']) {
       expect(listed.find((tool) => tool.name === name)?.description).toMatch(/^Appelle get_guide d'abord/)
     }
   })
@@ -201,5 +201,57 @@ describe('MCP server', () => {
     cv.document.sections = [{ id: 'exp', title: 'Expériences', col: 'main', vis: true, items: [{ h: 'Backend' }] }]
     const revision = read(await call('save_revision', { cvId: variant.cv.id, baseRevisionId: cv.revision.id, document: cv.document, label: 'Essai' }))
     expect(revision.itemsWithoutFacts).toEqual(['Expériences : Backend'])
+  })
+
+  function caller(app: ReturnType<typeof createApp>, token: string) {
+    return async (name: string, args: Record<string, unknown>) => (await mcp(app, token, { jsonrpc: '2.0', id: 95, method: 'tools/call', params: { name, arguments: args } })).body.result
+  }
+
+  it('corrige une ligne avec edit_cv, une révision par lot', async () => {
+    const { app, access, database, camilleCv, louisCv } = setup()
+    const call = caller(app, access.token)
+    const document = { ...camilleCv.document, sections: [{ id: 'exp', title: 'Expériences', col: 'main', vis: true, items: [{ h: 'Backend', t: 'Avant' }, { h: 'Support' }] }] }
+    const base = JSON.parse((await call('save_revision', { cvId: camilleCv.id, baseRevisionId: camilleCv.revision.id, document, label: 'Base' })).content[0].text)
+    const edit = {
+      cvId: camilleCv.id,
+      baseRevisionId: base.revision.id,
+      label: 'Une ligne',
+      idempotencyKey: 'lot-1',
+      operations: [
+        { op: 'update_item', sectionId: 'exp', itemIndex: 0, patch: { t: 'Après' } },
+        { op: 'set_header', patch: { links: [{ label: 'gitlab.com/camille', url: 'https://github.com/camille-demo' }] } }
+      ]
+    }
+    const saved = JSON.parse((await call('edit_cv', edit)).content[0].text)
+    const replayed = JSON.parse((await call('edit_cv', edit)).content[0].text)
+    const current = JSON.parse((await call('get_cv', { cvId: camilleCv.id })).content[0].text)
+
+    expect(saved).toMatchObject({ revision: { number: 3, author: 'agent', label: 'Une ligne' }, linkWarnings: [expect.stringContaining('gitlab.com/camille')] })
+    expect(replayed.revision.id).toBe(saved.revision.id)
+    expect(current.document.sections[0].items).toEqual([{ h: 'Backend', t: 'Après' }, { h: 'Support' }])
+
+    const next = { ...edit, baseRevisionId: saved.revision.id, idempotencyKey: undefined }
+    const refusals = [
+      [{ ...edit, idempotencyKey: undefined }, 'Révision courante :'],
+      [next, 'ne changent rien'],
+      [{ ...next, operations: [edit.operations[1], { op: 'remove_section', sectionId: 'absente' }] }, 'Opération 2 refusée'],
+      [{ ...next, operations: [{ op: 'update_item', sectionId: 'exp', itemIndex: 0, patch: { factIds: ['invente'] } }] }, 'invente (inconnu)'],
+      [{ ...next, cvId: louisCv.id }, 'Ce CV est introuvable']
+    ] as const
+    for (const [args, message] of refusals) expect(await call('edit_cv', args)).toMatchObject({ isError: true, content: [{ text: expect.stringContaining(message) }] })
+    expect(database.$client.prepare('SELECT count(*) AS total FROM revisions WHERE cv_id = ?').get(camilleCv.id)).toEqual({ total: 3 })
+  })
+
+  it('relit le PDF avec son texte et une image par page, pour son propriétaire seulement', async () => {
+    const { app, access, camilleCv, louisCv } = setup()
+    const call = caller(app, access.token)
+    const { content } = await call('review_pdf', { cvId: camilleCv.id })
+
+    expect(JSON.parse(content[0].text)).toEqual({ revision: { id: camilleCv.revision.id, number: 1 }, pageCount: 1, imagesShown: 1, links: [], text: 'Camille Exemple' })
+    expect(content).toHaveLength(2)
+    expect(content[1]).toMatchObject({ type: 'image', mimeType: 'image/png' })
+    expect(Buffer.from(content[1].data, 'base64').subarray(1, 4).toString()).toBe('PNG')
+    expect((await call('review_pdf', { cvId: louisCv.id })).content[0].text).toBe('Ce CV est introuvable')
+    expect((await call('review_pdf', { cvId: camilleCv.id, revisionId: louisCv.revision.id })).isError).toBe(true)
   })
 })

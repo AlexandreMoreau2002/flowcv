@@ -3,19 +3,18 @@ import { DomainError } from './errors'
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import { factStatuses } from './data'
-import { citedFactIds, parseCvDocument, type CvDocument } from '@flowcv/cv'
+import { applyCvOperations, citedFactIds, parseCvDocument, type CvDocument, type CvOperation } from '@flowcv/cv'
 import { getCv, getCvAtRevision } from './cvs'
 import type { AppDatabase } from '../db/database'
 import { cvs, exports, revisions } from '../db/schema'
 
 type SaveRevisionInput = {
   baseRevisionId: string
-  document: unknown
   idempotencyKey?: string
   author: 'user' | 'agent'
   via: string
   label: string
-}
+} & ({ document: unknown } | { operations: CvOperation[] })
 
 const STALE_BASE_MESSAGE = 'Une autre session a enregistré une révision plus récente.'
 
@@ -27,6 +26,14 @@ function parseDocument(document: unknown) {
   const parsed = parseCvDocument(document)
   if (!parsed.ok) throw new DomainError('VALIDATION', 'invalidCvDocument', 'Le document du CV est invalide')
   return parsed.data
+}
+
+function editedDocument(current: string, id: string, operations: CvOperation[]) {
+  const stored = parseStoredDocument(current, id)
+  const result = applyCvOperations(stored, operations, randomUUID)
+  if (!result.ok) throw new DomainError('VALIDATION', 'invalidCvOperation', `Opération ${result.index + 1} refusée : ${result.message}. Rien n’a été enregistré.`)
+  if (JSON.stringify(result.document) === JSON.stringify(stored)) throw new DomainError('VALIDATION', 'noCvChange', 'Ces opérations ne changent rien au CV. Rien n’a été enregistré.')
+  return result.document
 }
 
 function parseStoredDocument(document: string, id: string) {
@@ -104,12 +111,13 @@ function saveRevisionTransaction(db: AppDatabase, user: AuthUser, cvId: string, 
       if (existing) return { revisionId: existing.id, replayed: true }
     }
 
-    const document = parseDocument(input.document)
+    const wholeDocument = 'document' in input ? parseDocument(input.document) : null
     const currentRevision = tx.select().from(revisions).where(eq(revisions.id, cv.currentRevisionId ?? '')).get()
     if (!currentRevision) throw new Error(`Current revision for CV ${cv.id} is missing`)
     if (currentRevision.id !== input.baseRevisionId) {
       throw new DomainError('CONFLICT', 'staleRevision', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
     }
+    const document = 'operations' in input ? editedDocument(currentRevision.document, currentRevision.id, input.operations) : wholeDocument!
 
     if (input.author === 'agent') assertConfirmedFacts(tx, user, document)
     const revision = insertRevision(tx, cv, currentRevision, {

@@ -1,5 +1,6 @@
 import { fontCss } from './fonts'
 import { extractPdf } from './extract'
+import { renderPdfPages } from './pages'
 import { closeBrowser, printPdf } from './pdf'
 import { camilleBase } from '../seed/documents'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -31,5 +32,14 @@ describe.skipIf(!chromiumReady)('real Chromium PDF renderer', () => {
     const pdf = await printPdf(renderCvHtml(camilleBase, { fontCss: fontCss() }), camilleBase.layout.fmt)
     const { text } = await extractPdf(pdf)
     expect(text).toContain('Développeuse full-stack, Atelier Fictif')
+  })
+
+  it('turns every page into an image, up to the limit, and lists the clickable addresses', async () => {
+    const page = '<div style="break-after: page"><a href="https://exemple.fr/camille">Portfolio</a></div>'
+    const pdf = await printPdf(`<!doctype html><html><body>${page}${page}<p>fin</p></body></html>`, 'A4')
+    const { images, links } = await renderPdfPages(pdf, 2)
+    expect(images).toHaveLength(2)
+    expect(images[0]!.subarray(1, 4).toString()).toBe('PNG')
+    expect(links).toEqual(['https://exemple.fr/camille'])
   })
 })

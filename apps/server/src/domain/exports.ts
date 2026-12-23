@@ -42,7 +42,7 @@ function response(db: AppDatabase, cv: typeof cvs.$inferSelect, revision: typeof
   return {
     revisionId: revision.id,
     revisionNumber: revision.number,
-    fileName: exportFileName({ kind: cv.kind, title: cv.title, company: application?.company }, revision.number, document.header.name),
+    fileName: exportFileName({ kind: cv.kind, title: cv.title, company: application?.company }, document.header.name),
     sha256: row.sha256,
     size: row.size,
     pageCount: row.pageCount,
