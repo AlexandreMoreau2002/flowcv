@@ -344,7 +344,35 @@ export const fr = {
       linkedLabel: 'Offre liée',
       savedTitle: 'Offre enregistrée',
       roleUnknown: 'Poste non précisé',
-      edit: 'Modifier l’offre'
+      edit: 'Modifier l’offre',
+      requirements: {
+        title: 'Exigences',
+        foundBy: 'Relevées par {agent}',
+        empty: 'Aucune exigence relevée. Ton agent les ajoute quand il prépare la candidature.',
+        name: 'Exigence {number}',
+        variants: 'Variantes de l’exigence {number}, séparées par des virgules',
+        variantsHint: 'Variantes, séparées par des virgules',
+        importance: 'Importance de l’exigence {number}',
+        required: 'Obligatoire',
+        preferred: 'Souhaitée',
+        remove: 'Supprimer l’exigence {number}',
+        add: 'Ajouter une exigence',
+        save: 'Enregistrer les exigences',
+        saved: 'Exigences enregistrées'
+      },
+      research: {
+        title: 'L’entreprise',
+        sources: 'Sources',
+        alerts: 'Points de vigilance',
+        reviews: { one: 'D’après {count} avis de salarié.', other: 'D’après {count} avis de salariés.' },
+        since: 'Avis publiés depuis {since}.',
+        recurring: 'Seules les critiques qui reviennent sont retenues.',
+        mentions: '{mentions} avis sur {count} · {sources}',
+        noReviews: 'Aucun avis de salarié trouvé.',
+        noAlerts: 'Aucune critique ne revient dans ces avis.',
+        questions: 'Questions à poser en entretien',
+        by: 'Recherche faite par {agent} le {date}. Rien de cette section n’apparaît dans le CV.'
+      }
     }
   },
   data: {

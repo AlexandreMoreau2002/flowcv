@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { errorMessage } from '../../lib/errors'
+import { ResearchCard } from './ResearchCard'
+import { RequirementsCard } from './RequirementsCard'
 import { useI18n } from '../../i18n/I18nProvider'
 import type { CvSummary } from '../../lib/types'
 import { useToast } from '../../components/Toast'
@@ -88,12 +90,16 @@ export function OfferPanel({ cv }: { cv: CvSummary }) {
   if (editing) return <OfferForm cv={cv} onDone={() => setEditing(false)} />
 
   return (
-    <section aria-label={t('editor.offer.linkedLabel')} className="grp">
-      <h3>{t('editor.offer.savedTitle')}</h3>
-      <div><b>{offer.role || t('editor.offer.roleUnknown')}</b>{offer.company && ` · ${offer.company}`}</div>
-      {offer.link && <a className="mono" href={offer.link} rel="noreferrer" target="_blank">{offer.link}</a>}
-      <p className="mut small pre">{offer.text}</p>
-      <button className="btn sm start" onClick={() => setEditing(true)} type="button"><Icon name="edit" size={16} /> {t('editor.offer.edit')}</button>
-    </section>
+    <>
+      <section aria-label={t('editor.offer.linkedLabel')} className="grp">
+        <h3>{t('editor.offer.savedTitle')}</h3>
+        <div><b>{offer.role || t('editor.offer.roleUnknown')}</b>{offer.company && ` · ${offer.company}`}</div>
+        {offer.link && <a className="mono" href={offer.link} rel="noreferrer" target="_blank">{offer.link}</a>}
+        <p className="mut small pre">{offer.text}</p>
+        <button className="btn sm start" onClick={() => setEditing(true)} type="button"><Icon name="edit" size={16} /> {t('editor.offer.edit')}</button>
+      </section>
+      <RequirementsCard cvId={cv.id} key={JSON.stringify(offer.requirements)} offer={offer} />
+      {offer.research && <ResearchCard research={offer.research} />}
+    </>
   )
 }

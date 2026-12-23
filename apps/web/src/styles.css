@@ -465,3 +465,11 @@ select.in { appearance: auto; }
 .data-compare .dl div { white-space: pre-wrap; }
 @media (max-width: 980px) { .data-history { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 981px) { .data-compare { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; } }
+.req { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; gap: 8px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.req .in { min-height: 40px; padding: 8px 12px; }
+.req .in:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+.req-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.research-list { display: grid; gap: 6px; margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.vigil { background: var(--tint); }
+.vigil h3 { display: flex; align-items: center; gap: 8px; color: var(--tint-ink); }
+.vigil-item { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--sf2); }

@@ -1,4 +1,4 @@
-import type { CvDocument } from '@flowcv/cv'
+import type { ApplicationDetails, CvDocument } from '@flowcv/cv'
 
 export type User = { id: string; email: string; name: string | null; locale: 'fr' | 'en' | null }
 
@@ -21,7 +21,7 @@ export type RevisionSummary = {
   createdAt: string
 }
 
-export type Application = {
+export type Application = ApplicationDetails & {
   company: string | null
   role: string | null
   link: string | null

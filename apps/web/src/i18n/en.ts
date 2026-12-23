@@ -320,7 +320,35 @@ export const en: Messages = {
       linkedLabel: 'Linked offer',
       savedTitle: 'Saved offer',
       roleUnknown: 'Role not specified',
-      edit: 'Edit the offer'
+      edit: 'Edit the offer',
+      requirements: {
+        title: 'Requirements',
+        foundBy: 'Found by {agent}',
+        empty: 'No requirements yet. Your agent adds them when it prepares the application.',
+        name: 'Requirement {number}',
+        variants: 'Variants of requirement {number}, separated by commas',
+        variantsHint: 'Variants, separated by commas',
+        importance: 'Importance of requirement {number}',
+        required: 'Required',
+        preferred: 'Preferred',
+        remove: 'Remove requirement {number}',
+        add: 'Add a requirement',
+        save: 'Save requirements',
+        saved: 'Requirements saved'
+      },
+      research: {
+        title: 'The company',
+        sources: 'Sources',
+        alerts: 'Points to watch',
+        reviews: { one: 'Based on {count} employee review.', other: 'Based on {count} employee reviews.' },
+        since: 'Reviews published since {since}.',
+        recurring: 'Only recurring criticism is kept.',
+        mentions: '{mentions} of {count} reviews · {sources}',
+        noReviews: 'No employee reviews found.',
+        noAlerts: 'No criticism comes up repeatedly in these reviews.',
+        questions: 'Questions to ask in the interview',
+        by: 'Research by {agent} on {date}. Nothing in this section appears in the CV.'
+      }
     }
   },
   data: {
