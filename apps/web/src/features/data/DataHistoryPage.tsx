@@ -5,7 +5,7 @@ import { DataFrame } from './DataFrame'
 import { useIsPhone } from './useIsPhone'
 import { DataDialog } from './DataDialog'
 import { Icon } from '../../components/Icon'
-import { authorName } from '../../lib/format'
+import { revisionLabel } from '../../lib/format'
 import { DiffView } from '../history/DiffView'
 import { errorMessage } from '../../lib/errors'
 import { diffLines } from '../history/diffLines'
@@ -46,11 +46,11 @@ function HistoryContent({ state }: { state: DataState }) {
       method: 'POST',
       body: JSON.stringify({ baseRevisionId: state.data.revision.id })
     }),
-    onSuccess: async ({ data }, source) => {
+    onSuccess: async (_, source) => {
       await client.invalidateQueries({ queryKey: DATA_KEY })
       setConfirming(false)
       setSelected(null)
-      toast.success(t('data.history.restored', { source: source.number, target: data.revision.number }))
+      toast.success(t('data.history.restored', { date: formatDate(source.createdAt, 'long') }))
     },
     onError: () => client.invalidateQueries({ queryKey: DATA_KEY })
   })
@@ -84,14 +84,9 @@ function HistoryContent({ state }: { state: DataState }) {
               {history.data.revisions.map((revision) => (
                 <li key={revision.id}>
                   <button aria-pressed={selected?.id === revision.id} className="data-rev" onClick={() => setSelected(revision)} type="button">
-                    <span aria-hidden="true" className={`av ${revision.author === 'agent' ? 'ag' : ''}`}><Icon name={revision.author === 'agent' ? 'spark' : 'edit'} size={16} /></span>
                     <span className="data-rev-text">
-                      <span><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</span>
-                      <span className="any">{revision.label}</span>
-                      {revision.restoredFromNumber !== null && !revision.label.includes(String(revision.restoredFromNumber)) && (
-                        <span className="small">{t('data.history.restoredFrom', { number: revision.restoredFromNumber })}</span>
-                      )}
-                      <span className="mut small">{authorName(revision, t)} · {formatDate(revision.createdAt, 'long')}</span>
+                      <span><b>{formatDate(revision.createdAt, 'long')}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</span>
+                      <span className="any mut">{revisionLabel(revision.label, t)}</span>
                     </span>
                   </button>
                 </li>
@@ -108,8 +103,8 @@ function HistoryContent({ state }: { state: DataState }) {
               </div>
             )}
             {selected && detail.data && (
-              <section aria-label={t('data.history.compare', { number: selected.number })} className="cmpl">
-                <h2>{t('data.history.compare', { number: selected.number })}</h2>
+              <section aria-label={t('data.history.compare', { date: formatDate(selected.createdAt, 'long') })} className="cmpl">
+                <h2>{t('data.history.compare', { date: formatDate(selected.createdAt, 'long') })}</h2>
                 {lines.every((line) => line.kind === 'same')
                   ? <p className="mut">{t('data.history.same')}</p>
                   : <DiffView lines={lines} />}
@@ -130,7 +125,7 @@ function HistoryContent({ state }: { state: DataState }) {
           onSubmit={() => restore.mutate(selected)}
           pending={restore.isPending}
           submitLabel={t('data.history.restore')}
-          title={t('data.history.confirm', { number: selected.number })}
+          title={t('data.history.confirm', { date: formatDate(selected.createdAt, 'long') })}
         >
           <p>{t('data.history.confirmBody')}</p>
         </DataDialog>

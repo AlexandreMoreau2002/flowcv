@@ -86,7 +86,7 @@ test('crée, retouche et ouvre une révision agent par MCP', async ({ page, requ
   expect(savedPayload.links.revision).toMatch(new RegExp(`/cv/${createdCv.cv.id}/revisions/`))
   await page.goto(savedPayload.links.revision)
   const change = page.getByRole('region', { name: 'Ce qui a changé' })
-  await expect(change).toContainText('Claude Code')
+  await expect(change).not.toContainText('Claude Code')
   await expect(change).toContainText('Nom ajusté par l’agent')
 
   await page.goto('/compte')

@@ -95,13 +95,13 @@ test('revient à la révision vide depuis l’historique', async ({ page }) => {
   await page.reload()
   await expect(entryCard(page)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Historique', exact: true }).click()
-  await page.getByRole('list', { name: 'Révisions de la Data' }).getByRole('button', { name: /r1\b/ }).click()
-  await page.getByRole('region', { name: 'De la révision 1 à la version actuelle' }).getByRole('button', { name: 'Revenir à cette révision' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Revenir à la révision 1 ?' })
+  await page.getByRole('link', { name: 'Historique', exact: true }).first().click()
+  await page.getByRole('list', { name: 'Révisions de la Data' }).getByRole('button').last().click()
+  await page.getByRole('region', { name: /^De la révision du .+ à la version actuelle$/ }).getByRole('button', { name: 'Revenir à cette révision' }).click()
+  const dialog = page.getByRole('dialog', { name: /^Revenir à la révision du/ })
   await dialog.getByRole('button', { name: 'Revenir à cette révision' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('list', { name: 'Révisions de la Data' }).getByRole('listitem').first()).toContainText('Retour à la révision 1')
+  await expect(page.getByRole('list', { name: 'Révisions de la Data' }).getByRole('listitem').first()).toContainText('Ancienne révision restaurée')
 
   await page.getByRole('link', { name: /^Expériences/ }).click()
   await expect(page.getByText('Aucune entrée pour l’instant')).toBeVisible()

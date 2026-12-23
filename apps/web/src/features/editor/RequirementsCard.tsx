@@ -37,7 +37,6 @@ export function RequirementsCard({ cvId, offer }: { cvId: string; offer: Applica
   return (
     <section aria-label={t('editor.offer.requirements.title')} className="grp">
       <h3>{t('editor.offer.requirements.title')}</h3>
-      {offer.requirementsBy && <p className="mut small">{t('editor.offer.requirements.foundBy', { agent: offer.requirementsBy })}</p>}
       {rows.length === 0 && <p className="mut">{t('editor.offer.requirements.empty')}</p>}
       {rows.map((row, index) => (
         <div className="req" key={index}>

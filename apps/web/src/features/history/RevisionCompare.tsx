@@ -3,7 +3,6 @@ import { DiffView } from './DiffView'
 import { diffLines } from './diffLines'
 import { extractCvText } from '@flowcv/cv'
 import type { CvDocument } from '@flowcv/cv'
-import { authorName } from '../../lib/format'
 import { useI18n } from '../../i18n/I18nProvider'
 import { useQueries } from '@tanstack/react-query'
 import { CvPreview } from '../../components/CvPreview'
@@ -28,15 +27,15 @@ export function RevisionCompare({ cvId, before, after }: Props) {
 
   const changedLayout = LAYOUT_KEYS
     .filter((key) => String(a.document.layout[key]) !== String(b.document.layout[key]))
-  const lines = diffLines(extractCvText(a.document), extractCvText(b.document))
+  const lines = diffLines(extractCvText(a.document, { addresses: true }), extractCvText(b.document, { addresses: true }))
   const changedCount = lines.filter((line) => line.kind !== 'same').length
 
   return (
-    <section aria-label={t('history.compareView.label', { before: a.number, after: b.number })} className="cmp">
+    <section aria-label={t('history.compareView.label', { before: formatDate(a.createdAt, 'long'), after: formatDate(b.createdAt, 'long') })} className="cmp">
       <div className="cmp2">
         {[a, b].map((revision) => (
           <div className="cmpc" key={revision.id}>
-            <div><b className="mono">r{revision.number}</b> <span className="mut">· {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</span></div>
+            <div><b>{formatDate(revision.createdAt, 'long')}</b></div>
             <CvPreview clip className="shadow" document={revision.document} />
           </div>
         ))}

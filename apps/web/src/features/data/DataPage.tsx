@@ -56,7 +56,7 @@ function DataContent({ state }: { state: DataState }) {
           <h1>{phone ? heading : t('data.title')}</h1>
           {!phone && <p className="mut">{t('data.intro')}</p>}
         </div>
-        {!phone && <Link className="btn" to="/data/historique"><Icon name="hist" size={16} /> {t('data.history.link', { number: state.data.revision.number })}</Link>}
+        {!phone && <Link className="btn" to="/data/historique"><Icon name="hist" size={16} /> {t('data.history.link')}</Link>}
         {section && <button className="btn pri" onClick={() => setDialog({ kind: 'entry', section })} type="button">{t(`data.add.${section}`)}</button>}
       </div>
       <div className="data-grid">

@@ -35,7 +35,7 @@ export function CvPreview({ document, clip = false, className = '', onPages }: P
     <div className={`pv ${className}`} ref={frame} style={{ height: visibleHeight || undefined }}>
       <div className="sc" style={{ transform: `scale(${scale})` }}>
         <style>{cvSheetCss}</style>
-        <div className="pv-sheet" ref={sheet} style={{ minHeight: pages * height }} dangerouslySetInnerHTML={{ __html: renderCvSheet(document, { minHeight: height }) }} />
+        <div className="pv-sheet" ref={sheet} style={{ minHeight: pages * height }} dangerouslySetInnerHTML={{ __html: renderCvSheet(document, { minHeight: height, links: !clip }) }} />
       </div>
     </div>
   )

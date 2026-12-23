@@ -51,9 +51,6 @@ export const fr = {
     fileNotFound: 'Ce fichier est introuvable.',
     photoNotFound: 'Aucune photo n’est enregistrée.'
   },
-  author: {
-    me: 'Alexandre'
-  },
   loader: {
     opening: 'Ouverture de ta bibliothèque…'
   },
@@ -206,11 +203,10 @@ export const fr = {
     pdf: 'PDF',
     panel: 'Panneau de l’éditeur',
     preview: 'Aperçu',
-    revisionSaved: 'Révision {number} enregistrée',
-    revisionNotSaved: 'Révision non enregistrée',
+    revisionSaved: 'Modifications enregistrées',
+    revisionNotSaved: 'Modifications non enregistrées',
     conflict: {
-      otherSession: 'Une autre session',
-      headline: '{who} a enregistré la révision {number} pendant que tu modifiais.',
+      headline: 'Ce CV a été enregistré ailleurs pendant que tu le modifiais.',
       body: 'Enregistrer créera une nouvelle révision par-dessus, sans l’effacer.',
       reload: 'Recharger',
       saveAnyway: 'Enregistrer quand même'
@@ -221,14 +217,13 @@ export const fr = {
     extractedText: 'Texte extrait',
     leave: {
       title: 'Quitter sans enregistrer ?',
-      body: 'Tes modifications depuis la révision {number} seront perdues.',
+      body: 'Tes modifications non enregistrées seront perdues.',
       stay: 'Rester',
       confirm: 'Quitter sans enregistrer'
     },
     export: {
       title: 'Télécharger le PDF',
       generatingTitle: 'Génération du PDF…',
-      revision: 'Révision {number}',
       unsavedWarning: 'Tes modifications non enregistrées ne sont pas dans ce PDF.',
       saveFirst: 'Enregistrer d’abord',
       generating: 'Génération sur le serveur…',
@@ -265,6 +260,15 @@ export const fr = {
       itemPlace: 'Lieu',
       itemText: 'Texte',
       itemBullets: 'Puces, une par ligne',
+      links: 'Liens',
+      linkText: 'Texte affiché',
+      linkAddress: 'Adresse',
+      linkLabel: 'Texte affiché du lien {number}',
+      linkUrl: 'Adresse du lien {number}',
+      removeLink: 'Retirer le lien {number}',
+      addLink: 'Ajouter un lien',
+      linkInvalid: 'Cette adresse n’est pas valable : le lien ne sera pas cliquable.',
+      linkMismatch: 'Le texte affiché ressemble à une autre adresse que la vraie. Vérifie-le.',
       removeItem: 'Retirer cet élément',
       presets: {
         profile: 'Profil',
@@ -347,7 +351,6 @@ export const fr = {
       edit: 'Modifier l’offre',
       requirements: {
         title: 'Exigences',
-        foundBy: 'Relevées par {agent}',
         empty: 'Aucune exigence relevée. Ton agent les ajoute quand il prépare la candidature.',
         name: 'Exigence {number}',
         variants: 'Variantes de l’exigence {number}, séparées par des virgules',
@@ -371,7 +374,7 @@ export const fr = {
         noReviews: 'Aucun avis de salarié trouvé.',
         noAlerts: 'Aucune critique ne revient dans ces avis.',
         questions: 'Questions à poser en entretien',
-        by: 'Recherche faite par {agent} le {date}. Rien de cette section n’apparaît dans le CV.'
+        by: 'Recherche faite le {date}. Rien de cette section n’apparaît dans le CV.'
       }
     }
   },
@@ -525,17 +528,16 @@ export const fr = {
       dropHint: 'Export LinkedIn, CV, captures. L’agent les lira à la prochaine session.'
     },
     history: {
-      link: 'Historique · révision {number}',
+      link: 'Historique',
       title: 'Historique de la Data',
       list: 'Révisions de la Data',
-      restoredFrom: 'Retour à la révision {number}',
       pick: 'Choisis une révision pour la comparer à la version actuelle.',
-      compare: 'De la révision {number} à la version actuelle',
+      compare: 'De la révision du {date} à la version actuelle',
       same: 'Aucune différence de texte avec la version actuelle.',
       restore: 'Revenir à cette révision',
-      confirm: 'Revenir à la révision {number} ?',
+      confirm: 'Revenir à la révision du {date} ?',
       confirmBody: 'Une nouvelle révision reprendra son contenu, rien n’est effacé de l’historique. La photo et les fichiers Sources ne changent pas.',
-      restored: 'Révision {source} reprise dans la révision {target}'
+      restored: 'Révision du {date} reprise, rien n’est effacé'
     }
   },
   history: {
@@ -545,16 +547,18 @@ export const fr = {
     openEditor: 'Ouvrir dans l’éditeur',
     listLabel: 'Révisions',
     current: 'Actuelle',
-    compare: 'Comparer r{number}',
+    compare: 'Comparer',
+    compareOf: 'Comparer la révision du {date}',
     pdf: 'PDF',
-    pdfOf: 'PDF de la révision {number}',
+    pdfOf: 'PDF de la révision du {date}',
     restore: 'Restaurer',
-    restoreOf: 'Restaurer la révision {number}',
+    restoreOf: 'Restaurer la révision du {date}',
     pickTwo: 'Coche deux révisions pour les comparer.',
-    restored: 'Révision {source} restaurée en révision {target}, rien n’est effacé',
+    restored: 'Révision du {date} restaurée, rien n’est effacé',
+    restoredLabel: 'Ancienne révision restaurée',
     restoreFailed: 'Restauration impossible',
     compareView: {
-      label: 'Comparaison r{before} et r{after}',
+      label: 'Comparaison du {before} et du {after}',
       failed: 'La comparaison n’a pas pu être chargée.',
       layout: 'Mise en page',
       noChange: 'Aucun réglage modifié.',
@@ -567,7 +571,6 @@ export const fr = {
   },
   revision: {
     back: 'Retour à l’historique',
-    number: 'Révision {number}',
     previewLabel: 'Aperçu de la révision',
     hideText: 'Masquer le texte extrait',
     showText: 'Voir le texte extrait',

@@ -44,7 +44,7 @@ export function ResearchCard({ research }: { research: NonNullable<ApplicationDe
             <ol className="research-list">{questions.map((question, index) => <li key={index}>{question}</li>)}</ol>
           </>
         )}
-        <p className="mut small">{t('editor.offer.research.by', { agent: research.by, date: formatDate(research.date, 'medium') })}</p>
+        <p className="mut small">{t('editor.offer.research.by', { date: formatDate(research.date, 'medium') })}</p>
       </section>
     </>
   )

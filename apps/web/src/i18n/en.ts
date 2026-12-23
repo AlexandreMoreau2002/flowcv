@@ -40,7 +40,6 @@ export const en: Messages = {
     fileNotFound: 'This file was not found.',
     photoNotFound: 'No photo is saved.'
   },
-  author: { me: 'Alexandre' },
   loader: { opening: 'Opening your library…' },
   pageError: {
     hint: 'Your data is safe. Check that the local server is running.',
@@ -182,11 +181,10 @@ export const en: Messages = {
     pdf: 'PDF',
     panel: 'Editor panel',
     preview: 'Preview',
-    revisionSaved: 'Revision {number} saved',
-    revisionNotSaved: 'Revision not saved',
+    revisionSaved: 'Changes saved',
+    revisionNotSaved: 'Changes not saved',
     conflict: {
-      otherSession: 'Another session',
-      headline: '{who} saved revision {number} while you were editing.',
+      headline: 'This CV was saved elsewhere while you were editing.',
       body: 'Saving will create a new revision on top of it, without erasing it.',
       reload: 'Reload',
       saveAnyway: 'Save anyway'
@@ -197,14 +195,13 @@ export const en: Messages = {
     extractedText: 'Extracted text',
     leave: {
       title: 'Leave without saving?',
-      body: 'Your changes since revision {number} will be lost.',
+      body: 'Your unsaved changes will be lost.',
       stay: 'Stay',
       confirm: 'Leave without saving'
     },
     export: {
       title: 'Download the PDF',
       generatingTitle: 'Generating the PDF…',
-      revision: 'Revision {number}',
       unsavedWarning: 'Your unsaved changes are not in this PDF.',
       saveFirst: 'Save first',
       generating: 'Generating on the server…',
@@ -241,6 +238,15 @@ export const en: Messages = {
       itemPlace: 'Location',
       itemText: 'Text',
       itemBullets: 'Bullet points, one per line',
+      links: 'Links',
+      linkText: 'Display text',
+      linkAddress: 'Address',
+      linkLabel: 'Display text of link {number}',
+      linkUrl: 'Address of link {number}',
+      removeLink: 'Remove link {number}',
+      addLink: 'Add a link',
+      linkInvalid: 'This address is not valid: the link will not be clickable.',
+      linkMismatch: 'The display text looks like a different address than the real one. Check it.',
       removeItem: 'Remove this item',
       presets: {
         profile: 'Profile',
@@ -323,7 +329,6 @@ export const en: Messages = {
       edit: 'Edit the offer',
       requirements: {
         title: 'Requirements',
-        foundBy: 'Found by {agent}',
         empty: 'No requirements yet. Your agent adds them when it prepares the application.',
         name: 'Requirement {number}',
         variants: 'Variants of requirement {number}, separated by commas',
@@ -347,7 +352,7 @@ export const en: Messages = {
         noReviews: 'No employee reviews found.',
         noAlerts: 'No criticism comes up repeatedly in these reviews.',
         questions: 'Questions to ask in the interview',
-        by: 'Research by {agent} on {date}. Nothing in this section appears in the CV.'
+        by: 'Research done on {date}. Nothing in this section appears in the CV.'
       }
     }
   },
@@ -501,17 +506,16 @@ export const en: Messages = {
       dropHint: 'LinkedIn export, CV, screenshots. The agent will read them next session.'
     },
     history: {
-      link: 'History · revision {number}',
+      link: 'History',
       title: 'Data history',
       list: 'Data revisions',
-      restoredFrom: 'Back to revision {number}',
       pick: 'Pick a revision to compare it with the current version.',
-      compare: 'From revision {number} to the current version',
+      compare: 'From the revision of {date} to the current version',
       same: 'No text difference with the current version.',
       restore: 'Go back to this revision',
-      confirm: 'Go back to revision {number}?',
+      confirm: 'Go back to the revision of {date}?',
       confirmBody: 'A new revision will reuse its content, nothing is erased from history. The photo and Sources files do not change.',
-      restored: 'Revision {source} restored as revision {target}'
+      restored: 'Revision of {date} restored, nothing is erased'
     }
   },
   history: {
@@ -521,16 +525,18 @@ export const en: Messages = {
     openEditor: 'Open in the editor',
     listLabel: 'Revisions',
     current: 'Current',
-    compare: 'Compare r{number}',
+    compare: 'Compare',
+    compareOf: 'Compare the revision of {date}',
     pdf: 'PDF',
-    pdfOf: 'PDF of revision {number}',
+    pdfOf: 'PDF of the revision of {date}',
     restore: 'Restore',
-    restoreOf: 'Restore revision {number}',
+    restoreOf: 'Restore the revision of {date}',
     pickTwo: 'Tick two revisions to compare them.',
-    restored: 'Revision {source} restored as revision {target}, nothing is erased',
+    restored: 'Revision of {date} restored, nothing is erased',
+    restoredLabel: 'Earlier revision restored',
     restoreFailed: 'Could not restore',
     compareView: {
-      label: 'Comparison of r{before} and r{after}',
+      label: 'Comparison of {before} and {after}',
       failed: 'The comparison could not be loaded.',
       layout: 'Layout',
       noChange: 'No setting changed.',
@@ -543,7 +549,6 @@ export const en: Messages = {
   },
   revision: {
     back: 'Back to the history',
-    number: 'Revision {number}',
     previewLabel: 'Revision preview',
     hideText: 'Hide the extracted text',
     showText: 'Show the extracted text',

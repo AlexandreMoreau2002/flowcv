@@ -3,7 +3,6 @@ import { Icon } from '../../components/Icon'
 import type { CvSummary } from '../../lib/types'
 import { useI18n } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName } from '../../lib/format'
 
 export type CardAction = 'duplicate' | 'rename' | 'delete'
 
@@ -23,9 +22,7 @@ export function CvCard({ cv, onAction }: Props) {
           : <span className="chip plain">{t('library.card.variant')}</span>}
       </div>
       <h3>{cv.title}</h3>
-      <p className="mut meta">
-        <span className="mono">r{revision.number}</span> · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}
-      </p>
+      <p className="mut meta">{formatDate(revision.createdAt, 'short')}</p>
       {cv.kind === 'variant' && (
         <p className="mut meta offer-line">
           {application

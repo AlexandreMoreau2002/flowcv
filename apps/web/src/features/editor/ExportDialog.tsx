@@ -2,7 +2,6 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useQuery } from '@tanstack/react-query'
-import { authorName } from '../../lib/format'
 import { errorMessage } from '../../lib/errors'
 import { useI18n } from '../../i18n/I18nProvider'
 import type { CvExport, RevisionSummary } from '../../lib/types'
@@ -34,7 +33,7 @@ export function ExportDialog({ cvId, revision, fmt, unsaved = false, saving = fa
         <span className="av ag"><Icon name="doc" /></span>
         <div>
           <b className="any">{file ? breakableFileName(file.fileName) : t('editor.export.generatingTitle')}</b>
-          <div className="mut small">{t('editor.export.revision', { number: revision.number })} · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</div>
+          <div className="mut small">{formatDate(revision.createdAt, 'short')}</div>
         </div>
       </div>
 

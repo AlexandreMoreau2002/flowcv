@@ -51,7 +51,7 @@ test('l’agent prépare une candidature et le candidat corrige les exigences', 
   await page.goto(`/cv/${cvId}`)
   await page.getByRole('tab', { name: 'Offre' }).click()
   const requirements = page.getByRole('region', { name: 'Exigences' })
-  await expect(requirements.getByText('Relevées par Claude Code')).toBeVisible()
+  await expect(requirements.getByText('Claude Code')).toHaveCount(0)
   await expect(requirements.getByLabel('Exigence 1', { exact: true })).toHaveValue('Python')
   await expect(page.getByRole('region', { name: 'Points de vigilance' })).toContainText('7 avis sur 23')
 
@@ -63,7 +63,6 @@ test('l’agent prépare une candidature et le candidat corrige les exigences', 
   await page.getByRole('tab', { name: 'Offre' }).click()
   await expect(requirements.getByLabel('Exigence 1', { exact: true })).toHaveValue('Kubernetes')
   await expect(requirements.getByLabel('Importance de l’exigence 1')).toHaveValue('required')
-  await expect(requirements.getByText('Relevées par Claude Code')).toBeHidden()
 })
 
 test('l’onglet Offre tient sur un téléphone, en anglais', async ({ page, request }) => {

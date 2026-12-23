@@ -12,7 +12,6 @@ import { useToast } from '../../components/Toast'
 import { errorMessage } from '../../lib/errors'
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName } from '../../lib/format'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -52,7 +51,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
         setSaved(next)
         setDraft(next.document)
         setConflict(null)
-        toast.success(t('editor.revisionSaved', { number: next.revision.number }))
+        toast.success(t('editor.revisionSaved'))
       },
       onError: (error) => {
         if (error instanceof SaveConflict) return setConflict(error.current)
@@ -81,7 +80,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           <span aria-live="polite" className="mut small">
             {dirty
               ? <span className="unsaved">{t('editor.unsaved')}</span>
-              : <><span className="mono">r{revision.number}</span> · {authorName(revision, t)} · {formatDate(revision.createdAt, 'short')}</>}
+              : formatDate(revision.createdAt, 'short')}
           </span>
         </div>
         <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> {t('editor.history')}</button>
@@ -107,7 +106,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           {conflict && (
             <div className="banner" role="alert">
               <Icon name="alert" size={20} />
-              <p><b>{t('editor.conflict.headline', { who: conflict.revision.author === 'agent' ? conflict.revision.via : t('editor.conflict.otherSession'), number: conflict.revision.number })}</b> {t('editor.conflict.body')}</p>
+              <p><b>{t('editor.conflict.headline')}</b> {t('editor.conflict.body')}</p>
               <button className="btn sm" onClick={reload} type="button">{t('editor.conflict.reload')}</button>
               <button className="btn sm dark" disabled={save.isPending} onClick={() => submit(conflict)} type="button">{t('editor.conflict.saveAnyway')}</button>
             </div>
@@ -135,7 +134,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
 
       {leaving && (
         <Modal onClose={() => setLeaving(null)} title={t('editor.leave.title')}>
-          <p className="mut">{t('editor.leave.body', { number: revision.number })}</p>
+          <p className="mut">{t('editor.leave.body')}</p>
           <div className="acts">
             <button className="btn" onClick={() => setLeaving(null)} type="button">{t('editor.leave.stay')}</button>
             <Link className="btn dark" to={leaving}>{t('editor.leave.confirm')}</Link>

@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { RevisionCompare } from './RevisionCompare'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
-import { authorName } from '../../lib/format'
+import { revisionLabel } from '../../lib/format'
 import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import type { CvSummary, RevisionListItem } from '../../lib/types'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
@@ -44,7 +44,7 @@ export function HistoryPage() {
       void queryClient.invalidateQueries({ queryKey: ['revisions', id] })
       void queryClient.invalidateQueries({ queryKey: ['cvs'] })
       setCompared([source.id, next.revision.id])
-      toast.success(t('history.restored', { source: source.number, target: next.revision.number }))
+      toast.success(t('history.restored', { date: formatDate(source.createdAt, 'long') }))
     },
     onError: (error, source) => {
       void queryClient.invalidateQueries({ queryKey: ['cv', id] })
@@ -88,18 +88,16 @@ export function HistoryPage() {
         <ol aria-label={t('history.listLabel')} className="revs">
           {revisions.map((revision) => (
             <li aria-current={revision.id === targetRevisionId ? 'true' : undefined} className={`rev ${compared.includes(revision.id) ? 'sel' : ''} ${revision.id === targetRevisionId ? 'highlight' : ''}`} id={`revision-${revision.id}`} key={revision.id}>
-              <span className={`av ${revision.author === 'agent' ? 'ag' : ''}`}><Icon name={revision.author === 'agent' ? 'spark' : 'edit'} size={16} /></span>
               <div>
-                <div><b className="mono">r{revision.number}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</div>
-                <div className="rlab">{revision.label}</div>
-                <div className="mut small">{revision.author === 'agent' ? revision.via : `${authorName(revision, t)} · ${revision.via}`} · {formatDate(revision.createdAt, 'long')}</div>
+                <div><b>{formatDate(revision.createdAt, 'long')}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</div>
+                <div className="mut">{revisionLabel(revision.label, t)}</div>
               </div>
               <div className="acts">
-                <label className="ck"><input checked={compared.includes(revision.id)} onChange={() => toggle(revision.id)} type="checkbox" /> {t('history.compare', { number: revision.number })}</label>
+                <label className="ck"><input checked={compared.includes(revision.id)} aria-label={t('history.compareOf', { date: formatDate(revision.createdAt, 'long') })} onChange={() => toggle(revision.id)} type="checkbox" /> {t('history.compare')}</label>
                 <span className="grow" />
-                <button aria-label={t('history.pdfOf', { number: revision.number })} className="btn sm ghost" onClick={() => setExporting(revision)} type="button"><Icon name="dl" size={16} /> {t('history.pdf')}</button>
+                <button aria-label={t('history.pdfOf', { date: formatDate(revision.createdAt, 'long') })} className="btn sm ghost" onClick={() => setExporting(revision)} type="button"><Icon name="dl" size={16} /> {t('history.pdf')}</button>
                 {!revision.current && (
-                  <button aria-label={t('history.restoreOf', { number: revision.number })} className="btn sm" disabled={restore.isPending} onClick={() => restore.mutate(revision)} type="button">
+                  <button aria-label={t('history.restoreOf', { date: formatDate(revision.createdAt, 'long') })} className="btn sm" disabled={restore.isPending} onClick={() => restore.mutate(revision)} type="button">
                     <Icon name="restore" size={16} /> {t('history.restore')}
                   </button>
                 )}

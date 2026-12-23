@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CvDocument } from '@flowcv/cv'
+import { LinksField } from './LinksField'
 import { Icon } from '../../components/Icon'
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
 
@@ -67,6 +68,7 @@ function ItemFields({ id, item, onChange, onRemove }: { id: string; item: Item; 
         <textarea className="in" id={`${id}t`} onChange={(event) => onChange({ ...item, t: event.target.value })} value={item.t ?? ''} />
       </div>
       <LinesField id={`${id}b`} label={t('editor.content.itemBullets')} onChange={(b) => onChange({ ...item, b })} value={item.b ?? []} />
+      <LinksField id={`${id}k`} links={item.links} onChange={(links) => onChange({ ...item, links })} />
       <button className="btn sm ghost danger start" onClick={onRemove} type="button"><Icon name="trash" size={16} /> {t('editor.content.removeItem')}</button>
     </div>
   )
@@ -76,7 +78,7 @@ export function ContentPanel({ document, update }: { document: CvDocument; updat
   const { t } = useI18n()
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const { header, sections } = document
-  const setHeader = (key: keyof typeof header, value: string) => update((doc) => ({ ...doc, header: { ...doc.header, [key]: value } }))
+  const setHeader = (key: 'name' | 'role' | 'contacts', value: string) => update((doc) => ({ ...doc, header: { ...doc.header, [key]: value } }))
   const setSections = (change: (list: Section[]) => Section[]) => update((doc) => ({ ...doc, sections: change(doc.sections) }))
   const setSection = (index: number, change: (section: Section) => Section) =>
     setSections((list) => list.map((section, i) => (i === index ? change(section) : section)))
@@ -100,6 +102,7 @@ export function ContentPanel({ document, update }: { document: CvDocument; updat
         <div className="f"><label htmlFor="hn">{t('editor.content.name')}</label><input className="in" id="hn" onChange={(event) => setHeader('name', event.target.value)} value={header.name} /></div>
         <div className="f"><label htmlFor="hr">{t('editor.content.role')}</label><input className="in" id="hr" onChange={(event) => setHeader('role', event.target.value)} value={header.role} /></div>
         <div className="f"><label htmlFor="hc">{t('editor.content.contacts')}</label><textarea className="in" id="hc" onChange={(event) => setHeader('contacts', event.target.value)} value={header.contacts} /></div>
+        <LinksField id="hl" links={header.links} onChange={(links) => update((doc) => ({ ...doc, header: { ...doc.header, links } }))} />
       </div>
 
       {sections.map((section, index) => {

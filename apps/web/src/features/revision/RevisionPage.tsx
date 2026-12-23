@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
 import { CvPreview } from '../../components/CvPreview'
-import { authorName } from '../../lib/format'
+import { revisionLabel } from '../../lib/format'
 import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
@@ -57,9 +57,8 @@ export function RevisionPage() {
         <button aria-label={t('revision.back')} className="ib" onClick={() => navigate(`/cv/${id}/historique?revision=${encodeURIComponent(revisionId)}`)} type="button"><Icon name="back" /></button>
         <div className="grow">
           <h1>{cv.data.cv.title}</h1>
-          <p className="mut">{t('revision.number', { number: detail.number })}</p>
+          <p className="mut">{formatDate(detail.createdAt, 'long')}</p>
         </div>
-        <span className={`chip ${detail.author === 'agent' ? '' : 'plain'}`}><Icon name={detail.author === 'agent' ? 'spark' : 'edit'} size={14} /> r{detail.number}</span>
       </div>
 
       <section aria-label={t('revision.previewLabel')} className="revision-preview card">
@@ -77,8 +76,7 @@ export function RevisionPage() {
 
       <section aria-labelledby="revision-change-title" className="card revision-change">
         <h2 id="revision-change-title">{t('revision.changed')}</h2>
-        <p>{detail.label}</p>
-        <p className="mut small">{detail.author === 'agent' ? detail.via : `${authorName(detail, t)} · ${detail.via}`} · {formatDate(detail.createdAt, 'long')}</p>
+        <p>{revisionLabel(detail.label, t)}</p>
       </section>
 
       <div className="revision-footer-acts">
