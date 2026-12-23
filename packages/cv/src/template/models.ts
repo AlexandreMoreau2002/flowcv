@@ -1,7 +1,7 @@
-import { applyTemplate, type PlanRow, type TemplateContent } from './template'
-import { fixtureCvDocument } from '../schema/fixture'
-import type { CvDocument } from '../schema/document'
 import type { CvLayout } from '../schema/layout'
+import type { CvDocument } from '../schema/document'
+import { fixtureCvDocument } from '../schema/fixture'
+import { applyTemplate, type PlanRow, type TemplateContent } from './template'
 
 export type TemplateModel = TemplateContent & { id: string; name: { fr: string; en: string } }
 

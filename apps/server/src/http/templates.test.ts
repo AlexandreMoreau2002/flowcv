@@ -1,9 +1,9 @@
 import { createApp } from './app'
 import { testPdf } from '../render/testPdf'
 import { createDatabase } from '../db/database'
+import { afterEach, describe, expect, it } from 'vitest'
 import { applyDataChanges, getData } from '../domain/data'
 import { fixtureCvDocument, type CvDocument } from '@flowcv/cv'
-import { afterEach, describe, expect, it } from 'vitest'
 
 const databases: ReturnType<typeof createDatabase>[] = []
 afterEach(() => databases.splice(0).forEach((database) => database.$client.close()))

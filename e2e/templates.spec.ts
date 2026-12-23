@@ -1,5 +1,5 @@
-import { accountWithBaseCv } from './helpers'
 import { sampleDocument } from '@flowcv/cv'
+import { accountWithBaseCv } from './helpers'
 import { expect, test, type Page } from '@playwright/test'
 
 const openLayout = async (page: Page) => {

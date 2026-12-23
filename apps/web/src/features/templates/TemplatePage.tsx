@@ -9,11 +9,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { EditorSkeleton } from '../cv/EditorSkeleton'
 import { PageError } from '../../components/PageError'
 import { CvPreview } from '../../components/CvPreview'
-import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import { useTemplate, useTemplateActions } from './useTemplates'
 import { templatePreview, type TemplateContent } from '@flowcv/cv'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
+import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 
 export function TemplatePage() {
   const { t } = useI18n()

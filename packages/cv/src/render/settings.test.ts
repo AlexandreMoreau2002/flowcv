@@ -2,8 +2,8 @@ import { shownDate } from './dates'
 import { palette, contrast } from './colors'
 import { describe, expect, it } from 'vitest'
 import { contactKind, sectionKind } from './kinds'
-import type { CvDocument } from '../schema/document'
 import { sampleDocument } from '../template/models'
+import type { CvDocument } from '../schema/document'
 import { orderedSections, renderCvHtml, renderCvSheet, extractCvText, managesPages, usedFonts } from './index'
 
 function sample(layout: Partial<CvDocument['layout']>, tweak: (section: CvDocument['sections'][number]) => object = () => ({})): CvDocument {

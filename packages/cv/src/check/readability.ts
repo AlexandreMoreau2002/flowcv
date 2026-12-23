@@ -1,11 +1,11 @@
 import { fold, squash } from './text'
-import type { CvDocument } from '../schema/document'
 import { shownDate } from '../render/dates'
 import { sectionKind } from '../render/kinds'
 import { lowestContrast } from '../render/colors'
+import type { CvDocument } from '../schema/document'
 import { linkText, shortAddress } from '../schema/links'
-import { hasColumns, orderedSections } from '../render/order'
 import { EMAILS, PHONES, phoneKey } from '../schema/review'
+import { hasColumns, orderedSections } from '../render/order'
 
 // À augmenter quand une règle change : les notes déjà stockées sont alors recalculées.
 export const READABILITY_VERSION = 2

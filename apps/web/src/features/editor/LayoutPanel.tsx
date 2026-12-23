@@ -2,9 +2,9 @@ import { SectionOrder } from './SectionOrder'
 import { useI18n } from '../../i18n/I18nProvider'
 import { usePhotoUrl } from '../data/usePhotoUrl'
 import { SectionSettings } from './SectionSettings'
-import { CV_FONTS, DEFAULT_ACCENT_ON, LAYOUT_OPTIONS, patchLayout } from '@flowcv/cv'
 import type { ContactKind, CvLayout, LayoutPatch, PlanRow } from '@flowcv/cv'
 import { Check, Choice, ColorField, Group, Segment, Slider } from './layoutControls'
+import { CV_FONTS, DEFAULT_ACCENT_ON, LAYOUT_OPTIONS, patchLayout } from '@flowcv/cv'
 import { accentTargets, columnMode, DEFAULTS, optionLabel, type ColumnMode, type LayoutKey } from './layoutValues'
 
 // Une section du CV ou une ligne du plan d'un template : seuls ses réglages comptent ici.

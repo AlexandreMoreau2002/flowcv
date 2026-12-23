@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm'
-import { parseCvDocument, templateFromDocument } from '@flowcv/cv'
 import { hashPassword } from '../domain/auth'
 import { camilleData, seedData } from './data'
 import type { AppDatabase } from '../db/database'
 import type { CvDocument, DataOperation } from '@flowcv/cv'
-import { applications, cvs, revisions, templates, users } from '../db/schema'
+import { parseCvDocument, templateFromDocument } from '@flowcv/cv'
 import { camilleBase, camilleVariant, louisBase } from './documents'
+import { applications, cvs, revisions, templates, users } from '../db/schema'
 
 type SeedApplication = { company: string; role: string; link: string | null; text: string }
 type SeedCv = { id: string; title: string; kind: 'base' | 'variant'; sourceCvId?: string; document: CvDocument; application?: SeedApplication }
