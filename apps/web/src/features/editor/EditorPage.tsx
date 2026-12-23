@@ -1,6 +1,8 @@
 import { OfferPanel } from './OfferPanel'
 import { LayoutPanel } from './LayoutPanel'
 import { extractCvText } from '@flowcv/cv'
+import { CheckPanel } from '../check/CheckPanel'
+import { ScoreBadges } from '../check/ScoreBadges'
 import type { CvDocument } from '@flowcv/cv'
 import { ExportDialog } from './ExportDialog'
 import { Icon } from '../../components/Icon'
@@ -14,11 +16,12 @@ import { isNotAdapted } from '../../lib/cvStatus'
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
 import { CvPreview } from '../../components/CvPreview'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
+import { scoresOf, useRevisionCheck } from '../check/useRevisionCheck'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-type Tab = 'contenu' | 'page' | 'offre'
+type Tab = 'contenu' | 'page' | 'offre' | 'controle'
 
-const TABS: [Tab, TranslationKey][] = [['contenu', 'editor.tabs.content'], ['page', 'editor.tabs.layout'], ['offre', 'editor.tabs.offer']]
+const TABS: [Tab, TranslationKey][] = [['contenu', 'editor.tabs.content'], ['page', 'editor.tabs.layout'], ['offre', 'editor.tabs.offer'], ['controle', 'editor.tabs.check']]
 
 export function EditorPage({ cv }: { cv: CvSummary }) {
   const { formatDate, t } = useI18n()
@@ -70,6 +73,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   }
 
   const revision = saved.revision
+  const check = useRevisionCheck(cv.id, revision.id)
   const leave = (target: string) => (dirty ? setLeaving(target) : navigate(target))
 
   return (
@@ -84,6 +88,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
               : formatDate(revision.createdAt, 'short')}
           </span>
         </div>
+        {check.data && <ScoreBadges onOpen={() => setTab('controle')} scores={scoresOf(check.data)} />}
         {isNotAdapted(saved) && <span className="chip warn">{t('library.card.notAdapted')}</span>}
         <button className="btn sm ghost hide-s" onClick={() => leave(`/cv/${cv.id}/historique`)} type="button"><Icon name="hist" size={16} /> {t('editor.history')}</button>
         <button className="btn sm" disabled={!dirty || save.isPending} onClick={() => submit(saved)} type="button"><Icon name={dirty || save.isPending ? 'save' : 'check'} size={16} /> {save.isPending ? t('editor.saving') : dirty ? t('common.save') : t('editor.saved')}</button>
@@ -101,6 +106,7 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
             {tab === 'contenu' && <ContentPanel document={draft} update={update} />}
             {tab === 'page' && <LayoutPanel layout={draft.layout} update={update} />}
             {tab === 'offre' && <OfferPanel cv={cv} />}
+            {tab === 'controle' && <CheckPanel onEditRequirements={cv.application ? () => setTab('offre') : undefined} query={check} unsaved={dirty} withText />}
           </div>
         </aside>
 

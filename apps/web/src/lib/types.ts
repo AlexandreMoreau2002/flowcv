@@ -1,4 +1,4 @@
-import type { ApplicationDetails, CvDocument } from '@flowcv/cv'
+import type { ApplicationDetails, CvDocument, CvMatch, Readability } from '@flowcv/cv'
 
 export type User = { id: string; email: string; name: string | null; locale: 'fr' | 'en' | null }
 
@@ -52,10 +52,22 @@ export type CvExport = {
   createdAt: string
 }
 
+export type Scores = { readability: number; match: number | null }
+
+export type RevisionCheck = {
+  revisionId: string
+  pageCount: number
+  lastPageFill: number
+  text: string
+  readability: Readability
+  match: CvMatch | null
+}
+
 export type RevisionListItem = RevisionSummary & {
   restoredFromNumber: number | null
   current: boolean
   exported: boolean
+  scores: Scores | null
 }
 
 export type RevisionDetail = RevisionSummary & { document: CvDocument }

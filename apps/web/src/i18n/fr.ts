@@ -195,7 +195,7 @@ export const fr = {
     loading: 'Chargement du CV…'
   },
   editor: {
-    tabs: { content: 'Contenu', layout: 'Mise en page', offer: 'Offre' },
+    tabs: { content: 'Contenu', layout: 'Mise en page', offer: 'Offre', check: 'Contrôle' },
     back: 'Retour à la bibliothèque',
     unsaved: 'Modifications non enregistrées',
     history: 'Historique',
@@ -362,7 +362,14 @@ export const fr = {
         remove: 'Supprimer l’exigence {number}',
         add: 'Ajouter une exigence',
         save: 'Enregistrer les exigences',
-        saved: 'Exigences enregistrées'
+        saved: 'Exigences enregistrées',
+        group: 'Groupe de l’exigence {number}',
+        noGroup: 'Compte seule',
+        newGroup: 'Nouveau groupe',
+        groupName: 'Groupe {number}',
+        groupMin: 'Nombre demandé dans « {name} »',
+        atLeast: 'au moins',
+        among: 'sur {total}'
       },
       research: {
         title: 'L’entreprise',
@@ -539,6 +546,74 @@ export const fr = {
       confirm: 'Revenir à la révision du {date} ?',
       confirmBody: 'Une nouvelle révision reprendra son contenu, rien n’est effacé de l’historique. La photo et les fichiers Sources ne changent pas.',
       restored: 'Révision du {date} reprise, rien n’est effacé'
+    }
+  },
+  check: {
+    title: 'Contrôle',
+    readability: 'Lisibilité ATS',
+    match: 'Correspondance',
+    readabilityOf: 'Lisibilité ATS : {score} sur 100',
+    matchOf: 'Correspondance avec l’offre : {score} sur 100',
+    outOf: '/ 100',
+    run: 'Contrôler',
+    runOf: 'Contrôler la révision du {date}',
+    running: 'Contrôle du PDF en cours…',
+    failed: 'Le contrôle n’a pas abouti. {reason}',
+    unsaved: 'Ces notes portent sur la dernière version enregistrée. Enregistre pour contrôler tes modifications.',
+    pages: { one: '{count} page', other: '{count} pages' },
+    fill: 'Dernière page remplie à {percent} %',
+    showText: 'Voir le texte lu dans le PDF',
+    hideText: 'Masquer le texte lu dans le PDF',
+    pdfText: 'Texte lu dans le PDF',
+    emptyText: 'Aucun texte : le CV est vide.',
+    readabilityHint: 'Ce qu’un logiciel de tri lit dans ton PDF. Calculée par le serveur, identique à chaque fois.',
+    matchTitle: 'Correspondance avec l’offre',
+    matchHint: 'Une exigence compte si elle est visible dans le CV et prouvée par ta Data.',
+    editRequirements: 'Modifier les exigences',
+    noRequirements: 'Pas de note sans exigences. Elles viennent de l’offre liée à ce CV.',
+    fix: 'Correction proposée : {fix}',
+    points: { one: '+{count} point', other: '+{count} points' },
+    checks: {
+      order: 'Ordre de lecture',
+      titles: 'Titres de section',
+      contacts: 'Coordonnées',
+      characters: 'Caractères',
+      visible: 'Texte visible',
+      pages: 'Longueur'
+    },
+    issues: {
+      empty: { problem: 'Le CV n’a aucun contenu visible.', fix: 'ajoute au moins une section.' },
+      columns: { problem: 'Les deux colonnes se mélangent à la lecture.', fix: 'passe la mise en page sur une colonne.' },
+      order: { problem: 'Des passages ne se lisent pas dans l’ordre.', fix: 'raccourcis les textes placés côte à côte.' },
+      titleMissing: { problem: 'Le titre « {value} » n’est pas retrouvé dans le PDF.', fix: 'donne un titre simple à cette section.' },
+      titleUnusual: { problem: '« {value} » n’est pas un titre courant.', fix: 'utilise un titre attendu, comme Profil, Expériences ou Compétences.' },
+      emailMissing: { problem: 'Aucun e-mail lisible dans l’en-tête.', fix: 'écris ton adresse e-mail dans les coordonnées.' },
+      phoneMissing: { problem: 'Aucun téléphone lisible dans l’en-tête.', fix: 'écris ton numéro dans les coordonnées.' },
+      addressHidden: { problem: 'L’adresse du lien « {value} » n’est pas écrite dans le PDF.', fix: 'retire le texte du lien, l’adresse courte s’affiche à la place.' },
+      charactersLost: { problem: 'Caractères perdus dans le PDF : {value}', fix: 'remplace-les par des signes courants.' },
+      icons: { problem: 'Icônes ou emojis : {value}', fix: 'remplace-les par des mots.' },
+      smallText: { problem: 'Le plus petit texte fait {value} pt.', fix: 'augmente la taille du texte pour atteindre 8 pt.' },
+      lowContrast: { problem: 'La couleur d’accent est trop claire (contraste {value}, 4,5 attendus).', fix: 'choisis une couleur plus foncée.' },
+      hiddenCharacters: { problem: 'Le texte contient des caractères invisibles.', fix: 'réécris les passages copiés depuis un autre document.' },
+      outside: { problem: 'Du texte sort de la page.', fix: 'raccourcis les mots ou les adresses trop longs.' },
+      tooManyPages: { problem: 'Le CV fait {value} pages.', fix: 'garde deux pages au plus.' }
+    },
+    status: { covered: 'Couverte', toAdd: 'À ajouter', unproven: 'Sans preuve', notNeeded: 'Pas nécessaire' },
+    importance: { required: 'obligatoire', preferred: 'souhaitée' },
+    group: '{name} : au moins {min} sur {total}',
+    reasons: {
+      covered: 'Preuve : {fact}',
+      missingFromCv: 'Prouvée dans ta Data ({fact}), absente du CV.',
+      visibleUnproven: 'Écrite dans le CV, mais aucun fait confirmé de ta Data ne la nomme.',
+      toVerify: 'Dans ta Data, mais encore à vérifier : {fact}',
+      noFact: 'Aucun fait dans ta Data.',
+      notNeeded: 'Le groupe a déjà le nombre demandé.'
+    },
+    compare: {
+      title: 'Notes ATS',
+      hint: 'Les deux révisions sont comparées à l’offre et à la Data d’aujourd’hui.',
+      same: 'Aucun point de contrôle ne change.',
+      none: 'aucune'
     }
   },
   history: {

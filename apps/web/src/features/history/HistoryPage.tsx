@@ -8,6 +8,8 @@ import { RevisionCompare } from './RevisionCompare'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
 import { revisionLabel } from '../../lib/format'
+import { ScoreBadges } from '../check/ScoreBadges'
+import { CheckButton } from '../check/CheckButton'
 import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import type { CvSummary, RevisionListItem } from '../../lib/types'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
@@ -92,6 +94,7 @@ export function HistoryPage() {
                 <div><b>{formatDate(revision.createdAt, 'long')}</b> {revision.current && <span className="chip plain">{t('history.current')}</span>}</div>
                 <div className="mut">{revisionLabel(revision.label, t)}</div>
               </div>
+              {revision.scores ? <ScoreBadges scores={revision.scores} /> : <CheckButton cvId={id} revision={revision} />}
               <div className="acts">
                 <label className="ck"><input checked={compared.includes(revision.id)} aria-label={t('history.compareOf', { date: formatDate(revision.createdAt, 'long') })} onChange={() => toggle(revision.id)} type="checkbox" /> {t('history.compare')}</label>
                 <span className="grow" />

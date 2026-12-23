@@ -5,6 +5,7 @@ import { extractCvText } from '@flowcv/cv'
 import type { CvDocument } from '@flowcv/cv'
 import { useI18n } from '../../i18n/I18nProvider'
 import { useQueries } from '@tanstack/react-query'
+import { ScoreCompare } from '../check/ScoreCompare'
 import { CvPreview } from '../../components/CvPreview'
 import type { RevisionDetail, RevisionListItem } from '../../lib/types'
 
@@ -40,6 +41,7 @@ export function RevisionCompare({ cvId, before, after }: Props) {
           </div>
         ))}
       </div>
+      <ScoreCompare after={after.id} before={before.id} cvId={cvId} />
       <div className="card cmpl">
         <h3>{t('history.compareView.layout')}</h3>
         {changedLayout.length

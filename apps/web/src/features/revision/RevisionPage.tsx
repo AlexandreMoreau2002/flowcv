@@ -3,6 +3,7 @@ import { api } from '../../lib/api'
 import { Icon } from '../../components/Icon'
 import { CvNotFound } from '../cv/CvNotFound'
 import { useQuery } from '@tanstack/react-query'
+import { CheckPanel } from '../check/CheckPanel'
 import { useI18n } from '../../i18n/I18nProvider'
 import { ExportDialog } from '../editor/ExportDialog'
 import { PageError } from '../../components/PageError'
@@ -10,6 +11,7 @@ import { CvPreview } from '../../components/CvPreview'
 import { revisionLabel } from '../../lib/format'
 import { errorMessage, isNotFound, isUnauthorized } from '../../lib/errors'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { useRevisionCheck } from '../check/useRevisionCheck'
 import { useDelayedVisible } from '../../components/useDelayedVisible'
 import type { CvExport, CvSummary, RevisionDetail } from '../../lib/types'
 
@@ -35,6 +37,7 @@ export function RevisionPage() {
     enabled: showText,
     staleTime: Infinity
   })
+  const check = useRevisionCheck(id, revisionId, revision.isSuccess)
   const loadingVisible = useDelayedVisible(cv.isPending || revision.isPending)
 
   const error = cv.error ?? revision.error
@@ -48,6 +51,7 @@ export function RevisionPage() {
     ...detail,
     current: detail.id === cv.data.cv.revision.id,
     exported: false,
+    scores: null,
     restoredFromNumber: null
   }
 
@@ -60,6 +64,8 @@ export function RevisionPage() {
           <p className="mut">{formatDate(detail.createdAt, 'long')}</p>
         </div>
       </div>
+
+      <section aria-label={t('check.title')} className="revision-check"><CheckPanel query={check} /></section>
 
       <section aria-label={t('revision.previewLabel')} className="revision-preview card">
         <CvPreview document={detail.document} />

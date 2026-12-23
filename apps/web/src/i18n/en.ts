@@ -173,7 +173,7 @@ export const en: Messages = {
     loading: 'Loading CV…'
   },
   editor: {
-    tabs: { content: 'Content', layout: 'Layout', offer: 'Offer' },
+    tabs: { content: 'Content', layout: 'Layout', offer: 'Offer', check: 'Check' },
     back: 'Back to the library',
     unsaved: 'Unsaved changes',
     history: 'History',
@@ -340,7 +340,14 @@ export const en: Messages = {
         remove: 'Remove requirement {number}',
         add: 'Add a requirement',
         save: 'Save requirements',
-        saved: 'Requirements saved'
+        saved: 'Requirements saved',
+        group: 'Group of requirement {number}',
+        noGroup: 'Counts alone',
+        newGroup: 'New group',
+        groupName: 'Group {number}',
+        groupMin: 'Number asked in “{name}”',
+        atLeast: 'at least',
+        among: 'of {total}'
       },
       research: {
         title: 'The company',
@@ -517,6 +524,74 @@ export const en: Messages = {
       confirm: 'Go back to the revision of {date}?',
       confirmBody: 'A new revision will reuse its content, nothing is erased from history. The photo and Sources files do not change.',
       restored: 'Revision of {date} restored, nothing is erased'
+    }
+  },
+  check: {
+    title: 'Check',
+    readability: 'ATS readability',
+    match: 'Match',
+    readabilityOf: 'ATS readability: {score} out of 100',
+    matchOf: 'Match with the offer: {score} out of 100',
+    outOf: '/ 100',
+    run: 'Check',
+    runOf: 'Check the revision of {date}',
+    running: 'Checking the PDF…',
+    failed: 'The check did not complete. {reason}',
+    unsaved: 'These scores are for the last saved version. Save to check your changes.',
+    pages: { one: '{count} page', other: '{count} pages' },
+    fill: 'Last page {percent}% full',
+    showText: 'Show the text read from the PDF',
+    hideText: 'Hide the text read from the PDF',
+    pdfText: 'Text read from the PDF',
+    emptyText: 'No text: the CV is empty.',
+    readabilityHint: 'What screening software reads in your PDF. Computed by the server, the same every time.',
+    matchTitle: 'Match with the offer',
+    matchHint: 'A requirement counts if it is visible in the CV and proven by your Data.',
+    editRequirements: 'Edit requirements',
+    noRequirements: 'No score without requirements. They come from the offer linked to this CV.',
+    fix: 'Suggested fix: {fix}',
+    points: { one: '+{count} point', other: '+{count} points' },
+    checks: {
+      order: 'Reading order',
+      titles: 'Section titles',
+      contacts: 'Contact details',
+      characters: 'Characters',
+      visible: 'Visible text',
+      pages: 'Length'
+    },
+    issues: {
+      empty: { problem: 'The CV has no visible content.', fix: 'add at least one section.' },
+      columns: { problem: 'The two columns get mixed up when read.', fix: 'switch the layout to one column.' },
+      order: { problem: 'Some passages are not read in order.', fix: 'shorten texts placed side by side.' },
+      titleMissing: { problem: 'The title “{value}” is not found in the PDF.', fix: 'give this section a simple title.' },
+      titleUnusual: { problem: '“{value}” is not a common title.', fix: 'use an expected title, such as Profile, Experience or Skills.' },
+      emailMissing: { problem: 'No readable email in the header.', fix: 'write your email address in the contact details.' },
+      phoneMissing: { problem: 'No readable phone number in the header.', fix: 'write your number in the contact details.' },
+      addressHidden: { problem: 'The address of the link “{value}” is not written in the PDF.', fix: 'remove the link text, the short address is shown instead.' },
+      charactersLost: { problem: 'Characters lost in the PDF: {value}', fix: 'replace them with common characters.' },
+      icons: { problem: 'Icons or emojis: {value}', fix: 'replace them with words.' },
+      smallText: { problem: 'The smallest text is {value} pt.', fix: 'increase the text size to reach 8 pt.' },
+      lowContrast: { problem: 'The accent color is too light (contrast {value}, 4.5 expected).', fix: 'choose a darker color.' },
+      hiddenCharacters: { problem: 'The text contains invisible characters.', fix: 'rewrite passages copied from another document.' },
+      outside: { problem: 'Some text runs off the page.', fix: 'shorten words or addresses that are too long.' },
+      tooManyPages: { problem: 'The CV is {value} pages long.', fix: 'keep it to two pages at most.' }
+    },
+    status: { covered: 'Covered', toAdd: 'To add', unproven: 'No proof', notNeeded: 'Not needed' },
+    importance: { required: 'required', preferred: 'preferred' },
+    group: '{name}: at least {min} of {total}',
+    reasons: {
+      covered: 'Proof: {fact}',
+      missingFromCv: 'Proven in your Data ({fact}), missing from the CV.',
+      visibleUnproven: 'Written in the CV, but no confirmed fact in your Data names it.',
+      toVerify: 'In your Data, but still to verify: {fact}',
+      noFact: 'No fact in your Data.',
+      notNeeded: 'The group already has the number it asks for.'
+    },
+    compare: {
+      title: 'ATS scores',
+      hint: 'Both revisions are compared with today’s offer and Data.',
+      same: 'No check changes.',
+      none: 'none'
     }
   },
   history: {
