@@ -16,8 +16,18 @@ function readLines(pieces: Piece[]) {
   return lines.map((line) => line.pieces.sort((a, b) => a.x - b.x).map((piece) => piece.text).join(' ')).join('\n')
 }
 
-// `marginY` en millimètres : le blanc du haut et du bas de page n'est pas de la place perdue.
-export async function measurePdf(buffer: Buffer, marginY: number): Promise<PdfMeasure> {
+type Margins = {
+  // En millimètres : le blanc du haut et du bas de page n'est pas de la place perdue.
+  marginY: number
+  // Un CV à fond, pied de page ou saut de page a ses marges sur chaque page. Sinon, en haut de la première et en bas de la dernière.
+  everyPage?: boolean
+  footer?: boolean
+}
+
+// Le pied de page est centré dans la marge du bas, haute d'au moins 34 px.
+const FOOTER = 34 * 0.75
+
+export async function measurePdf(buffer: Buffer, { marginY, everyPage = false, footer = false }: Margins): Promise<PdfMeasure> {
   const loading = getDocument({ data: new Uint8Array(buffer) })
   const pdf = await loading.promise
   try {
@@ -38,11 +48,12 @@ export async function measurePdf(buffer: Buffer, marginY: number): Promise<PdfMe
       lines.push(readLines(pieces))
       sizes.push(...pieces.map((piece) => piece.size))
       outsideCount += pieces.filter(({ x, y, width }) => x < left - 1 || x + width > right + 1 || y < bottom - 1 || y > top + 1).length
-      // La marge du haut n'existe que sur la première page, celle du bas que sur la dernière.
       const margin = marginY * POINTS_PER_MM
-      const start = top - (index === 1 ? margin : 0)
-      const lowest = Math.min(start, ...pieces.map((piece) => piece.y))
-      lastPageFill = Math.max(0, Math.min(100, Math.round(((start - lowest) / (start - bottom - margin)) * 100)))
+      const start = top - (index === 1 || everyPage ? margin : 0)
+      const end = bottom + (footer ? Math.max(margin, FOOTER) : margin)
+      const content = footer ? pieces.filter((piece) => piece.y >= end) : pieces
+      const lowest = Math.min(start, ...content.map((piece) => piece.y))
+      lastPageFill = Math.max(0, Math.min(100, Math.round(((start - lowest) / (start - end)) * 100)))
     }
     return {
       text: texts.join('\n\n'),

@@ -583,9 +583,10 @@ export const fr = {
     },
     issues: {
       empty: { problem: 'Le CV n’a aucun contenu visible.', fix: 'ajoute au moins une section.' },
-      columns: { problem: 'Les deux colonnes se mélangent à la lecture.', fix: 'passe la mise en page sur une colonne.' },
+      columns: { problem: 'Les deux colonnes se mélangent à la lecture.', fix: 'choisis un template sur une colonne.' },
       order: { problem: 'Des passages ne se lisent pas dans l’ordre.', fix: 'raccourcis les textes placés côte à côte.' },
       titleMissing: { problem: 'Le titre « {value} » n’est pas retrouvé dans le PDF.', fix: 'donne un titre simple à cette section.' },
+      titleHidden: { problem: 'Le titre « {value} » est masqué.', fix: 'affiche le titre de cette section.' },
       titleUnusual: { problem: '« {value} » n’est pas un titre courant.', fix: 'utilise un titre attendu, comme Profil, Expériences ou Compétences.' },
       emailMissing: { problem: 'Aucun e-mail lisible dans l’en-tête.', fix: 'écris ton adresse e-mail dans les coordonnées.' },
       phoneMissing: { problem: 'Aucun téléphone lisible dans l’en-tête.', fix: 'écris ton numéro dans les coordonnées.' },

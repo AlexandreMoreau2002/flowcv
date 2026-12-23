@@ -1,10 +1,14 @@
 import { fold, squash } from './text'
 import type { CvDocument } from '../schema/document'
+import { shownDate } from '../render/dates'
+import { sectionKind } from '../render/kinds'
+import { lowestContrast } from '../render/colors'
 import { linkText, shortAddress } from '../schema/links'
+import { hasColumns, orderedSections } from '../render/order'
 import { EMAILS, PHONES, phoneKey } from '../schema/review'
 
 // À augmenter quand une règle change : les notes déjà stockées sont alors recalculées.
-export const READABILITY_VERSION = 1
+export const READABILITY_VERSION = 2
 
 export const READABILITY_WEIGHTS = { order: 30, titles: 15, contacts: 20, characters: 15, visible: 10, pages: 10 } as const
 
@@ -26,7 +30,7 @@ export type PdfMeasure = {
 export type ReadabilityCheckId = keyof typeof READABILITY_WEIGHTS
 export type ReadabilityIssueCode =
   | 'empty' | 'columns' | 'order'
-  | 'titleMissing' | 'titleUnusual'
+  | 'titleMissing' | 'titleUnusual' | 'titleHidden'
   | 'emailMissing' | 'phoneMissing' | 'addressHidden'
   | 'charactersLost' | 'icons'
   | 'smallText' | 'lowContrast' | 'hiddenCharacters' | 'outside'
@@ -50,31 +54,29 @@ const UNREADABLE = /[\uFFFD\p{Co}\u0000-\u0008]/u
 
 const EMAIL_ONLY = /^[^\s@/]+@[^\s@/]+$/
 
-const visibleSections = (document: CvDocument) => document.sections.filter((section) => section.vis)
+const showsTitle = (section: CvDocument['sections'][number]) => section.view?.title !== false
 
-// Tout le texte que le rendu affiche, dans l'ordre. Un élément sans intitulé n'affiche ni structure ni dates.
-function shownText({ header, ...document }: CvDocument) {
+// Tout le texte que le rendu affiche. Un élément sans intitulé n'affiche ni structure ni dates.
+function shownText(document: CvDocument) {
+  const { header, layout } = document
   const links = (items: { label?: string; url: string }[] | undefined) => (items ?? []).map(linkText)
   return [
     header.name, header.role, header.contacts, ...links(header.links),
-    ...document.sections.filter((section) => section.vis).flatMap((section) => [
-      section.title,
+    ...orderedSections(document).flatMap((section) => [
+      showsTitle(section) ? section.title : undefined,
       ...section.items.flatMap((item) => [
-        ...(item.h ? [item.h, item.s, item.d, item.d ? item.l : undefined] : []),
+        ...(item.h ? [item.h, item.s, item.d && shownDate(item.d, layout), item.d ? item.l : undefined] : []),
         item.t, ...(item.b ?? []), item.k, ...links(item.links)
       ])
-    ])
+    ]),
+    layout.footer?.text
   ].filter((text): text is string => Boolean(text))
 }
 
-// Repères de lecture. Le début d'un intitulé suffit : une date à droite peut couper sa première ligne.
+// Repères de lecture, dans l'ordre du PDF. Le début d'un intitulé suffit : une date à droite peut couper sa première ligne.
 function landmarks(document: CvDocument) {
-  const sections = visibleSections(document)
-  const ordered = document.layout.cols === 2
-    ? [...sections.filter((section) => section.col === 'main'), ...sections.filter((section) => section.col === 'side')]
-    : sections
-  return ordered.flatMap((section) => [
-    squash(section.title).slice(0, 20),
+  return orderedSections(document).flatMap((section) => [
+    showsTitle(section) ? squash(section.title).slice(0, 20) : '',
     ...section.items.flatMap((item) => [squash(item.h ?? '').slice(0, 20), ...[item.t, ...(item.b ?? []), item.k].map((text) => squash(text ?? ''))])
   ]).filter(Boolean)
 }
@@ -97,14 +99,17 @@ function checkOrder(document: CvDocument, pdf: PdfMeasure): Assessment {
   if (marks.length === 0) return { ratio: 0, issues: [{ code: 'empty' }] }
   const ratio = Math.min(orderRatio(marks, pdf.text), orderRatio(marks, pdf.lines))
   if (ratio === 1) return { ratio, issues: [] }
-  return { ratio, issues: [{ code: document.layout.cols === 2 ? 'columns' : 'order' }] }
+  return { ratio, issues: [{ code: hasColumns(document) ? 'columns' : 'order' }] }
 }
 
 function checkTitles(document: CvDocument, pdf: PdfMeasure): Assessment {
-  const sections = visibleSections(document)
+  const sections = orderedSections(document)
   if (sections.length === 0) return { ratio: 0, issues: [{ code: 'empty' }] }
   const read = squash(pdf.text)
-  const issues = sections.flatMap(({ title }): ReadabilityIssue[] => {
+  const issues = sections.flatMap((section): ReadabilityIssue[] => {
+    const { title } = section
+    // Un profil se comprend sans titre, pas une expérience ni une formation.
+    if (!showsTitle(section)) return sectionKind(title) === 'profile' ? [] : [{ code: 'titleHidden', value: title }]
     if (!squash(title) || !read.includes(squash(title))) return [{ code: 'titleMissing', value: title }]
     return STANDARD_TITLES.test(fold(title)) ? [] : [{ code: 'titleUnusual', value: title }]
   })
@@ -140,28 +145,8 @@ function checkCharacters(document: CvDocument, pdf: PdfMeasure): Assessment {
   return { ratio: Math.max(0, 1 - (icons.length + lost.length + (broken ? 1 : 0)) / 3), issues }
 }
 
-function rgb(color: string) {
-  const hex = color.slice(1)
-  const pairs = hex.length <= 4 ? [...hex].map((digit) => digit + digit) : hex.match(/../g) ?? []
-  const [red = 26, green = 26, blue = 26, alpha = 255] = pairs.map((pair) => Number.parseInt(pair, 16))
-  return [red, green, blue].map((channel) => 255 + (channel - 255) * (alpha / 255))
-}
-
-function luminance(channels: number[]) {
-  const [red = 0, green = 0, blue = 0] = channels.map((channel) => channel / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-}
-
-// La couleur d'accent est la seule réglable : nom et titres sur blanc, ou titres sur un fond à 12 %.
-function accentContrast({ accent, hStyle }: CvDocument['layout']) {
-  if (!/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(accent)) return 21
-  const ink = rgb(accent)
-  const paper = hStyle === 'fill' ? ink.map((channel) => channel * 0.12 + 255 * 0.88) : [255, 255, 255]
-  return (luminance(paper) + 0.05) / (luminance(ink) + 0.05)
-}
-
 function checkVisible(document: CvDocument, pdf: PdfMeasure): Assessment {
-  const contrast = accentContrast(document.layout)
+  const contrast = lowestContrast(document)
   const issues: ReadabilityIssue[] = [
     ...(pdf.minFontSize !== null && pdf.minFontSize < MIN_FONT_SIZE ? [{ code: 'smallText' as const, value: pdf.minFontSize.toFixed(1) }] : []),
     ...(contrast < MIN_CONTRAST ? [{ code: 'lowContrast' as const, value: contrast.toFixed(1) }] : []),

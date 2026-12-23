@@ -39,7 +39,8 @@ describe('scoreReadability', () => {
 
   it('repère des colonnes entremêlées à la lecture ligne par ligne', () => {
     const lines = text.replace('Profil\nApplications web testées.\nExpériences', 'Expériences\nProfil\nApplications web testées.')
-    const twoColumns = change({ layout: { ...document.layout, cols: 2 } })
+    const [profile, experience] = document.sections
+    const twoColumns = change({ layout: { ...document.layout, cols: 2 }, sections: [profile!, { ...experience!, col: 'side' }] })
     const order = check('order', twoColumns, { lines })
     expect(order.issues).toEqual([{ code: 'columns' }])
     expect(order.points).toBeLessThan(30)
@@ -78,5 +79,40 @@ describe('scoreReadability', () => {
 
   it('ne plante pas sur un CV vide', () => {
     expect(scoreReadability(change({ sections: [] }), { ...pdf, text: '', lines: '', minFontSize: null }).score).toBeLessThan(50)
+  })
+})
+
+describe('scoreReadability avec les réglages de mise en page', () => {
+  const layout = (patch: Partial<CvDocument['layout']>) => change({ layout: { ...document.layout, ...patch } })
+
+  it('suit l’ordre du PDF quand l’en-tête est sur le côté', () => {
+    const [profile, experience] = document.sections
+    const aside = { ...layout({ headPos: 'left', cols: 2 }), sections: [{ ...experience! }, { ...profile!, col: 'side' }] }
+    expect(check('order', aside).issues).toEqual([])
+    const mixed = text.replace('Profil\nApplications web testées.\nExpériences', 'Expériences\nProfil\nApplications web testées.')
+    expect(check('order', aside, { lines: mixed }).issues).toEqual([{ code: 'columns' }])
+  })
+
+  it('compte la date telle qu’elle est affichée', () => {
+    const dated = { ...layout({ dateFmt: 'numeric' }), sections: [{ ...document.sections[1]!, items: [{ h: 'Développeuse', d: 'novembre 2024' }] }] }
+    expect(check('characters', dated, { text: `${text}\n11/2024 2` }).issues).toEqual([])
+  })
+
+  it('accepte un profil sans titre, pas une expérience', () => {
+    const [profile, experience] = document.sections
+    expect(check('titles', change({ sections: [{ ...profile!, view: { title: false } }, experience!] })).issues).toEqual([])
+    expect(check('titles', change({ sections: [profile!, { ...experience!, view: { title: false } }] })).issues).toEqual([{ code: 'titleHidden', value: 'Expériences' }])
+  })
+
+  it('mesure le contraste de chaque texte sur son vrai fond', () => {
+    const issues = (patch: Partial<CvDocument['layout']>) => check('visible', layout(patch)).issues.map(({ code }) => code)
+    expect(issues({ colorMode: 'multi', text: '#ffffff', bg: '#102030', accent: '#ffcc66' })).toEqual([])
+    expect(issues({ colorMode: 'multi', text: '#777777', bg: '#555555' })).toEqual(['lowContrast'])
+    // Un accent clair gêne sur du texte, pas sur des filets ni dans un bandeau dont l'encre s'adapte.
+    expect(issues({ accent: '#ffd54a' })).toEqual(['lowContrast'])
+    expect(issues({ accent: '#ffd54a', accentOn: ['rules', 'levels'] })).toEqual([])
+    expect(issues({ accent: '#ffd54a', accentOn: ['rules'], hStyle: 'solid' })).toEqual([])
+    expect(issues({ accent: '#ffd54a', accentOn: ['name'], zone: 'header' })).toEqual([])
+    expect(issues({ accent: '#ffd54a', accentOn: ['dates'] })).toEqual(['lowContrast'])
   })
 })

@@ -561,9 +561,10 @@ export const en: Messages = {
     },
     issues: {
       empty: { problem: 'The CV has no visible content.', fix: 'add at least one section.' },
-      columns: { problem: 'The two columns get mixed up when read.', fix: 'switch the layout to one column.' },
+      columns: { problem: 'The two columns get mixed up when read.', fix: 'choose a one-column template.' },
       order: { problem: 'Some passages are not read in order.', fix: 'shorten texts placed side by side.' },
       titleMissing: { problem: 'The title “{value}” is not found in the PDF.', fix: 'give this section a simple title.' },
+      titleHidden: { problem: 'The title “{value}” is hidden.', fix: 'show the title of this section.' },
       titleUnusual: { problem: '“{value}” is not a common title.', fix: 'use an expected title, such as Profile, Experience or Skills.' },
       emailMissing: { problem: 'No readable email in the header.', fix: 'write your email address in the contact details.' },
       phoneMissing: { problem: 'No readable phone number in the header.', fix: 'write your number in the contact details.' },

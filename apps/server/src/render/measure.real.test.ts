@@ -4,7 +4,7 @@ import { camilleData } from '../seed/data'
 import { closeBrowser, printPdf } from './pdf'
 import { camilleBase } from '../seed/documents'
 import { afterAll, describe, expect, it } from 'vitest'
-import { applyDataOperations, createBlankData, renderCvHtml, scoreMatch, scoreReadability, type CvDocument } from '@flowcv/cv'
+import { applyDataOperations, createBlankData, hasFooter, managesPages, renderCvHtml, scoreMatch, scoreReadability, TEMPLATE_MODELS, templatePreview, usedFonts, type CvDocument } from '@flowcv/cv'
 
 let chromiumReady = true
 try {
@@ -14,7 +14,7 @@ try {
   await closeBrowser()
 }
 
-const measure = async (document: CvDocument) => measurePdf(await printPdf(renderCvHtml(document, { fontCss: fontCss() }), document.layout.fmt), document.layout.my)
+const measure = async (document: CvDocument) => measurePdf(await printPdf(renderCvHtml(document, { fontCss: fontCss(usedFonts(document)) }), document.layout.fmt), { marginY: document.layout.my, everyPage: managesPages(document), footer: hasFooter(document.layout) })
 const base: CvDocument = { ...camilleBase, header: { ...camilleBase.header, contacts: 'Grenoble / camille.demo@exemple.fr / 06 00 00 00 01' } }
 
 describe.skipIf(!chromiumReady)('les notes sur un vrai PDF', () => {
@@ -34,6 +34,17 @@ describe.skipIf(!chromiumReady)('les notes sur un vrai PDF', () => {
     const document: CvDocument = { ...base, layout: { ...base.layout, cols: 2 }, sections }
     const order = scoreReadability(document, await measure(document)).checks[0]!
     expect(order.issues).toEqual([{ code: 'columns' }])
+  })
+
+  it.each(TEMPLATE_MODELS.map((model) => [model.id, model] as const))('garde le texte lisible et dans la page avec le modèle %s', async (_, model) => {
+    const document = templatePreview(model)
+    const pdf = await measure(document)
+    const { checks } = scoreReadability(document, pdf)
+    const issues = checks.flatMap((check) => check.issues.map((issue) => issue.code))
+    // Seules des colonnes peuvent coûter des points, jamais une couleur, une icône ou un caractère perdu.
+    expect(issues.filter((code) => code !== 'columns' && code !== 'order')).toEqual([])
+    if (document.layout.cols === 1) expect(issues).toEqual([])
+    expect(pdf.outsideCount).toBe(0)
   })
 
   it('note la correspondance avec une offre fictive', async () => {

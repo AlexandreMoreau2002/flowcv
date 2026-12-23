@@ -7,7 +7,7 @@ import type { AppDatabase } from '../db/database'
 import { applications, revisionChecks, revisions, type RevisionCheck } from '../db/schema'
 import { ownedRevision, parseDocument, readExportFile, type ExportDependencies } from './exports'
 import {
-  scoreMatch, scoreReadability, parseApplicationDetails, MATCH_VERSION, READABILITY_VERSION,
+  hasFooter, managesPages, parseApplicationDetails, scoreMatch, scoreReadability, MATCH_VERSION, READABILITY_VERSION,
   type CvMatch, type PdfMeasure, type Readability, type Requirement
 } from '@flowcv/cv'
 
@@ -38,7 +38,7 @@ export async function checkRevision(db: AppDatabase, user: AuthUser, cvId: strin
   if (row?.version !== READABILITY_VERSION) {
     const document = parseDocument(revision.document)
     const { bytes } = await readExportFile(db, user, cv.id, revision.id, deps)
-    const measure = await measurePdf(bytes, document.layout.my)
+    const measure = await measurePdf(bytes, { marginY: document.layout.my, everyPage: managesPages(document), footer: hasFooter(document.layout) })
     const values = {
       version: READABILITY_VERSION,
       measure: JSON.stringify(measure),
