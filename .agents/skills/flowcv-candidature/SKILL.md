@@ -47,12 +47,30 @@ Un outil du tableau ci-dessous n’apparaît pas : la liste d’outils du client
 | `set_application_details` | Ranger avec l’offre ses exigences et la recherche sur l’entreprise. |
 | `save_revision` | Enregistrer un document complet, avec un libellé court qui dit ce qui change. Pour composer un CV. |
 | `edit_cv` | Corriger une ou plusieurs lignes sans renvoyer tout le document. Pour retoucher un CV. |
-| `review_pdf` | Relire le PDF : nombre de pages, texte extrait, adresses cliquables et image de chaque page. |
+| `check_revision` | Contrôler le PDF avant de le rendre : pages, remplissage, texte extrait, adresses cliquables, deux notes ATS avec une correction par point, et image de chaque page. |
+| `review_pdf` | La même relecture sans les notes. Préférer `check_revision`. |
 | `export_pdf` | Obtenir le lien du PDF à donner à Alexandre. |
 
 ### Avertissements du serveur
 
-`create_variant`, `save_revision`, `edit_cv`, `review_pdf` et `export_pdf` renvoient `warnings` : exigences ou recherche absentes, coordonnées oubliées, coordonnées d’un tiers, PDF non relu. Traiter chaque ligne avant de rendre le CV. Si une ligne ne peut pas être traitée, le dire au rendu. Une liste vide ne remplace pas la relecture : le serveur ne juge ni les phrases ni la mise en page.
+`create_variant`, `save_revision`, `edit_cv`, `check_revision`, `review_pdf` et `export_pdf` renvoient `warnings` : exigences ou recherche absentes, coordonnées oubliées, coordonnées d’un tiers, PDF non relu. Traiter chaque ligne avant de rendre le CV. Si une ligne ne peut pas être traitée, le dire au rendu. Une liste vide ne remplace pas la relecture : le serveur ne juge ni les phrases ni la mise en page.
+
+### Notes ATS
+
+`save_revision` et `edit_cv` renvoient `check`, calculé par le serveur sur le vrai PDF. `check_revision` donne le même contrôle, avec le texte extrait et les images.
+
+- **Lisibilité** (`readability`, sur 100) : ordre de lecture, titres, coordonnées, caractères, texte visible, longueur. Toujours corriger ce qui peut l’être : chaque point perdu vient avec sa correction. Si la correction change une mise en page voulue par Alexandre (passer de deux colonnes à une, par exemple), la lui proposer au lieu de l’appliquer.
+- **Correspondance** (`match`, sur 100, `null` sans exigences) : une exigence compte si elle est visible dans le CV **et** prouvée par un fait confirmé. Obligatoire : 3. Souhaitée : 1. Une exigence groupée ne compte que jusqu’au minimum du groupe.
+
+| `status` (détail dans `fix`) | Quoi faire |
+|---|---|
+| « couverte » | Rien. |
+| « à ajouter » | La Data la prouve, le CV ne la montre pas : l’ajouter avec le mot de l’offre, et le `factId` donné. |
+| « sans preuve », écrite dans le CV | Le CV l’affirme sans fait confirmé : relier le bon fait, poser la question, ou retirer le mot. |
+| « sans preuve », à vérifier dans la Data | Demander à Alexandre de confirmer le fait. |
+| « sans preuve », absente de la Data | Poser la question une fois. Sans preuve, la laisser ainsi et la signaler au rendu. |
+
+Une note n’est pas un objectif. **Ne jamais la gonfler** : pas de fait non prouvé, pas de liste de mots-clés sans lien avec l’expérience, pas de texte caché, pas d’exigence retirée ou rétrogradée pour gagner des points. **Ne jamais écarter une offre à cause d’une note** : une correspondance faible dit ce qui manque, pas qu’il faut renoncer.
 
 ## Écrire dans la Data
 
@@ -79,7 +97,9 @@ Alexandre peut s’arrêter à tout moment : la Data reste utilisable incomplèt
 Ne jamais bloquer, écarter ni déconseiller une offre : Alexandre veut ratisser large. Un écart se signale au rendu et n’arrête pas le travail.
 
 1. **Offre.** Il faut le texte complet : si seul un lien est donné et que la page n’est pas lisible, le demander. Vérifier avec `list_cvs` qu’une variante n’existe pas déjà pour cette offre. Puis `create_variant` depuis le **CV de base** (`type: base` dans `list_cvs`), titre « <Poste> · <Entreprise> », avec `application` (texte, entreprise, poste, lien). Ne pas partir d’une autre variante, sauf demande d’Alexandre : elle garde les choix et les oublis faits pour une autre offre.
-2. **Exigences.** Relever chaque exigence : `name`, `variants` (synonymes et mots-clés qu’un ATS chercherait) et `importance` (`required` si l’offre la présente comme indispensable, `preferred` sinon).
+2. **Exigences.** Relever chaque exigence : `name`, `variants` (synonymes et mots-clés qu’un ATS chercherait) et `importance` (`required` si l’offre la présente comme indispensable, `preferred` sinon). Un nom court, celui qu’on lirait dans un CV (« Python », pas « Bonne maîtrise de Python »).
+   - **« N parmi M »** : si l’offre demande un nombre d’éléments dans une liste (« trois compétences sur quatre », « Python ou Go », « un cloud parmi AWS, GCP, Azure »), mettre chaque élément sur sa ligne, avec le même `group: { name, min }` : `{ name: "Compétences clés", min: 3 }`. Tout noter obligatoire sans groupe fausse la note.
+   - Avant de renvoyer des exigences, relire `get_cv` et garder les corrections du candidat, groupes compris.
 3. **Entreprise.** Chercher le site, le produit, la stack et l’actualité, puis les avis de salariés, avec des sources lisibles sans connexion. Ne jamais contourner un blocage, un captcha ou une page de connexion.
    - `summary` : l’essentiel en un paragraphe, avec `sources`.
    - `reviews` : le nombre d’avis réellement lus, et depuis quand. Une note moyenne affichée n’est pas un avis lu.
@@ -95,21 +115,22 @@ Ne jamais bloquer, écarter ni déconseiller une offre : Alexandre veut ratisser
 
    Enregistrer les réponses dans la Data avec `apply_data_changes`, source `chat`, puis relire `get_data`. S’il répond « passe », ou « non » à une question, continuer et laisser ces exigences sans preuve.
 6. **Composer.** `get_cv` sur la variante, puis choisir, ordonner et reformuler les faits confirmés pour cette offre. Garder le `layout`. Employer les mots de l’offre quand un fait les prouve. Chaque élément porte les `factIds` des faits repris.
-7. **Enregistrer** avec `save_revision`. Si la réponse contient `itemsWithoutFacts`, relier ces éléments à leurs faits ou les retirer, avec `edit_cv`. `linkWarnings` signale les liens à corriger.
-8. **Relire** le PDF avec `review_pdf` et la liste « Relecture avant le rendu ». Corriger avec `edit_cv`, toutes les corrections dans un seul lot, puis rappeler `review_pdf` et reprendre la liste.
+7. **Enregistrer** avec `save_revision`. Si la réponse contient `itemsWithoutFacts`, relier ces éléments à leurs faits ou les retirer, avec `edit_cv`. `linkWarnings` signale les liens à corriger, `check` donne les notes : traiter les corrections proposées (section « Notes ATS »).
+8. **Relire** le PDF avec `check_revision` et la liste « Relecture avant le rendu ». Corriger avec `edit_cv`, toutes les corrections dans un seul lot, puis rappeler `check_revision` et reprendre la liste.
 9. **Exporter** la révision relue avec `export_pdf`, puis rendre le résultat.
 
 ### Relecture avant le rendu
 
-Obligatoire. Appeler `review_pdf`, regarder chaque image et vérifier chaque point, un par un :
+Obligatoire. Appeler `check_revision`, regarder chaque image et vérifier chaque point, un par un :
 
-- **Coordonnées complètes** : comparer l’en-tête aux `infos` de la Data (e-mail, téléphone, adresse, chaque lien). Rien ne doit avoir disparu, surtout le lien LinkedIn. Chaque lien de la Data va dans `header.links`, et son adresse doit figurer dans les `links` de `review_pdf`.
+- **Coordonnées complètes** : comparer l’en-tête aux `infos` de la Data (e-mail, téléphone, adresse, chaque lien). Rien ne doit avoir disparu, surtout le lien LinkedIn. Chaque lien de la Data va dans `header.links`, et son adresse doit figurer dans les `links` de `check_revision`.
+- **Notes** : chaque point perdu en lisibilité est corrigé ou expliqué, aucune exigence ne reste « à ajouter », aucune n’est écrite dans le CV sans preuve.
 - **Aucune coordonnée de tiers** : ni nom, ni téléphone, ni e-mail d’une référence. Écrire « Référence sur demande », sauf demande explicite d’Alexandre.
 - **Pas de jargon interne** : un recruteur non technique doit comprendre chaque ligne. « Harnais IA » devient « outillage et règles pour encadrer les agents IA ». Les noms de technologies demandés par l’offre restent.
 - **Utilité de chaque expérience** : dire à quoi le travail a servi, pas seulement les technologies. Chercher d’abord ce résultat dans la Data (problème de départ, chiffre, effet) et le reprendre. S’il manque un résultat qui n’a pas encore été demandé, s’arrêter ici, le demander à Alexandre et attendre sa réponse avant d’exporter : ce n’est pas une suggestion à glisser au rendu. Ne jamais l’inventer. S’il a répondu « passe » ou « non », garder la description factuelle.
 - **Pas d’exagération** : relire chaque phrase du profil face aux faits. Une seule refonte prouvée ne devient pas « habitué aux refontes ».
 - **Pas de répétition inutile** : une même réalisation ou méthode (agilité, revue de code) n’est racontée qu’une fois. Un mot-clé peut figurer dans les compétences et dans l’expérience qui le prouve.
-- **Page bien remplie** : s’il reste de la place, ajouter un fait confirmé utile pour l’offre. Sans fait utile, laisser l’espace.
+- **Page bien remplie** (`lastPageFill`) : s’il reste de la place, ajouter un fait confirmé utile pour l’offre. Sans fait utile, laisser l’espace.
 - **Mise en page saine** : pas de texte coupé, pas de titre seul en bas de page, pas de dernière page presque vide.
 
 Si `imagesShown` est inférieur à `pageCount`, ou si les images ne s’affichent pas, le dire au rendu : ces pages restent à contrôler par Alexandre. Ne jamais annoncer un PDF relu sans l’avoir vu.
@@ -117,6 +138,7 @@ Si `imagesShown` est inférieur à `pageCount`, ou si les images ne s’affichen
 ### Rendu à Alexandre
 
 - Le lien de la révision (`links.revision`) et celui du PDF (`links.pdf`).
+- Les deux notes, en une ligne : lisibilité ATS et correspondance, avec ce qui explique les points manquants. Sans exigences, la lisibilité seule.
 - Ce qui est mis en avant et pourquoi, en deux ou trois phrases.
 - Les exigences sans preuve, une par ligne, obligatoires d’abord.
 - Les écarts avec l’offre, en une ligne et seulement s’il y en a : annonce ancienne, expérience, diplôme ou lieu.
@@ -138,7 +160,7 @@ Le CV de base sert de modèle de mise en page aux variantes. Il doit ressembler 
 2. `create_cv` avec le titre « CV de base », puis `get_cv`.
 3. Relever la mise en page avant le texte : colonnes, police, tailles relatives, marges, interligne, position des dates, style des titres, couleur, alignement. Remplir tout le `layout`.
 4. Retranscrire section par section, avec les mêmes titres, le même ordre et la même colonne. Ne rien inventer ; marquer `[illisible]` ce qu’on ne peut pas lire. Relier chaque élément à ses `factIds` quand la Data contient déjà ces faits confirmés.
-5. `save_revision`, puis `review_pdf` et comparaison avec la capture. Ajuster le `layout` avec `save_revision`, deux ou trois fois au plus.
+5. `save_revision`, puis `check_revision` et comparaison avec la capture. Ajuster le `layout` avec `save_revision`, deux ou trois fois au plus.
 6. `export_pdf`, puis rendre les liens, les passages illisibles et les écarts qui restent.
 
 ## Document
