@@ -8,7 +8,9 @@ import { AccountPage } from '../features/account/AccountPage'
 import { DataInfosPage } from '../features/data/DataInfosPage'
 import { RequireSession } from '../features/auth/RequireSession'
 import { RevisionPage } from '../features/revision/RevisionPage'
+import { TemplatePage } from '../features/templates/TemplatePage'
 import { DataHistoryPage } from '../features/data/DataHistoryPage'
+import { TemplatesPage } from '../features/templates/TemplatesPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 
@@ -25,6 +27,8 @@ export function App() {
       <Route path="/data/informations" element={<RequireSession><DataInfosPage /></RequireSession>} />
       <Route path="/data/historique" element={<RequireSession><DataHistoryPage /></RequireSession>} />
       <Route path="/data/:section" element={<RequireSession><DataPage /></RequireSession>} />
+      <Route path="/templates" element={<RequireSession><TemplatesPage /></RequireSession>} />
+      <Route path="/templates/:id" element={<RequireSession><TemplatePage /></RequireSession>} />
       <Route path="/cv/:id" element={<RequireSession><CvPage /></RequireSession>} />
       <Route path="/cv/:id/historique" element={<RequireSession><HistoryPage /></RequireSession>} />
       <Route path="/cv/:id/revisions/:revisionId" element={<RequireSession><RevisionPage /></RequireSession>} />

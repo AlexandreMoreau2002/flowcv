@@ -23,7 +23,7 @@ export function sectionKind(title: string): SectionIcon {
 export function contactKind(text: string, url = ''): ContactKind | 'place' {
   const target = (url || text).trim().toLowerCase()
   if (/^mailto:|[^\s@/]+@[^\s@/]+\.[a-z]{2,}/.test(target)) return 'email'
-  if (/^tel:/.test(target)) return 'phone'
+  if (target.startsWith('tel:')) return 'phone'
   if (/(^|[/.])github\.com/.test(target)) return 'github'
   if (/(^|[/.])linkedin\.com/.test(target)) return 'linkedin'
   if (url) return 'site'

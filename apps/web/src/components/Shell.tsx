@@ -25,6 +25,14 @@ function CardsIcon() {
   )
 }
 
+function LayoutIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <path d="M5 4h14v16H5zM5 9h14M14 9v11" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 function initials(user: User) {
   const source = user.name?.trim() || user.email
   const words = source.split(/[\s@._-]+/).filter(Boolean)
@@ -51,12 +59,16 @@ export function Shell({ children, user }: { children: React.ReactNode; user: Use
         <nav className="nav">
           <Link aria-current={inLibrary ? 'page' : undefined} className={inLibrary ? 'on' : undefined} to="/bibliotheque">{t('nav.library')}</Link>
           <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/data">{t('nav.data')}</NavLink>
+          <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/templates">{t('nav.templates')}</NavLink>
           <NavLink className={({ isActive }) => (isActive ? 'on' : undefined)} to="/compte">{t('nav.account')}</NavLink>
         </nav>
         <span className="grow" />
         <span className="top-user">{user.name ?? user.email}</span>
         <NavLink aria-label={t('nav.data')} className="top-data" to="/data">
           <CardsIcon />
+        </NavLink>
+        <NavLink aria-label={t('nav.templates')} className="top-data" to="/templates">
+          <LayoutIcon />
         </NavLink>
         <Link aria-label={t('nav.myAccount')} className="top-avatar" to="/compte">{initials(user)}</Link>
         <button aria-label={t('nav.logout')} className="btn ghost logout" onClick={logout} type="button">

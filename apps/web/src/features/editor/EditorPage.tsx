@@ -1,23 +1,25 @@
 import { OfferPanel } from './OfferPanel'
 import { LayoutPanel } from './LayoutPanel'
-import { extractCvText } from '@flowcv/cv'
-import { CheckPanel } from '../check/CheckPanel'
-import { ScoreBadges } from '../check/ScoreBadges'
 import type { CvDocument } from '@flowcv/cv'
-import { ExportDialog } from './ExportDialog'
 import { Icon } from '../../components/Icon'
+import { ExportDialog } from './ExportDialog'
 import { ContentPanel } from './ContentPanel'
 import { Modal } from '../../components/Modal'
-import { Link, useNavigate } from 'react-router'
-import type { CvSummary } from '../../lib/types'
-import { useToast } from '../../components/Toast'
+import { useIsPhone } from '../data/useIsPhone'
 import { errorMessage } from '../../lib/errors'
+import { CheckPanel } from '../check/CheckPanel'
+import { Link, useNavigate } from 'react-router'
+import { useToast } from '../../components/Toast'
 import { isNotAdapted } from '../../lib/cvStatus'
-import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
+import { ScoreBadges } from '../check/ScoreBadges'
 import { CvPreview } from '../../components/CvPreview'
+import { applyTemplate, extractCvText } from '@flowcv/cv'
+import type { CvSummary, Template } from '../../lib/types'
+import { TemplatePicker } from '../templates/TemplatePicker'
 import { SaveConflict, useSaveRevision } from './useSaveRevision'
-import { scoresOf, useRevisionCheck } from '../check/useRevisionCheck'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useI18n, type TranslationKey } from '../../i18n/I18nProvider'
+import { scoresOf, useRevisionCheck } from '../check/useRevisionCheck'
 
 type Tab = 'contenu' | 'page' | 'offre' | 'controle'
 
@@ -31,6 +33,8 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   // `saved` is the revision the draft started from; the query cache may move on.
   const [saved, setSaved] = useState(cv)
   const [draft, setDraft] = useState<CvDocument>(cv.document)
+  // Le template appliqué au brouillon, envoyé avec le prochain enregistrement.
+  const [applied, setApplied] = useState<Template | null>(null)
   const [conflict, setConflict] = useState<CvSummary | null>(null)
   const [tab, setTab] = useState<Tab>('contenu')
   const [pages, setPages] = useState(1)
@@ -39,7 +43,9 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   const [exporting, setExporting] = useState(false)
   const [showText, setShowText] = useState(false)
 
-  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved.document), [draft, saved])
+  const phone = useIsPhone()
+
+  const dirty = useMemo(() => applied !== null || JSON.stringify(draft) !== JSON.stringify(saved.document), [applied, draft, saved])
   const update = useCallback((change: (document: CvDocument) => CvDocument) => setDraft(change), [])
 
   useEffect(() => {
@@ -50,10 +56,11 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
   }, [dirty])
 
   const submit = (base: CvSummary) => {
-    save.mutate({ baseRevisionId: base.revision.id, document: draft }, {
+    save.mutate({ baseRevisionId: base.revision.id, document: draft, template: applied ? { id: applied.id, layoutAt: applied.layoutAt } : undefined }, {
       onSuccess: (next) => {
         setSaved(next)
         setDraft(next.document)
+        setApplied(null)
         setConflict(null)
         toast.success(t('editor.revisionSaved'))
       },
@@ -68,8 +75,15 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
     if (!conflict) return
     setSaved(conflict)
     setDraft(conflict.document)
+    setApplied(null)
     setConflict(null)
     setGeneration((value) => value + 1)
+  }
+
+  const apply = (template: Template) => {
+    setDraft((document) => applyTemplate(document, template))
+    setApplied(template)
+    toast.success(t('editor.layout.template.applied', { name: template.name }))
   }
 
   const revision = saved.revision
@@ -104,7 +118,22 @@ export function EditorPage({ cv }: { cv: CvSummary }) {
           </div>
           <div aria-labelledby={`tab-${tab}`} className="pbody" id="editor-panel" key={generation} role="tabpanel">
             {tab === 'contenu' && <ContentPanel document={draft} update={update} />}
-            {tab === 'page' && <LayoutPanel layout={draft.layout} update={update} />}
+            {tab === 'page' && (
+              <>
+                <TemplatePicker current={applied ? { id: applied.id, name: applied.name, changed: false } : cv.template} onApply={apply} />
+                {phone
+                  ? <p className="mut small">{t('editor.layout.phoneHint')}</p>
+                  : (
+                    <LayoutPanel
+                      layout={draft.layout}
+                      onLayout={(change) => update((document) => ({ ...document, layout: change(document.layout) }))}
+                      onRows={(change) => update((document) => ({ ...document, sections: change(document.sections) }))}
+                      rows={draft.sections}
+                      withFooterText
+                    />
+                  )}
+              </>
+            )}
             {tab === 'offre' && <OfferPanel cv={cv} />}
             {tab === 'controle' && <CheckPanel onEditRequirements={cv.application ? () => setTab('offre') : undefined} query={check} unsaved={dirty} withText />}
           </div>

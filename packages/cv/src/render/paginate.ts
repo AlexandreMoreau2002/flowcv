@@ -2,7 +2,7 @@
 // La même fonction tourne dans l'aperçu et dans Chromium avant l'impression. Elle est envoyée sous forme de
 // texte : aucun import, aucune variable extérieure. Elle se rejoue sans effet cumulé.
 export function paginateSheet(sheet: HTMLElement, pageHeight: number): number {
-  for (const added of [...sheet.querySelectorAll('[data-pg]')]) added.remove()
+  for (const added of sheet.querySelectorAll('[data-pg]')) added.remove()
   sheet.style.height = 'auto'
   sheet.style.minHeight = `${pageHeight}px`
   const top = Number(sheet.dataset.top)

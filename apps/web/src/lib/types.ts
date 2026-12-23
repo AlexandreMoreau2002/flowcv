@@ -1,4 +1,4 @@
-import type { ApplicationDetails, CvDocument, CvMatch, Readability } from '@flowcv/cv'
+import type { ApplicationDetails, CvDocument, CvMatch, Readability, TemplateContent } from '@flowcv/cv'
 
 export type User = { id: string; email: string; name: string | null; locale: 'fr' | 'en' | null }
 
@@ -39,6 +39,17 @@ export type CvSummary = {
   document: CvDocument
   revision: RevisionSummary
   application: Application | null
+  // `changed` : le template a été modifié depuis que ce CV l'a reçu.
+  template: { id: string; name: string; changed: boolean } | null
+}
+
+export type Template = TemplateContent & {
+  id: string
+  name: string
+  usedBy: number
+  layoutAt: string
+  createdAt: string
+  updatedAt: string
 }
 
 export type CvExport = {

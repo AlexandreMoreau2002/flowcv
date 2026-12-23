@@ -111,7 +111,7 @@ export function ContentPanel({ document, update }: { document: CvDocument; updat
           <div className={`sec ${section.vis ? '' : 'off'}`} key={section.id}>
             <div className="sech">
               <button aria-expanded={expanded} className="sect" onClick={() => setOpen((state) => ({ ...state, [section.id]: !expanded }))} type="button">{section.title || t('editor.content.untitled')}</button>
-              {document.layout.cols === 2 && <span className="chip plain">{section.col === 'main' ? t('editor.content.main') : t('editor.content.side')}</span>}
+              {document.layout.cols === 2 && <span className="chip plain">{section.col === 'side' ? t('editor.content.side') : section.col === 'full' && document.layout.mix ? t('editor.layout.width.full') : t('editor.content.main')}</span>}
               <button aria-label={t('editor.content.moveUp', { title: section.title })} className="ib" disabled={index === 0} onClick={() => setSections((list) => move(list, index, index - 1))} type="button"><Icon name="up" /></button>
               <button aria-label={t('editor.content.moveDown', { title: section.title })} className="ib" disabled={index === sections.length - 1} onClick={() => setSections((list) => move(list, index, index + 1))} type="button"><Icon name="down" /></button>
               <button aria-label={t(section.vis ? 'editor.content.hide' : 'editor.content.show', { title: section.title })} aria-pressed={!section.vis} className="ib" onClick={() => setSection(index, (s) => ({ ...s, vis: !s.vis }))} type="button"><Icon name={section.vis ? 'eye' : 'eyeoff'} /></button>
@@ -125,6 +125,7 @@ export function ContentPanel({ document, update }: { document: CvDocument; updat
                     <select className="in" id={`sc${section.id}`} onChange={(event) => setSection(index, (s) => ({ ...s, col: event.target.value }))} value={section.col}>
                       <option value="main">{t('editor.content.columnMain')}</option>
                       <option value="side">{t('editor.content.columnSide')}</option>
+                      {(document.layout.mix || section.col === 'full') && <option value="full">{t('editor.layout.width.full')}</option>}
                     </select>
                   </div>
                 </div>
