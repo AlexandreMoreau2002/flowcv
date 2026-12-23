@@ -68,7 +68,7 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'edit_cv', 'export_pdf', 'check_revision', 'review_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'edit_cv', 'export_pdf', 'check_revision', 'review_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file', 'list_templates', 'get_template', 'save_template', 'apply_template'])
     const { instructions } = initialized.body.result
     expect(instructions.slice(0, 512)).toContain('appelle get_guide')
     expect(instructions.slice(0, 512)).toContain('à vérifier')

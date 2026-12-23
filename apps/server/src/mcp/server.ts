@@ -7,6 +7,7 @@ import { GUIDE } from './guide'
 import { renderPdfPages } from '../render/pages'
 import { registerDataTools } from './dataTools'
 import { checkRevision } from '../domain/checks'
+import { registerTemplateTools } from './templateTools'
 import { MCP_INSTRUCTIONS } from './instructions'
 import { CHECK_FAILED, describeCheck } from './checkText'
 import { saveRevisionWithStatus } from '../domain/revisions'
@@ -100,13 +101,14 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   }, async () => ({ content: [{ type: 'text', text: GUIDE }] }))
 
   server.registerTool('list_cvs', {
-    description: 'Liste les CV du propriétaire du jeton agent avec leur révision courante et leur lien éditeur.',
+    description: 'Liste les CV du propriétaire du jeton agent avec leur révision courante et leur lien éditeur. template.changed signale que le template a changé depuis son application.',
     inputSchema: {}
   }, async () => {
     const cvs = listCvs(database, user).map((cv) => ({
       id: cv.id,
       title: cv.title,
       type: cv.kind,
+      template: cv.template,
       currentRevision: cv.revision.number,
       date: cv.updatedAt,
       link: linkFor(webUrl, cv.id)
@@ -128,6 +130,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
             title: cv.title,
             document: cv.document,
             revision: { id: cv.revision.id, number: cv.revision.number },
+            template: cv.template,
             application: cv.application,
             link: linkFor(webUrl, cv.id)
           })
@@ -158,7 +161,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('create_variant', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Pars du CV de base (type base dans list_cvs), pas d'une autre variante. Le CV source doit appartenir au propriétaire du jeton. warnings liste ce qui reste à faire.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. La variante garde le template du CV source ; apply_template en choisit un autre. Pars du CV de base (type base dans list_cvs), pas d'une autre variante. Le CV source doit appartenir au propriétaire du jeton. warnings liste ce qui reste à faire.",
     inputSchema: {
       sourceCvId: z.string().min(1),
       title: z.string().trim().min(1),
@@ -225,7 +228,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('edit_cv', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Corrige un CV sans renvoyer tout le document : en-tête, section ou élément. Relis get_cv avant pour obtenir baseRevisionId ; une base périmée produit un conflit. Le lot est appliqué en entier ou pas du tout, et crée une seule révision. itemIndex est la position de l'élément (0 en premier) dans le document lu à baseRevisionId, même si le lot en ajoute, déplace ou retire d'autres. position est la place finale voulue. Dans un patch, seuls les champs envoyés changent, une liste (b, links, factIds) est remplacée en entier et null retire le champ. Mêmes règles que save_revision sur les factIds, même réponse avec les notes ATS dans check.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Corrige un CV sans renvoyer tout le document : en-tête, mise en page (set_layout), section ou élément. Relis get_cv avant pour obtenir baseRevisionId ; une base périmée produit un conflit. Le lot est appliqué en entier ou pas du tout, et crée une seule révision. itemIndex est la position de l'élément (0 en premier) dans le document lu à baseRevisionId, même si le lot en ajoute, déplace ou retire d'autres. position est la place finale voulue. Dans un patch, seuls les champs envoyés changent, une liste (b, links, factIds) est remplacée en entier et null retire le champ. Mêmes règles que save_revision sur les factIds, même réponse avec les notes ATS dans check.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -325,6 +328,15 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   registerDataTools(server, { database, user, client, webUrl, deps: { dataDir: exportDependencies.dataDir ?? config.dataDir } })
+
+  registerTemplateTools(server, {
+    user,
+    client,
+    webUrl,
+    database,
+    failure: toolError,
+    saved: (cv) => savedRevision(webUrl, cv, cvWarnings(database, user, cv), () => checkRevision(database, user, cv.id, cv.revision.id, exportDependencies))
+  })
 
   return server
 }
