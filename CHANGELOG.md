@@ -1,6 +1,6 @@
 # Journal des versions
 
-## v1.3.0 · à mettre en ligne
+## v1.3.0 · 23 décembre 2026
 
 Passe 6, bloc 2 : la candidature.
 
