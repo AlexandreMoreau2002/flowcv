@@ -57,7 +57,7 @@ Carte d’un CV ─┬─ Dupliquer ─► fenêtre « Créer une variante »
 Enregistrer ─► POST /api/cvs/:id/revisions
                { baseRevisionId: r2, document, idempotencyKey }
   │
-  ├─ base = révision actuelle ────────► 201, r3 créée, toast « Révision 3 enregistrée »
+  ├─ base = révision actuelle ────────► 201, r3 créée, toast de confirmation
   ├─ même idempotencyKey rejouée ─────► 200, la même r3 (double clic, réseau qui hoquette)
   └─ base périmée (autre onglet) ─────► 409 + le CV actuel
                                          bandeau « Une autre session a enregistré la révision n… »
@@ -82,7 +82,7 @@ POST /api/cvs/:id/revisions/:revisionId/export
                       → empreinte SHA-256, nombre de pages, texte extrait (pdf.js)
                       → fichier écrit, ligne `exports` (une seule par révision) → 201
   ▼
-Fenêtre : nom du fichier (CV_Camille_Exemple_base_r2.pdf), « Format · 1 page » ou « Déborde sur 2 pages »,
+Fenêtre : nom du fichier (CV_Camille_Exemple_base.pdf), « Format · 1 page » ou « Déborde sur 2 pages »,
           « Texte extrait du PDF » (ce que lira un ATS), début de l’empreinte, bouton Télécharger
   ▼
 GET /api/cvs/:id/revisions/:revisionId/pdf ─► le fichier figé, en pièce jointe
@@ -108,7 +108,7 @@ Comparaison, toujours lue « plus ancienne → plus récente » :
 
 « Restaurer » sur r1 ─► POST /api/cvs/:id/revisions/r1/restore { baseRevisionId: r3 }
   ├─ 201 : r4 « Restauration de la révision 1 », via Historique, document = celui de r1
-  │        toast « Révision 1 restaurée en révision 4, rien n’est effacé »
+  │        toast « Révision du … restaurée, rien n’est effacé »
   │        la comparaison s’ouvre sur r1 → r4 : « Aucun réglage modifié. »
   └─ 409 si quelqu’un a enregistré entre-temps : rien n’est créé, la liste se recharge
 ```

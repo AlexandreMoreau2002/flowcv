@@ -59,10 +59,10 @@ npm run seed
 
 ## Scénario 5 · Retoucher le contenu avec l’aperçu A4
 
-1. Ouvrir « CV de base ». Attendu : la barre du haut affiche Retour, le titre, `r1` (ou le numéro actuel), Historique, Enregistrer, PDF. À gauche les onglets Contenu, Mise en page, Offre ; à droite l’aperçu A4 avec la puce « A4 · 1 page ».
+1. Ouvrir « CV de base ». Attendu : la barre du haut affiche Retour, le titre, la date, Historique, Enregistrer, PDF. À gauche les onglets Contenu, Mise en page, Offre ; à droite l’aperçu A4 avec la puce « A4 · 1 page ».
 2. Dans « En-tête », changer le Nom. Attendu : l’aperçu suit à chaque frappe, « Modifications non enregistrées » apparaît.
 3. Dans une section, ajouter une entrée, remplir Intitulé et Dates. Monter une section avec la flèche.
-4. Cliquer sur « Enregistrer ». Attendu : toast « Révision 2 enregistrée » (ou le numéro suivant), le badge de révision change, l’alerte de modifications disparaît.
+4. Cliquer sur « Enregistrer ». Attendu : toast « Modifications enregistrées », la date sous le titre change, l’alerte de modifications disparaît.
 
 ## Scénario 6 · Mise en page
 
@@ -106,11 +106,11 @@ npm run seed
 ## Scénario 12 · Historique
 
 1. Cliquer sur « Historique ».
-2. Attendu : titre « Historique », « <titre> · N révisions », la liste de la plus récente à la plus ancienne. Chaque carte : `rN`, la pilule « Actuelle » sur la plus récente, le libellé, « Alexandre · canal · date », une case « Comparer », « PDF », et « Restaurer » sauf sur l’actuelle.
+2. Attendu : titre « Historique », « <titre> · N révisions », la liste de la plus récente à la plus ancienne. Chaque carte : la date, la pilule « Actuelle » sur la plus récente, le libellé, une case « Comparer », « PDF », et « Restaurer » sauf sur l’actuelle.
 
 ## Scénario 13 · Comparer deux révisions
 
-1. Cocher r1 puis la révision actuelle.
+1. Cocher la plus ancienne révision puis la révision actuelle.
 2. Attendu : les deux feuilles côte à côte (la plus ancienne à gauche), « Mise en page » avec les réglages modifiés (`Colonnes 1 → 2`, etc.) ou « Aucun réglage modifié. », et « Contenu · N lignes modifiées » : lignes ajoutées sur fond vert avec `+`, retirées barrées avec `−`, les lignes identiques regroupées.
 3. Cocher une troisième révision. Attendu : elle remplace la plus ancienne des deux sélections.
 

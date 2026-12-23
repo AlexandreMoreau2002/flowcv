@@ -98,7 +98,7 @@ npx playwright install chromium
 ## Scénario 9 · Liste et ouverture d’un CV
 
 1. Se connecter avec `camille.demo@exemple.fr` / `demo-camille`.
-2. Attendu : « Mes CV », « 2 documents · le CV de base et ses variantes par candidature », deux cartes comme dans la maquette : vignette de la feuille, pilule « CV de base » ou « Variante », titre, ligne `r1 · Créé le …`, bouton « Ouvrir ».
+2. Attendu : « Mes CV », « 2 documents · le CV de base et ses variantes par candidature », deux cartes comme dans la maquette : vignette de la feuille, pilule « CV de base » ou « Variante », titre, ligne avec la date, bouton « Ouvrir ».
 3. Cliquer sur la vignette de « Front-end · Atelier Exemple ».
 4. Attendu : l’adresse devient `/cv/…`, le titre du CV, la mention « lecture seule » et la feuille A4 (Camille Exemple, titres de section sur fond bleu clair). Aucun champ modifiable.
 5. Ralentir le réseau (outils de développement, onglet Réseau, « 3G lente ») et recharger.

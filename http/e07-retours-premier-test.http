@@ -1,0 +1,64 @@
+### flowcv · E07 (relire le PDF, corriger une ligne, liens)
+# Créer un accès agent sur la page Compte, puis coller le jeton ici, sans jamais le commiter.
+# Lancer les requêtes dans l'ordre. Données fictives.
+
+@mcpUrl = http://localhost:8787/mcp
+@agentToken =
+
+### 1. Créer un CV fictif
+# @name created
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "create_cv", "arguments": { "title": "Essai E07" } } }
+
+### Recopier ici cv.id et revision.id de la réponse 1
+@cvId =
+@revisionId =
+
+### 2. En-tête, section et élément en un lot → une seule révision
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+  "params": { "name": "edit_cv", "arguments": {
+    "cvId": "{{cvId}}",
+    "baseRevisionId": "{{revisionId}}",
+    "label": "Premier contenu",
+    "operations": [
+      { "op": "set_header", "patch": { "name": "Camille Demo", "role": "Backend", "links": [{ "url": "https://www.linkedin.com/in/camille-demo/" }] } },
+      { "op": "add_section", "section": { "id": "projets", "title": "Projets", "col": "main", "vis": true, "items": [{ "h": "Outil fictif", "links": [{ "label": "Code source", "url": "https://github.com/camille-demo/outil" }] }] } }
+    ]
+  } }
+}
+
+### 3. Rejouer la requête 2 → isError, conflit : la base est périmée
+
+### 4. Libellé trompeur → linkWarnings. Mettre à jour @revisionId avec la réponse 2 avant l'envoi
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+  "params": { "name": "edit_cv", "arguments": {
+    "cvId": "{{cvId}}",
+    "baseRevisionId": "{{revisionId}}",
+    "label": "Libellé trompeur",
+    "operations": [{ "op": "update_item", "sectionId": "projets", "itemIndex": 0, "patch": { "links": [{ "label": "gitlab.com/autre", "url": "https://github.com/camille-demo/outil" }] } }]
+  } }
+}
+
+### 5. Relire le PDF : pageCount, text, links, puis une image PNG en base64 par page
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "review_pdf", "arguments": { "cvId": "{{cvId}}" } } }
