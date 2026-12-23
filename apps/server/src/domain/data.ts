@@ -66,6 +66,13 @@ export function getData(db: AppDatabase, user: AuthUser) {
   return present(db.transaction((tx) => ensure(tx, user)))
 }
 
+// Lecture seule, utilisable dans une transaction : ne crée pas la Data si elle n'existe pas.
+export function factStatuses(db: Tx, user: AuthUser) {
+  const row = latest(db, user.id)
+  const entries = row ? parseStored(row).entries : []
+  return new Map(entries.flatMap((entry) => entry.facts.map((fact) => [fact.id, fact.status] as const)))
+}
+
 export function applyDataChanges(db: AppDatabase, user: AuthUser, input: ApplyDataInput) {
   return db.transaction((tx) => {
     if (input.idempotencyKey) {

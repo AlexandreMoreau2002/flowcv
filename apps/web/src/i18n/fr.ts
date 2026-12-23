@@ -25,6 +25,8 @@ export const fr = {
     titleRequired: 'Le titre est obligatoire',
     offerTextRequired: 'Le texte de l’offre est obligatoire',
     invalidCvDocument: 'Le document du CV est invalide',
+    applicationNotFound: 'Aucune offre n’est liée à ce CV',
+    factsNotConfirmed: 'Ce CV cite des faits qui ne sont pas confirmés',
     sessionRequired: 'Une session valide est requise',
     invalidAgentToken: 'Le jeton agent est invalide ou révoqué',
     agentTokenRequired: 'Un jeton agent est requis',

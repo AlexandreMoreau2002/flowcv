@@ -14,6 +14,8 @@ export const en: Messages = {
     titleRequired: 'The title is required',
     offerTextRequired: 'The job offer text is required',
     invalidCvDocument: 'The CV document is invalid',
+    applicationNotFound: 'No offer is linked to this CV',
+    factsNotConfirmed: 'This CV cites facts that are not confirmed',
     sessionRequired: 'Please log in again',
     invalidAgentToken: 'The agent token is invalid or revoked',
     agentTokenRequired: 'An agent token is required',

@@ -2,7 +2,8 @@ import type { AuthUser } from './auth'
 import { DomainError } from './errors'
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
-import { parseCvDocument } from '@flowcv/cv'
+import { factStatuses } from './data'
+import { citedFactIds, parseCvDocument, type CvDocument } from '@flowcv/cv'
 import { getCv, getCvAtRevision } from './cvs'
 import type { AppDatabase } from '../db/database'
 import { cvs, exports, revisions } from '../db/schema'
@@ -45,6 +46,14 @@ function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId
   const revision = db.select().from(revisions).where(and(eq(revisions.id, revisionId), eq(revisions.cvId, cv.id))).get()
   if (!revision) throw new DomainError('NOT_FOUND', 'revisionNotFound', 'Cette révision est introuvable')
   return { cv, revision }
+}
+
+function assertConfirmedFacts(tx: Pick<AppDatabase, 'select' | 'insert'>, user: AuthUser, document: CvDocument) {
+  const cited = citedFactIds(document)
+  if (cited.length === 0) return
+  const statuses = factStatuses(tx, user)
+  const refused = cited.filter((id) => statuses.get(id) !== 'confirmed').map((id) => `${id} (${statuses.has(id) ? 'à vérifier' : 'inconnu'})`)
+  if (refused.length) throw new DomainError('VALIDATION', 'factsNotConfirmed', `Ces faits ne peuvent pas entrer dans un CV : ${refused.join(', ')}. Rien n’a été enregistré.`)
 }
 
 function insertRevision(
@@ -102,6 +111,7 @@ function saveRevisionTransaction(db: AppDatabase, user: AuthUser, cvId: string, 
       throw new DomainError('CONFLICT', 'staleRevision', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
     }
 
+    if (input.author === 'agent') assertConfirmedFacts(tx, user, document)
     const revision = insertRevision(tx, cv, currentRevision, {
       document,
       author: input.author,
