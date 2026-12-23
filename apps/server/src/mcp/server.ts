@@ -12,7 +12,8 @@ import { setApplicationDetails } from '../domain/applications'
 import { cvOperationsSchema, itemsWithoutFacts, linkWarnings, requirementsSchema, researchSchema } from '@flowcv/cv'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { exportRevision, readExportFile, type ExportDependencies } from '../domain/exports'
-import { getCv, listCvs, createCv, duplicateCv, renameCv } from '../domain/cvs'
+import { cvWarnings, sourceWarnings, UNREVIEWED_PDF } from './warnings'
+import { getCv, listCvs, createCv, duplicateCv, renameCv, getCvAtRevision } from '../domain/cvs'
 import { authenticateAgentToken, type AgentClient } from '../domain/agentTokens'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 
@@ -59,10 +60,11 @@ function revisionSummary(cv: ReturnType<typeof getCv>) {
   }
 }
 
-function savedRevision(webUrl: string, cv: ReturnType<typeof getCv>) {
+function savedRevision(webUrl: string, cv: ReturnType<typeof getCv>, warnings: string[]) {
   return { content: [{ type: 'text' as const, text: jsonText({
     cv: cvSummary(cv),
     revision: revisionSummary(cv),
+    warnings,
     itemsWithoutFacts: itemsWithoutFacts(cv.document),
     linkWarnings: linkWarnings(cv.document),
     links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
@@ -148,7 +150,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('create_variant', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Le CV source doit appartenir au propriétaire du jeton.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Pars du CV de base (type base dans list_cvs), pas d'une autre variante. Le CV source doit appartenir au propriétaire du jeton. warnings liste ce qui reste à faire.",
     inputSchema: {
       sourceCvId: z.string().min(1),
       title: z.string().trim().min(1),
@@ -161,11 +163,13 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
     }
   }, async ({ sourceCvId, title, application }) => {
     try {
+      const source = getCv(database, user, sourceCvId)
       const cv = duplicateCv(database, user, sourceCvId, { title, application })
       return {
         content: [{ type: 'text', text: jsonText({
           cv: cvSummary(cv),
           revision: revisionSummary(cv),
+          warnings: [...sourceWarnings(source), ...cvWarnings(database, user, cv)],
           links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
         }) }]
       }
@@ -188,7 +192,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('save_revision', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait, linkWarnings les liens à corriger. Pour changer quelques lignes, préfère edit_cv.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. warnings liste les oublis à corriger avant de rendre le CV, itemsWithoutFacts liste les éléments visibles sans fait, linkWarnings les liens à corriger. Pour changer quelques lignes, préfère edit_cv.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -206,7 +210,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         via: client,
         label
       })
-      return savedRevision(webUrl, result.cv)
+      return savedRevision(webUrl, result.cv, cvWarnings(database, user, result.cv))
     } catch (error) {
       return toolError(error)
     }
@@ -224,25 +228,27 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   }, async ({ cvId, baseRevisionId, operations, label, idempotencyKey }) => {
     try {
       const { cv } = saveRevisionWithStatus(database, user, cvId, { baseRevisionId, operations, idempotencyKey, author: 'agent', via: client, label })
-      return savedRevision(webUrl, cv)
+      return savedRevision(webUrl, cv, cvWarnings(database, user, cv))
     } catch (error) {
       return toolError(error)
     }
   })
 
   server.registerTool('export_pdf', {
-    description: 'Exporte une révision en PDF ou réutilise son export figé. Sans revisionId, exporte la révision courante ; renvoie un lien PDF, pas le binaire.',
+    description: 'Exporte une révision en PDF ou réutilise son export figé. Sans revisionId, exporte la révision courante ; renvoie un lien PDF, pas le binaire. Appelle review_pdf avant, et traite warnings avant de donner le lien.',
     inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
   }, async ({ cvId, revisionId }) => {
     try {
       const cv = getCv(database, user, cvId)
       const targetRevisionId = revisionId ?? cv.revision.id
       const result = await exportRevision(database, user, cvId, targetRevisionId, exportDependencies)
-      const exportedCv = getCv(database, user, cvId)
+      const exportedCv = getCvAtRevision(database, user, cvId, targetRevisionId)
       return {
         content: [{ type: 'text', text: jsonText({
           cv: cvSummary(exportedCv),
           revision: { id: result.export.revisionId, number: result.export.revisionNumber },
+          // La relecture fige l'export : s'il vient d'être créé, personne n'a relu ce PDF.
+          warnings: [...(result.created ? [UNREVIEWED_PDF] : []), ...cvWarnings(database, user, exportedCv)],
           links: {
             editor: linkFor(webUrl, cvId),
             revision: revisionLinkFor(webUrl, cvId, result.export.revisionId),
@@ -267,6 +273,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         content: [
           { type: 'text' as const, text: jsonText({
             revision: { id: exported.revisionId, number: exported.revisionNumber },
+            warnings: cvWarnings(database, user, getCvAtRevision(database, user, cvId, target)),
             pageCount: exported.pageCount,
             imagesShown: images.length,
             links,

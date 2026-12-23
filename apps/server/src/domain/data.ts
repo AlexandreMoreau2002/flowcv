@@ -66,6 +66,12 @@ export function getData(db: AppDatabase, user: AuthUser) {
   return present(db.transaction((tx) => ensure(tx, user)))
 }
 
+// Lecture seule : null si la Data n'existe pas encore.
+export function dataInfos(db: Tx, user: AuthUser) {
+  const row = latest(db, user.id)
+  return row ? parseStored(row).infos : null
+}
+
 // Lecture seule, utilisable dans une transaction : ne crée pas la Data si elle n'existe pas.
 export function factStatuses(db: Tx, user: AuthUser) {
   const row = latest(db, user.id)

@@ -247,11 +247,44 @@ describe('MCP server', () => {
     const call = caller(app, access.token)
     const { content } = await call('review_pdf', { cvId: camilleCv.id })
 
-    expect(JSON.parse(content[0].text)).toEqual({ revision: { id: camilleCv.revision.id, number: 1 }, pageCount: 1, imagesShown: 1, links: [], text: 'Camille Exemple' })
+    expect(JSON.parse(content[0].text)).toEqual({ revision: { id: camilleCv.revision.id, number: 1 }, warnings: [], pageCount: 1, imagesShown: 1, links: [], text: 'Camille Exemple' })
     expect(content).toHaveLength(2)
     expect(content[1]).toMatchObject({ type: 'image', mimeType: 'image/png' })
     expect(Buffer.from(content[1].data, 'base64').subarray(1, 4).toString()).toBe('PNG')
     expect((await call('review_pdf', { cvId: louisCv.id })).content[0].text).toBe('Ce CV est introuvable')
     expect((await call('review_pdf', { cvId: camilleCv.id, revisionId: louisCv.revision.id })).isError).toBe(true)
+  })
+  it('signale les oublis à la création, à l’enregistrement et à l’export', async () => {
+    const { app, access, camilleCv } = setup()
+    const call = caller(app, access.token)
+    const read = async (name: string, args: Record<string, unknown>) => JSON.parse((await call(name, args)).content[0].text)
+    const data = await read('get_data', {})
+    const infos = { email: 'camille@exemple.fr', links: [{ label: 'LinkedIn', url: 'https://linkedin.com/in/camille-demo' }] }
+    expect((await call('apply_data_changes', { baseRevisionId: data.revision.id, label: 'Infos', operations: [{ op: 'set_infos', infos }] })).isError).toBeUndefined()
+    const application = { text: 'Offre fictive' }
+    const first = await read('create_variant', { sourceCvId: camilleCv.id, title: 'Offre A', application })
+    const second = await read('create_variant', { sourceCvId: first.cv.id, title: 'Offre B', application })
+    const cvId = second.cv.id
+
+    expect(first.warnings.join()).not.toContain('Départ')
+    expect(second.warnings.join()).toMatch(/Départ : « Offre A ».*aucune exigence.*reconnecter flowcv.*aucune recherche.*LinkedIn/)
+
+    const { document } = await read('get_cv', { cvId })
+    document.header.contacts = 'camille@exemple.fr'
+    document.sections = [{ id: 'ref', title: 'Référence', col: 'side', vis: true, items: [{ t: 'dominique@exemple.org' }] }]
+    const saved = await read('save_revision', { cvId, baseRevisionId: second.revision.id, document, label: 'Essai' })
+    expect(saved.warnings).toHaveLength(4)
+    expect((await read('export_pdf', { cvId })).warnings).toEqual([expect.stringContaining('sans relecture'), ...saved.warnings])
+
+    const requirements = [{ name: 'Python', importance: 'required' }]
+    const research = { summary: 'Entreprise fictive', sources: [{ label: 'Site' }], reviews: null, alerts: [], questions: [] }
+    expect((await call('set_application_details', { cvId, requirements, research })).isError).toBeUndefined()
+    const fixed = await read('edit_cv', { cvId, baseRevisionId: saved.revision.id, label: 'Oublis corrigés', operations: [
+      { op: 'set_header', patch: { links: [{ url: 'https://linkedin.com/in/camille-demo' }] } },
+      { op: 'update_item', sectionId: 'ref', itemIndex: 0, patch: { t: 'Référence sur demande' } }
+    ] })
+    expect(fixed.warnings).toEqual([])
+    expect((await read('review_pdf', { cvId })).warnings).toEqual([])
+    expect((await read('export_pdf', { cvId })).warnings).toEqual([])
   })
 })

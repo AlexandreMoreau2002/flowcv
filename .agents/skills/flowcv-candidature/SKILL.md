@@ -29,6 +29,8 @@ Une offre collée alors que la Data est vide : proposer un premier lancement cou
 
 Le serveur MCP `flowcv` se branche avec un jeton créé sur la page Compte (« Accès des agents »), qui donne aussi le message d’installation pour Claude et Codex. Le jeton reste dans la configuration du client. Ne jamais l’écrire dans un fichier versionné, un CV ou le chat. Un appel qui répond 401 : l’accès a été révoqué, demander à Alexandre d’en créer un nouveau.
 
+Un outil du tableau ci-dessous n’apparaît pas : la liste d’outils du client est ancienne. Le dire tout de suite et demander de reconnecter flowcv, plutôt que de sauter l’étape.
+
 ## Outils
 
 | Outil | Usage |
@@ -47,6 +49,10 @@ Le serveur MCP `flowcv` se branche avec un jeton créé sur la page Compte (« A
 | `edit_cv` | Corriger une ou plusieurs lignes sans renvoyer tout le document. Pour retoucher un CV. |
 | `review_pdf` | Relire le PDF : nombre de pages, texte extrait, adresses cliquables et image de chaque page. |
 | `export_pdf` | Obtenir le lien du PDF à donner à Alexandre. |
+
+### Avertissements du serveur
+
+`create_variant`, `save_revision`, `edit_cv`, `review_pdf` et `export_pdf` renvoient `warnings` : exigences ou recherche absentes, coordonnées oubliées, coordonnées d’un tiers, PDF non relu. Traiter chaque ligne avant de rendre le CV. Si une ligne ne peut pas être traitée, le dire au rendu. Une liste vide ne remplace pas la relecture : le serveur ne juge ni les phrases ni la mise en page.
 
 ## Écrire dans la Data
 
@@ -72,7 +78,7 @@ Alexandre peut s’arrêter à tout moment : la Data reste utilisable incomplèt
 
 Ne jamais bloquer, écarter ni déconseiller une offre : Alexandre veut ratisser large. Un écart se signale au rendu et n’arrête pas le travail.
 
-1. **Offre.** Il faut le texte complet : si seul un lien est donné et que la page n’est pas lisible, le demander. Vérifier avec `list_cvs` qu’une variante n’existe pas déjà pour cette offre. Puis `create_variant` depuis le CV de base, titre « <Poste> · <Entreprise> », avec `application` (texte, entreprise, poste, lien).
+1. **Offre.** Il faut le texte complet : si seul un lien est donné et que la page n’est pas lisible, le demander. Vérifier avec `list_cvs` qu’une variante n’existe pas déjà pour cette offre. Puis `create_variant` depuis le **CV de base** (`type: base` dans `list_cvs`), titre « <Poste> · <Entreprise> », avec `application` (texte, entreprise, poste, lien). Ne pas partir d’une autre variante, sauf demande d’Alexandre : elle garde les choix et les oublis faits pour une autre offre.
 2. **Exigences.** Relever chaque exigence : `name`, `variants` (synonymes et mots-clés qu’un ATS chercherait) et `importance` (`required` si l’offre la présente comme indispensable, `preferred` sinon).
 3. **Entreprise.** Chercher le site, le produit, la stack et l’actualité, puis les avis de salariés, avec des sources lisibles sans connexion. Ne jamais contourner un blocage, un captcha ou une page de connexion.
    - `summary` : l’essentiel en un paragraphe, avec `sources`.
@@ -100,8 +106,9 @@ Obligatoire. Appeler `review_pdf`, regarder chaque image et vérifier chaque poi
 - **Coordonnées complètes** : comparer l’en-tête aux `infos` de la Data (e-mail, téléphone, adresse, chaque lien). Rien ne doit avoir disparu, surtout le lien LinkedIn. Chaque lien de la Data va dans `header.links`, et son adresse doit figurer dans les `links` de `review_pdf`.
 - **Aucune coordonnée de tiers** : ni nom, ni téléphone, ni e-mail d’une référence. Écrire « Référence sur demande », sauf demande explicite d’Alexandre.
 - **Pas de jargon interne** : un recruteur non technique doit comprendre chaque ligne. « Harnais IA » devient « outillage et règles pour encadrer les agents IA ». Les noms de technologies demandés par l’offre restent.
-- **Utilité de chaque expérience** : dire à quoi le travail a servi, pas seulement les technologies. S’il manque un résultat qui n’a pas encore été demandé, s’arrêter ici, le demander à Alexandre et attendre sa réponse avant d’exporter : ce n’est pas une suggestion à glisser au rendu. Ne jamais l’inventer. S’il a répondu « passe » ou « non », garder la description factuelle.
-- **Pas de répétition inutile** : une même réalisation n’est racontée qu’une fois. Un mot-clé peut figurer dans les compétences et dans l’expérience qui le prouve.
+- **Utilité de chaque expérience** : dire à quoi le travail a servi, pas seulement les technologies. Chercher d’abord ce résultat dans la Data (problème de départ, chiffre, effet) et le reprendre. S’il manque un résultat qui n’a pas encore été demandé, s’arrêter ici, le demander à Alexandre et attendre sa réponse avant d’exporter : ce n’est pas une suggestion à glisser au rendu. Ne jamais l’inventer. S’il a répondu « passe » ou « non », garder la description factuelle.
+- **Pas d’exagération** : relire chaque phrase du profil face aux faits. Une seule refonte prouvée ne devient pas « habitué aux refontes ».
+- **Pas de répétition inutile** : une même réalisation ou méthode (agilité, revue de code) n’est racontée qu’une fois. Un mot-clé peut figurer dans les compétences et dans l’expérience qui le prouve.
 - **Page bien remplie** : s’il reste de la place, ajouter un fait confirmé utile pour l’offre. Sans fait utile, laisser l’espace.
 - **Mise en page saine** : pas de texte coupé, pas de titre seul en bas de page, pas de dernière page presque vide.
 
