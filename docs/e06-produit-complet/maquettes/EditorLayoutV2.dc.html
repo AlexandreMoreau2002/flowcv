@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>flowcv · éditeur, mise en page v2</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/personal-brand/colors_and_type.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#86624A}
+input[type=range]{accent-color:#86624A}
+input[type=checkbox]{accent-color:#86624A;width:18px;height:18px;margin:0}
+</style>
+</helmet>
+<div style="min-height: 1300px; background: #E9E4DA; color: #1A1A1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: #F7F5F1; border-bottom: 1px solid rgba(26,26,26,.10)">
+    <a href="#" aria-label="Retour à la bibliothèque" style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+      <span style="font-family: 'Josefin Sans', sans-serif; font-size: 22px; line-height: 1.1">Backend · Norda Énergie</span>
+      <span style="font-size: 13px; color: #86624A">Modifications non enregistrées</span>
+    </div>
+    <button type="button" style="height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Annuler</button>
+    <button type="button" style="height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: #86624A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Enregistrer la révision 4</button>
+  </header>
+  <div style="flex-grow: 1; display: flex; flex-wrap: wrap">
+    <aside style="flex: 1 1 460px; max-width: 540px; box-sizing: border-box; padding: 24px 28px; background: #F7F5F1; display: flex; flex-direction: column; gap: 18px; border-right: 1px solid rgba(26,26,26,.10)">
+      <div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EFE8DC">
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Contenu</button>
+        <button type="button" aria-selected="true" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(26,26,26,.05); font: 500 14px Inter, sans-serif; color: #1A1A1A">Mise en page</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Offre</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Contrôle</button>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+        <label for="tpl" style="font-size: 13px; font-weight: 500">Template</label>
+        <div style="display: flex; gap: 8px">
+          <select id="tpl" style="flex-grow: 1; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #EFE8DC; font: 15px Inter, sans-serif; color: #1A1A1A"><option>Dev · 1 page · 2 colonnes</option><option>ATS · une colonne</option><option>Senior · 2 pages</option></select>
+          <button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #1A1A1A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Appliquer</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #6B4A33">
+          <span style="flex-grow: 1">Le template a changé depuis cette variante (10 déc.).</span>
+          <button type="button" style="height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #F1E4D2; font: 500 13px Inter, sans-serif; color: #6B4A33">Reprendre la dernière version</button>
+        </div>
+        <span style="font-size: 12px; color: #5E5E5E">Appliquer un template change la mise en page et le plan, jamais le texte.</span>
+      </section>
+      <details style="border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+        <summary style="display: flex; justify-content: space-between; padding: 14px 16px; font-size: 15px; font-weight: 500; cursor: pointer">Document<span style="font-weight: 400; font-size: 13px; color: #5E5E5E">A4 · français · mars 2023</span></summary>
+      </details>
+      <details open style="border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+        <summary style="padding: 14px 16px; font-size: 15px; font-weight: 500; cursor: pointer">Mise en page</summary>
+        <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Colonnes</span>
+            <div style="display: flex; padding: 3px; border-radius: 12px; background: #EFE8DC"><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Une</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: #FFFFFF; font: 500 14px Inter, sans-serif">Deux</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Mixte</button></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Position de l’en-tête</span>
+            <div style="display: flex; padding: 3px; border-radius: 12px; background: #EFE8DC"><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: #FFFFFF; font: 500 14px Inter, sans-serif">Haut</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Gauche</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Droite</button></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between"><label for="colw" style="font-size: 13px; font-weight: 500">Largeur des colonnes</label><span style="font-size: 13px; color: #5E5E5E">68 % · 32 %</span></div>
+            <input id="colw" type="range" min="50" max="80" value="68">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Ordre des sections</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+              <sc-for list="{{columns}}" as="col" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #EFE8DC">
+                  <span style="font-size: 12px; color: #5E5E5E; padding: 0 4px">{{col.name}}</span>
+                  <sc-for list="{{col.sections}}" as="s" hint-placeholder-count="3">
+                    <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF; font-size: 13px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#5E5E5E" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg>{{s}}</span>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </details>
+      <sc-for list="{{closedA}}" as="g" hint-placeholder-count="4">
+        <details style="border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+          <summary style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; font-size: 15px; font-weight: 500; cursor: pointer">{{g.name}}<span style="font-weight: 400; font-size: 13px; color: #5E5E5E; text-align: right">{{g.sum}}</span></summary>
+        </details>
+      </sc-for>
+      <details open style="border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+        <summary style="padding: 14px 16px; font-size: 15px; font-weight: 500; cursor: pointer">Couleurs</summary>
+        <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; padding: 3px; border-radius: 12px; background: #EFE8DC"><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: #FFFFFF; font: 500 14px Inter, sans-serif">Une couleur</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Multicolore</button><button type="button" style="flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Image</button></div>
+          <div style="display: flex; gap: 10px">
+            <button type="button" aria-label="Anthracite" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: #1A1A1A"></button>
+            <button type="button" aria-label="Terre" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: #86624A; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #86624A"></button>
+            <button type="button" aria-label="Ardoise" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: #3E4A57"></button>
+            <button type="button" aria-label="Sapin" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: #3F5546"></button>
+          </div>
+          <span style="font-size: 13px; font-weight: 500">Appliquer l’accent à</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px">
+            <sc-for list="{{accents}}" as="a" hint-placeholder-count="8">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked="{{a.on}}"> {{a.name}}</label>
+            </sc-for>
+          </div>
+        </div>
+      </details>
+      <sc-for list="{{closedB}}" as="g" hint-placeholder-count="5">
+        <details style="border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+          <summary style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; font-size: 15px; font-weight: 500; cursor: pointer">{{g.name}}<span style="font-weight: 400; font-size: 13px; color: #5E5E5E; text-align: right">{{g.sum}}</span></summary>
+        </details>
+      </sc-for>
+    </aside>
+    <section style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="width: 556px; height: 787px; overflow: hidden; border-radius: 4px; box-shadow: 0 28px 60px -28px rgba(26,26,26,.28)">
+        <div style="width: 794px; height: 1123px; transform: scale(0.7); transform-origin: 0 0"><dc-import name="CvPage" variant="norda" hint-size="794px,1123px"></dc-import></div>
+      </div>
+      <span style="font-size: 13px; color: #5E5E5E">Aperçu en direct · A4 · 1 page</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      columns: [
+        { name: 'Principale', sections: ['Profil', 'Expériences', 'Projets'] },
+        { name: 'Latérale', sections: ['Compétences', 'Langues', 'Formations'] }
+      ],
+      closedA: [
+        { name: 'Tailles', sum: 'Texte 9,5 pt · nom +8 · titres +2' },
+        { name: 'Espacements', sum: 'Interligne 1,22 · marges 16 et 10 mm' },
+        { name: 'Entrées', sum: 'Pleine largeur · date à droite · puces' },
+        { name: 'Titres de section', sum: 'Filet sous le titre · majuscules · icônes contour' }
+      ],
+      accents: [
+        { name: 'Nom', on: true }, { name: 'Titre du poste', on: true }, { name: 'Titres de section', on: true }, { name: 'Filets des titres', on: true },
+        { name: 'Icônes de l’en-tête', on: false }, { name: 'Pastilles et niveaux', on: true }, { name: 'Dates', on: false }, { name: 'Icônes de lien', on: false }
+      ],
+      closedB: [
+        { name: 'Polices', sum: 'Source Sans 3 · nom en Josefin Sans' },
+        { name: 'En-tête', sum: 'Aligné à gauche · contacts avec puces' },
+        { name: 'Photo', sum: 'Ronde · taille M · à gauche' },
+        { name: 'Liens et pied de page', sum: 'Soulignés · numéros de page' },
+        { name: 'Par section', sum: 'Compétences en pastilles · langues avec niveaux' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

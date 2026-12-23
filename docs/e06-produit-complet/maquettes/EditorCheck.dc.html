@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>flowcv · éditeur, contrôle ATS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/personal-brand/colors_and_type.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#86624A}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #E9E4DA; color: #1A1A1A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: #F7F5F1; border-bottom: 1px solid rgba(26,26,26,.10)">
+    <a href="#" aria-label="Retour à la bibliothèque" style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+      <span style="font-family: 'Josefin Sans', sans-serif; font-size: 22px; line-height: 1.1">Backend · Norda Énergie</span>
+      <span style="font-size: 13px; color: #5E5E5E">Révision 3 · Claude Code · template Dev, 1 page, 2 colonnes</span>
+    </div>
+    <a href="#" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; background: #EFE8DC; text-decoration: none; font-size: 13px">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: #1A1A1A; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">94</span>Lisibilité ATS
+    </a>
+    <a href="#" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; background: #EFE8DC; text-decoration: none; font-size: 13px">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: #86624A; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">81</span>Correspondance
+    </a>
+    <button type="button" style="height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: #1A1A1A; color: #F7F5F1; font: 500 14px Inter, sans-serif">Télécharger le PDF</button>
+  </header>
+  <div style="flex-grow: 1; display: flex; flex-wrap: wrap">
+    <aside style="flex: 1 1 480px; max-width: 580px; box-sizing: border-box; padding: 24px 28px; background: #F7F5F1; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid rgba(26,26,26,.10)">
+      <div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EFE8DC">
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Contenu</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Mise en page</button>
+        <button type="button" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 14px Inter, sans-serif; color: #5E5E5E">Offre</button>
+        <button type="button" aria-selected="true" style="flex: 1; height: 38px; border: 0; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(26,26,26,.05); font: 500 14px Inter, sans-serif; color: #1A1A1A">Contrôle</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <span style="padding: 8px 12px; border-radius: 12px; background: #EFE8DC; font-size: 13px">1 page</span>
+        <span style="padding: 8px 12px; border-radius: 12px; background: #EFE8DC; font-size: 13px">Dernière page remplie à 86 %</span>
+        <a href="#" style="padding: 8px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(26,26,26,.14); font-size: 13px; text-decoration: none">Voir le texte extrait</a>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Lisibilité ATS</h2><span style="font-size: 15px; font-weight: 600">94 / 100</span>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5E5E5E">Ce qu’un logiciel de tri lit dans ton PDF. Calculée par le serveur, identique à chaque fois.</p>
+        <div style="display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+          <sc-for list="{{checks}}" as="c" hint-placeholder-count="6">
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-bottom: {{c.rule}}">
+              <span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{c.dotBg}}; color: #F7F5F1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{c.mark}}</span>
+              <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px">
+                <span style="font-size: 14px">{{c.label}}</span>
+                <span style="font-size: 13px; color: #86624A; display: {{c.fixDisplay}}">{{c.fix}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Correspondance avec l’offre</h2><span style="font-size: 15px; font-weight: 600">81 / 100</span>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5E5E5E">Une exigence compte si elle est visible dans le CV et prouvée par ta Data. <a href="#">Modifier les exigences</a></p>
+        <div style="display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(26,26,26,.08)">
+          <sc-for list="{{reqs}}" as="q" hint-placeholder-count="6">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-start; padding: 12px 14px; border-bottom: {{q.rule}}">
+              <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 3px">
+                <span style="font-size: 14px; font-weight: 500">{{q.name}} <span style="font-weight: 400; color: #5E5E5E; font-size: 12px">· {{q.weight}}</span></span>
+                <span style="font-size: 13px; color: #5E5E5E">{{q.proof}}</span>
+              </div>
+              <span style="padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; background: {{q.bg}}; color: {{q.color}}">{{q.state}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </aside>
+    <section style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="width: 556px; height: 787px; overflow: hidden; border-radius: 4px; box-shadow: 0 28px 60px -28px rgba(26,26,26,.28)">
+        <div style="width: 794px; height: 1123px; transform: scale(0.7); transform-origin: 0 0"><dc-import name="CvPage" variant="norda" hint-size="794px,1123px"></dc-import></div>
+      </div>
+      <span style="font-size: 13px; color: #5E5E5E">Aperçu identique au PDF · rendu par le même moteur que l’export</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const line = '1px solid rgba(26,26,26,.08)';
+    const pass = { mark: '✓', dotBg: '#1A1A1A', fixDisplay: 'none', fix: '' };
+    const covered = { state: 'Couverte', bg: '#EFE8DC', color: '#1A1A1A' };
+    return {
+      checks: [
+        { ...pass, label: 'Sections et entrées lues dans le bon ordre', rule: line },
+        { ...pass, label: 'Titres de section reconnus (6 sur 6)', rule: line },
+        { ...pass, label: 'E-mail, téléphone et liens lisibles en texte', rule: line },
+        { mark: '!', dotBg: '#86624A', fixDisplay: 'block', label: '2 icônes de contact perdues à l’extraction', fix: 'Correction proposée : afficher les contacts avec des puces plutôt que des icônes (+6 points).', rule: line },
+        { ...pass, label: 'Aucun texte caché ou trop petit', rule: line },
+        { ...pass, label: '2 pages au plus', rule: '0' }
+      ],
+      reqs: [
+        { ...covered, name: 'Python', weight: 'obligatoire', proof: 'Preuve : Python · FastAPI, Norda Énergie', rule: line },
+        { ...covered, name: 'PostgreSQL', weight: 'obligatoire', proof: 'Preuve : migration MySQL vers PostgreSQL, Norda Énergie', rule: line },
+        { name: 'Kubernetes', weight: 'obligatoire', proof: 'Dans ta Data, mais encore à vérifier', state: 'Sans preuve', bg: '#F4DCD8', color: '#8A2F24', rule: line },
+        { name: 'CI/CD', weight: 'souhaitée', proof: 'Prouvée dans ta Data (GitHub Actions), absente du CV', state: 'À ajouter', bg: '#F1E4D2', color: '#6B4A33', rule: line },
+        { ...covered, name: 'Docker', weight: 'souhaitée', proof: 'Preuve : Docker, Norda Énergie', rule: line },
+        { ...covered, name: 'Anglais professionnel', weight: 'souhaitée', proof: 'Preuve : Anglais B2, rubrique Langues', rule: '0' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
