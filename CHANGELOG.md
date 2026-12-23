@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v1.4.1 · 23 décembre 2026
+
+Retours du deuxième test réel.
+
+- Le serveur signale les oublis à l'agent (`warnings`) à la création d'une variante, à l'enregistrement, à la relecture et à l'export : exigences ou recherche absentes, coordonnées de la Data manquantes ou en simple texte, coordonnées d'un tiers, PDF exporté sans relecture, variante créée depuis une autre variante. Rien n'est bloqué.
+- Ces messages passent aussi par les anciens outils : un client dont la liste d'outils est périmée est prévenu qu'il faut reconnecter flowcv.
+- Skill : partir du CV de base, traiter les avertissements, reprendre les résultats déjà dans la Data, pas d'exagération.
+
 ## v1.4.0 · 23 décembre 2026
 
 Retours du premier test réel.
