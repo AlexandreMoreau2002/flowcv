@@ -1,4 +1,5 @@
 import type { CvDocument } from '../schema/document'
+import { linkHref, linkText, shortAddress, type CvLink } from '../schema/links'
 
 const MM = 3.7795
 const fonts = new Set(['Source Sans 3', 'Inter', 'Lora', 'Josefin Sans'])
@@ -26,23 +27,35 @@ function safeClass(value: string, allowed: string[], fallback: string) {
   return allowed.includes(value) ? value : fallback
 }
 
-function renderItem(item: Item, layout: CvDocument['layout']) {
+// Les lignes encore vides dans l'éditeur n'apparaissent pas.
+function shownLinks(links: CvLink[] | undefined) {
+  return (links ?? []).filter((link) => linkText(link))
+}
+
+function renderLink(link: CvLink, clickable: boolean) {
+  const href = clickable ? linkHref(link.url) : null
+  const text = escapeHtml(linkText(link))
+  return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text
+}
+
+function renderItem(item: Item, layout: CvDocument['layout'], clickable: boolean) {
   const heading = item.h
     ? `<div class="cv-ih ${safeClass(layout.datePos, ['below', 'right'], 'below')}"><div><b>${escapeHtml(item.h)}</b>${item.s ? `, <i>${escapeHtml(item.s)}</i>` : ''}</div>${item.d ? `<span class="cv-d">${escapeHtml(item.d)}${item.l ? ` | ${escapeHtml(item.l)}` : ''}</span>` : ''}</div>`
     : ''
   const text = item.t ? `<p>${escapeHtml(item.t)}</p>` : ''
   const bullets = item.b?.length ? `<ul>${item.b.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>` : ''
   const keyword = item.k ? `<p class="cv-k">${escapeHtml(item.k)}</p>` : ''
-  return `<div class="cv-i">${heading}${text}${bullets}${keyword}</div>`
+  const links = shownLinks(item.links).map((link) => renderLink(link, clickable)).join(' · ')
+  return `<div class="cv-i">${heading}${text}${bullets}${keyword}${links ? `<p class="cv-l">${links}</p>` : ''}</div>`
 }
 
-function renderSection(section: Section, layout: CvDocument['layout']) {
+function renderSection(section: Section, layout: CvDocument['layout'], clickable: boolean) {
   const style = safeClass(layout.hStyle, ['line', 'fill', 'plain'], 'plain')
   const caps = layout.caps ? ' up' : ''
-  return `<section class="cv-s"><h3 class="cv-h ${style}${caps}">${escapeHtml(section.title)}</h3>${section.items.map((item) => renderItem(item, layout)).join('')}</section>`
+  return `<section class="cv-s"><h3 class="cv-h ${style}${caps}">${escapeHtml(section.title)}</h3>${section.items.map((item) => renderItem(item, layout, clickable)).join('')}</section>`
 }
 
-export function renderCvSheet(document: CvDocument, options: { minHeight?: number } = {}) {
+export function renderCvSheet(document: CvDocument, options: { minHeight?: number; links?: boolean } = {}) {
   const { header, layout } = document
   const { width } = sheetSize(layout.fmt)
   const fontSize = (layout.base * 4) / 3
@@ -67,9 +80,11 @@ export function renderCvSheet(document: CvDocument, options: { minHeight?: numbe
   const align = safeClass(layout.align, ['left', 'center'], 'left')
   const photo = layout.photo ? `<div class="cv-ph">${escapeHtml(initials)}</div>` : ''
   const contacts = header.contacts.split('\n').filter(Boolean).map((contact) => `<span>${escapeHtml(contact)}</span>`).join('')
-  const body = main.map((section) => renderSection(section, layout)).join('')
-  const sidebar = side.length ? `<div>${side.map((section) => renderSection(section, layout)).join('')}</div>` : ''
-  return `<div class="pg" style="${style}"><header class="cv-hd ${align}">${photo}<div><div class="cv-n">${escapeHtml(header.name)}</div><div class="cv-r">${escapeHtml(header.role)}</div><div class="cv-c">${contacts}</div></div></header><div class="cv-b${side.length ? ' two' : ''}"><div>${body}</div>${sidebar}</div></div>`
+  const clickable = options.links ?? true
+  const links = shownLinks(header.links).map((link) => `<span>${renderLink(link, clickable)}</span>`).join('')
+  const body = main.map((section) => renderSection(section, layout, clickable)).join('')
+  const sidebar = side.length ? `<div>${side.map((section) => renderSection(section, layout, clickable)).join('')}</div>` : ''
+  return `<div class="pg" style="${style}"><header class="cv-hd ${align}">${photo}<div><div class="cv-n">${escapeHtml(header.name)}</div><div class="cv-r">${escapeHtml(header.role)}</div><div class="cv-c">${contacts}${links}</div></div></header><div class="cv-b${side.length ? ' two' : ''}"><div>${body}</div>${sidebar}</div></div>`
 }
 
 export const cvSheetCss = `
@@ -96,6 +111,7 @@ export const cvSheetCss = `
 .cv-i i { font-style: italic; }
 .cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }
 .cv-k { color: #555; }
+.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 `
 
 export function renderCvHtml(document: CvDocument, options: { fontCss: string }) {
@@ -103,8 +119,14 @@ export function renderCvHtml(document: CvDocument, options: { fontCss: string })
   return `<!doctype html><html><head><meta charset="utf-8"><style>${options.fontCss}${cvSheetCss}@page { size: ${format}; margin: 0 } html,body{margin:0}</style></head><body>${renderCvSheet(document, { minHeight: sheetSize(format).height })}</body></html>`
 }
 
-export function extractCvText(document: CvDocument) {
-  const output = [document.header.name, document.header.role, ...document.header.contacts.split('\n').filter(Boolean)]
+// `addresses` ajoute la cible derrière un libellé, pour qu'une comparaison montre une adresse changée.
+export function extractCvText(document: CvDocument, options: { addresses?: boolean } = {}) {
+  const text = (link: CvLink) => {
+    const shown = linkText(link)
+    const url = link.url.trim()
+    return options.addresses && url && shown !== shortAddress(url) ? `${shown} (${url})` : shown
+  }
+  const output = [document.header.name, document.header.role, ...document.header.contacts.split('\n').filter(Boolean), ...shownLinks(document.header.links).map(text)]
   const visible = document.sections.filter((section) => section.vis)
   const ordered = document.layout.cols === 2
     ? [...visible.filter((section) => section.col === 'main'), ...visible.filter((section) => section.col === 'side')]
@@ -117,6 +139,8 @@ export function extractCvText(document: CvDocument) {
       if (item.t) output.push(item.t)
       for (const bullet of item.b ?? []) output.push(`• ${bullet}`)
       if (item.k) output.push(item.k)
+      const links = shownLinks(item.links).map(text).join(' · ')
+      if (links) output.push(links)
     }
   }
   return output
@@ -126,7 +150,7 @@ function ascii(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').replace(/_+/g, '_')
 }
 
-export function exportFileName(input: { kind: string; title: string; company?: string | null }, revisionNumber: number, personName: string) {
+export function exportFileName(input: { kind: string; title: string; company?: string | null }, personName: string) {
   const base = input.kind === 'base' ? 'base' : input.company || input.title
-  return ['CV', ascii(personName), ascii(base), `r${revisionNumber}`].filter(Boolean).join('_') + '.pdf'
+  return ['CV', ascii(personName), ascii(base)].filter(Boolean).join('_') + '.pdf'
 }

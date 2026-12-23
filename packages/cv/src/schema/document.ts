@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { cvLinkSchema } from './links'
 import { fixtureCvDocument } from './fixture'
 
 const layoutSchema = z.object({
@@ -20,7 +21,7 @@ const layoutSchema = z.object({
   photo: z.boolean()
 })
 
-const itemSchema = z.object({
+export const itemSchema = z.object({
   h: z.string().optional(),
   s: z.string().optional(),
   d: z.string().optional(),
@@ -28,10 +29,11 @@ const itemSchema = z.object({
   t: z.string().optional(),
   b: z.array(z.string()).optional(),
   k: z.string().optional(),
-  factIds: z.array(z.string()).optional()
+  factIds: z.array(z.string()).optional(),
+  links: z.array(cvLinkSchema).optional()
 })
 
-const sectionSchema = z.object({
+export const sectionSchema = z.object({
   id: z.string(),
   title: z.string(),
   col: z.string(),
@@ -40,7 +42,7 @@ const sectionSchema = z.object({
 })
 
 const documentBody = {
-  header: z.object({ name: z.string(), role: z.string(), contacts: z.string() }),
+  header: z.object({ name: z.string(), role: z.string(), contacts: z.string(), links: z.array(cvLinkSchema).optional() }),
   layout: layoutSchema,
   sections: z.array(sectionSchema)
 }
