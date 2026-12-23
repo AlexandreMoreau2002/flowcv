@@ -3,6 +3,7 @@ import { config } from '../config'
 import { DomainError } from '../domain/errors'
 import type { AuthUser } from '../domain/auth'
 import type { AppDatabase } from '../db/database'
+import { GUIDE } from './guide'
 import { registerDataTools } from './dataTools'
 import { MCP_INSTRUCTIONS } from './instructions'
 import { saveRevisionWithStatus } from '../domain/revisions'
@@ -69,6 +70,12 @@ function toolError(error: unknown) {
 function createServer(database: AppDatabase, user: AuthUser, client: AgentClient, webUrl: string, exportDependencies: ExportDependencies) {
   const server = new McpServer({ name: 'flowcv', version: '1.0.0' }, { instructions: MCP_INSTRUCTIONS })
 
+  server.registerTool('get_guide', {
+    description: "Mode d'emploi complet et à jour de flowcv (skill flowcv-candidature). À lire avant toute candidature, tout remplissage ou toute mise à jour de la Data.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true }
+  }, async () => ({ content: [{ type: 'text', text: GUIDE }] }))
+
   server.registerTool('list_cvs', {
     description: 'Liste les CV du propriétaire du jeton agent avec leur révision courante et leur lien éditeur.',
     inputSchema: {}
@@ -128,7 +135,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('create_variant', {
-    description: 'Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Le CV source doit appartenir au propriétaire du jeton.',
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Crée une variante depuis sourceCvId, avec un titre et éventuellement une offre. Le CV source doit appartenir au propriétaire du jeton.",
     inputSchema: {
       sourceCvId: z.string().min(1),
       title: z.string().trim().min(1),
@@ -168,7 +175,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('save_revision', {
-    description: 'Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait.',
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. itemsWithoutFacts liste les éléments visibles sans fait.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),

@@ -9,8 +9,8 @@ COMPOSE_ID="${FLOWCV_COMPOSE_ID:-OBuzkXj8O3-Im85NFZ6jU}"
 RELEASE_DIR="/etc/dokploy/releases/flowcv"
 URL="https://flowcv.51.178.37.35.nip.io"
 
-if [ -n "$(git -C "$ROOT" status --porcelain -- apps packages deploy package.json package-lock.json)" ]; then
-  echo "Modifications non commitées dans apps/, packages/ ou deploy/ : commite avant de déployer." >&2
+if [ -n "$(git -C "$ROOT" status --porcelain -- apps packages deploy package.json package-lock.json .agents/skills/flowcv-candidature)" ]; then
+  echo "Modifications non commitées dans apps/, packages/, deploy/ ou le skill flowcv-candidature : commite avant de déployer." >&2
   exit 1
 fi
 
@@ -26,7 +26,7 @@ npm run build -w apps/web
 # Contenu de la release : sources du serveur (versionnées) + app web construite.
 mkdir "$TMP/release"
 git archive HEAD package.json package-lock.json tsconfig.base.json tsconfig.json \
-  packages/cv apps/server apps/web/package.json deploy | tar -x -C "$TMP/release"
+  packages/cv apps/server apps/web/package.json deploy .agents/skills/flowcv-candidature | tar -x -C "$TMP/release"
 cp deploy/Dockerfile.web deploy/nginx.conf "$TMP/release/"
 cp -R apps/web/dist "$TMP/release/web-dist"
 echo "$SHA" > "$TMP/release/RELEASE"

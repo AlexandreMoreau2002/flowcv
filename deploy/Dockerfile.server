@@ -23,6 +23,8 @@ RUN npx playwright install --with-deps --only-shell chromium \
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages/cv packages/cv
 COPY apps/server apps/server
+# Le mode d'emploi servi par l'outil MCP get_guide.
+COPY .agents/skills/flowcv-candidature .agents/skills/flowcv-candidature
 
 RUN mkdir -p /data && chown node:node /data
 USER node

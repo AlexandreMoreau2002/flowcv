@@ -1,3 +1,4 @@
+import { GUIDE } from './guide'
 import { createApp } from '../http/app'
 import { createCv } from '../domain/cvs'
 import { createDatabase } from '../db/database'
@@ -86,10 +87,22 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'export_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
     const { instructions } = initialized.body.result
     expect(instructions.slice(0, 512)).toContain('appelle get_guide')
     expect(instructions.slice(0, 512)).toContain('à vérifier')
+  })
+
+  it('sert le guide et demande de le lire avant d’agir', async () => {
+    const { app, access } = setup()
+    const guide = await mcp(app, access.token, { jsonrpc: '2.0', id: 91, method: 'tools/call', params: { name: 'get_guide', arguments: {} } })
+    const tools = await mcp(app, access.token, { jsonrpc: '2.0', id: 92, method: 'tools/list', params: {} })
+    const listed = tools.body.result.tools as { name: string; description: string }[]
+
+    expect(guide.body.result.content).toEqual([{ type: 'text', text: GUIDE }])
+    for (const name of ['get_data', 'apply_data_changes', 'create_variant', 'save_revision']) {
+      expect(listed.find((tool) => tool.name === name)?.description).toMatch(/^Appelle get_guide d'abord/)
+    }
   })
 
   it('lists owned CVs and reads a current CV as JSON text', async () => {
