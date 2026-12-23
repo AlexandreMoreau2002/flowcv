@@ -271,3 +271,112 @@ Le corps d'une requête `/mcp` est limité à 8 Mo (assez pour une photo de 5 Mo
 | `apps/web/src/lib/api.ts`, `apps/web/src/i18n/fr.ts`, `en.ts` | Envoi de fichiers, textes |
 | `e2e/data.spec.ts` | Parcours de bout en bout |
 | `http/e06-produit-complet.http`, `http/e06-fixtures/` | Requêtes de l'API et fichiers fictifs |
+
+## Bloc 2 · La candidature
+
+L'agent prépare une candidature entière à partir d'une offre. flowcv range ce qu'il trouve, et refuse ce qui n'est pas prouvé.
+
+### Comme si tu avais 8 ans
+
+Tu veux entrer dans une équipe de foot. L'affiche dit : « Il faut savoir tirer et courir vite. »
+
+Ton ami robot lit l'affiche et fait la liste de ce qu'il faut. Il se renseigne aussi sur l'équipe : est-ce que les joueurs sont contents, ou est-ce qu'ils partent tous ? Ensuite il ouvre ton classeur (la Data) et cherche tes médailles. Une médaille de tir : il la met sur ta carte. Rien sur la course : il te demande. Si tu n'as jamais couru, il ne l'écrit pas, et il te le dit.
+
+Et le robot n'a pas besoin d'apprendre les règles par cœur : elles sont affichées à l'entrée du club (`get_guide`), toujours à jour.
+
+### Flux 7 · De l'offre au PDF
+
+```text
+ Offre collée
+     |
+     v
+ get_guide            le mode d'emploi, à jour
+     |
+     v
+ create_variant       copie du CV de base + texte de l'offre
+     |
+     v
+ set_application_details
+     |-- exigences (obligatoire ou souhaitée, synonymes)
+     '-- entreprise (résumé, avis, points de vigilance, questions)
+     |
+     v
+ get_data             une preuve pour chaque exigence ?
+     |            \
+     | oui         \ non : 3 à 5 questions, réponses rangées dans la Data
+     v              v
+ save_revision        chaque élément cite ses faits (factIds)
+     |
+     v
+ export_pdf           PDF, exigences sans preuve, points de vigilance
+```
+
+### Flux 8 · Un fait non confirmé est refusé
+
+```text
+ Agent                         Serveur
+   |  save_revision               |
+   |  factIds: python, k8s        |
+   |----------------------------->|  python : confirmé
+   |                              |  k8s    : à vérifier
+   |  erreur : k8s (à vérifier)   |
+   |<-----------------------------|  rien n'est enregistré
+   |                              |
+   |  save_revision               |
+   |  factIds: python             |
+   |----------------------------->|  révision enregistrée
+   |  itemsWithoutFacts: [...]    |
+   |<-----------------------------|  éléments sans fait, signalés
+```
+
+### Flux 9 · Le skill vient du serveur
+
+```text
+ .agents/skills/flowcv-candidature/SKILL.md   (source unique)
+     |
+     |  lu une fois au démarrage, en-tête YAML retiré
+     v
+ serveur flowcv ---- fichier absent ou mal formé : il ne démarre pas
+     |
+     |-- instructions de connexion : « appelle get_guide »
+     '-- get_guide : le texte complet
+           |
+           v
+ Claude ou Codex, sans rien installer
+```
+
+En local, redémarre le serveur après une modification du skill. En production, la version servie est celle du dernier déploiement.
+
+Le branchement depuis une session cloud est décrit dans [agents-cloud.md](agents-cloud.md).
+
+### Où est rangée chaque information
+
+| Information | Rangée dans | Peut entrer dans un CV ? |
+| --- | --- | --- |
+| Parcours, compétences, chiffres | La Data | Oui, si le fait est confirmé |
+| Texte de l'offre, exigences | La candidature liée au CV | Non |
+| Entreprise, avis, questions | La candidature liée au CV | Non |
+| Texte du CV et faits cités | La révision du CV | C'est le CV |
+
+### Limites connues
+
+- Le serveur contrôle les faits cités, pas la façon dont la phrase est tournée. Relis chaque CV avant de l'envoyer.
+- Un élément sans fait lié est accepté, mais signalé à l'agent dans `itemsWithoutFacts`.
+- Suivre `get_guide` et rapporter honnêtement les avis sont des consignes : le serveur ne peut pas les vérifier.
+- Pas encore de note ATS (bloc 3) ni de choix de template (bloc 4) : le CV de base sert de modèle.
+
+### Fichiers impactés
+
+| Fichier | Rôle |
+| --- | --- |
+| `.agents/skills/flowcv-candidature/SKILL.md` | Le skill, source unique de `get_guide` |
+| `packages/cv/src/application/schema.ts` | Format des exigences et de la recherche |
+| `packages/cv/src/schema/facts.ts` | Faits cités, éléments sans fait |
+| `apps/server/src/db/schema.ts`, `apps/server/drizzle/0007_application_details.sql` | Colonne `applications.details` |
+| `apps/server/src/domain/applications.ts` | Ranger exigences et recherche |
+| `apps/server/src/domain/data.ts`, `revisions.ts` | Refus des faits non confirmés |
+| `apps/server/src/http/app.ts` | `PUT /api/cvs/:id/application/requirements` |
+| `apps/server/src/mcp/guide.ts`, `instructions.ts`, `server.ts`, `dataTools.ts` | `get_guide`, consignes de connexion, outils |
+| `apps/web/src/features/editor/RequirementsCard.tsx`, `ResearchCard.tsx`, `OfferPanel.tsx` | Onglet Offre |
+| `deploy/Dockerfile.server`, `scripts/deploy-prod.sh` | Le skill dans l'image de production |
+| `e2e/application.spec.ts` | Parcours de bout en bout |

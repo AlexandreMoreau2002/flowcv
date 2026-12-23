@@ -1,5 +1,18 @@
 # Journal des versions
 
+## v1.3.0 · à mettre en ligne
+
+Passe 6, bloc 2 : la candidature.
+
+### Bloc 2 · La candidature
+- Le serveur fournit lui-même le skill : outil MCP `get_guide`, lu dans `.agents/skills/flowcv-candidature/SKILL.md`. Le serveur refuse de démarrer si ce fichier manque.
+- Consignes envoyées à l'agent dès la connexion : appeler `get_guide`, n'utiliser que des faits confirmés.
+- Skill réécrit en trois parcours : premier lancement, candidature, mise à jour. Il se suit sans accès au dépôt.
+- Exigences de l'offre et recherche sur l'entreprise rangées avec la candidature (`set_application_details`, colonne `applications.details`), avis de salariés et points de vigilance compris.
+- Une révision d'agent qui cite un fait inconnu ou à vérifier est refusée ; les éléments sans fait lié sont signalés.
+- Onglet Offre : exigences à corriger, entreprise, points de vigilance, questions d'entretien.
+- Usage depuis une session cloud documenté dans `docs/e06-produit-complet/agents-cloud.md`.
+
 ## v1.2.0 · 23 décembre 2026
 
 Passe 6, blocs 0 et 1 : le socle bilingue et la Data.

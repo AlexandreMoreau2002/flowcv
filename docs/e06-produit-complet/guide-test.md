@@ -158,3 +158,51 @@
 - [ ] Un autre compte ne voit rien.
 - [ ] Téléphone et anglais utilisables.
 - [ ] `npm run check` passe.
+
+## Bloc 2 · La candidature
+
+### Prérequis
+
+- `npm run seed` puis `npm run dev`, connecté en Camille (voir le bloc 1).
+- Un accès agent créé dans « Compte » et branché dans une nouvelle conversation. Si l'agent était déjà connecté avant la mise à jour, reconnecte-le : il garde sinon l'ancienne liste d'outils.
+- Une offre **fictive**, par exemple : « Norda Énergie cherche une personne en backend. Indispensable : Python, PostgreSQL. Apprécié : Kubernetes, Rust. »
+
+### Scénario 15 · Le mode d'emploi vient du serveur
+
+1. Dans un dossier sans le skill, demande : « Appelle get_guide et donne-moi le titre de ses sections. » La première est « Règle qui prime sur tout ».
+2. Dans une nouvelle conversation, colle l'offre sans autre consigne : l'agent appelle `get_guide` avant d'écrire.
+3. Arrête le serveur, renomme provisoirement `.agents/skills/flowcv-candidature/SKILL.md`, relance : il refuse de démarrer et nomme le fichier manquant. Remets le nom d'origine.
+
+### Scénario 16 · Une candidature complète
+
+1. Colle l'offre fictive et demande une candidature.
+2. L'agent crée la variante, range exigences et recherche, puis pose des questions sur ce qui n'est pas prouvé.
+3. Réponds « non, jamais utilisé » pour Rust : Rust n'apparaît pas dans le CV, et l'agent le liste sans preuve.
+4. Il rend le lien de la révision, celui du PDF, les exigences sans preuve et les points de vigilance. Relis le PDF.
+
+### Scénario 17 · L'onglet Offre
+
+1. Ouvre la variante, onglet « Offre » : exigences « Relevées par » l'agent, entreprise, points de vigilance, questions.
+2. Passe une exigence en obligatoire, supprimes-en une, « Enregistrer les exigences », recharge : tes corrections sont là.
+
+### Scénario 18 · Un fait à vérifier est refusé
+
+1. Demande à l'agent de citer dans le CV un fait « À vérifier ».
+2. La sauvegarde est refusée et nomme le fait. Aucune révision n'est ajoutée.
+
+### Cas limites
+
+- Entreprise inventée, sans avis : l'agent dit qu'il n'a rien trouvé, aucun point de vigilance n'est affiché.
+- CV sans offre liée : l'onglet propose d'en lier une, sans exigences ni recherche.
+- Téléphone (375 × 812) : l'onglet Offre tient sans défilement horizontal.
+- Anglais : tous les intitulés de l'onglet sont traduits, le contenu écrit par l'agent reste dans sa langue.
+- Thème sombre : textes et champs restent lisibles.
+
+### Checklist finale
+
+- [ ] `get_guide` répond sans skill installé, et le serveur refuse de démarrer sans le fichier.
+- [ ] Une candidature va de l'offre au PDF.
+- [ ] Aucune exigence sans preuve n'est dans le CV.
+- [ ] Un fait à vérifier est refusé.
+- [ ] Les exigences corrigées sont gardées.
+- [ ] L'onglet Offre est lisible sur téléphone, en anglais et en sombre.

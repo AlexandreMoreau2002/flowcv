@@ -168,3 +168,151 @@ PUT {{baseUrl}}/data/photo
 Content-Type: application/octet-stream
 
 ceci n’est pas une image
+
+
+###############################################################################
+# Bloc 2 : la candidature
+# Suite du compte jetable. Pour les requêtes /mcp (33 et suivantes) : créer un accès dans la page
+# Compte, coller le jeton dans @agentToken le temps de l’essai, puis l’effacer. Ne jamais le commiter.
+###############################################################################
+
+@mcpUrl = http://localhost:8787/mcp
+@agentToken =
+
+### 28. Créer un CV fictif → 201
+# @name offerCv
+POST {{baseUrl}}/cvs
+Content-Type: application/json
+
+### 29. Exigences sans offre liée → 404, error.reason = "applicationNotFound"
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
+Content-Type: application/json
+
+{ "requirements": [{ "name": "Python", "variants": ["FastAPI"], "importance": "required" }] }
+
+### 30. Lier une offre
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application
+Content-Type: application/json
+
+{ "company": "Norda Énergie", "role": "Backend", "text": "Offre fictive : Python indispensable, Kubernetes apprécié." }
+
+### 31. Enregistrer des exigences → 200, requirementsBy = null (corrigées dans l’app)
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
+Content-Type: application/json
+
+{
+  "requirements": [
+    { "name": "Python", "variants": ["FastAPI", "Django"], "importance": "required" },
+    { "name": "Kubernetes", "variants": ["K8s"], "importance": "preferred" }
+  ]
+}
+
+### 32. Exigence invalide → 400, error.reason = "invalidInput"
+PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
+Content-Type: application/json
+
+{ "requirements": [{ "name": "", "importance": "required" }] }
+
+### 33. Connexion MCP → result.instructions commence par « Avant toute candidature »
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 33, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "rest-client", "version": "1.0.0" } } }
+
+### 34. get_guide → le skill complet, sans son en-tête YAML
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 34, "method": "tools/call", "params": { "name": "get_guide", "arguments": {} } }
+
+### 35. Ranger exigences et recherche
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 35, "method": "tools/call",
+  "params": { "name": "set_application_details", "arguments": {
+    "cvId": "{{offerCv.response.body.cv.id}}",
+    "requirements": [{ "name": "Python", "variants": ["FastAPI"], "importance": "required" }],
+    "research": {
+      "summary": "Fournisseur fictif d’électricité, 180 salariés.",
+      "sources": [{ "label": "Site fictif", "url": "https://norda.exemple.fr" }],
+      "reviews": { "count": 23, "since": "2024" },
+      "alerts": [{ "title": "Turnover élevé dans l’équipe tech", "mentions": 7, "sources": ["Avis en ligne"] }],
+      "questions": ["Combien de personnes ont quitté l’équipe cette année ?"]
+    }
+  } }
+}
+
+### 36. Avis isolé (mentions = 1) → refusé, rien n’est rangé
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 36, "method": "tools/call",
+  "params": { "name": "set_application_details", "arguments": {
+    "cvId": "{{offerCv.response.body.cv.id}}",
+    "research": {
+      "summary": "Recherche fictive.",
+      "sources": [{ "label": "Site fictif" }],
+      "reviews": { "count": 5 },
+      "alerts": [{ "title": "Critique isolée", "mentions": 1, "sources": ["Avis en ligne"] }],
+      "questions": []
+    }
+  } }
+}
+
+### 37. Relire la Data (baseRevisionId de la requête 38)
+# @name currentData
+GET {{baseUrl}}/data
+
+### 38. Ajouter un fait à vérifier (source GitHub seule)
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 38, "method": "tools/call",
+  "params": { "name": "apply_data_changes", "arguments": {
+    "baseRevisionId": "{{currentData.response.body.data.revision.id}}",
+    "label": "Fait fictif à vérifier",
+    "operations": [{ "op": "add_entry", "entry": {
+      "id": "exp-bloc2", "section": "experience", "fields": { "title": "Backend", "org": "Linea" },
+      "facts": [{ "id": "k8s-bloc2", "type": "skill", "text": "Kubernetes", "sources": [{ "type": "github", "label": "linea-infra" }] }]
+    } }]
+  } }
+}
+
+### 39. Relire le CV (baseRevisionId de la requête 40)
+# @name offerCvRead
+GET {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}
+
+### 40. Révision citant ce fait → isError, le message nomme « k8s-bloc2 (à vérifier) », rien n’est enregistré
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0", "id": 40, "method": "tools/call",
+  "params": { "name": "save_revision", "arguments": {
+    "cvId": "{{offerCv.response.body.cv.id}}",
+    "baseRevisionId": "{{offerCvRead.response.body.cv.revision.id}}",
+    "label": "Essai refusé",
+    "document": {
+      "schemaVersion": 2,
+      "header": { "name": "Léa Fictive", "role": "Backend", "contacts": "lea@exemple.fr" },
+      "layout": { "fmt": "A4", "cols": 1, "font": "Inter", "base": 10, "name": 12, "head": 2, "lh": 1.3, "mx": 16, "my": 14, "gap": 12, "datePos": "right", "hStyle": "line", "caps": true, "accent": "#1F4E79", "align": "left", "photo": false },
+      "sections": [{ "id": "exp", "title": "Expériences", "col": "main", "vis": true, "items": [{ "h": "Backend", "factIds": ["k8s-bloc2"] }] }]
+    }
+  } }
+}

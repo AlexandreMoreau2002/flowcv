@@ -34,6 +34,16 @@ Contrôlé le 23 décembre 2026 :
 - [x] Dans le conteneur de production, sur une base jetable : connexion, export PDF, photo de 4 Mo, bascule anglais puis français, `get_data` avec un jeton agent.
 - [x] `list_cvs` répond depuis l'agent déjà connecté.
 
+À contrôler à partir de la v1.3.0 (bloc 2) :
+
+- [ ] Avant l'envoi, l'archive contient `.agents/skills/flowcv-candidature/SKILL.md`. Sans lui, le serveur ne démarre pas.
+- [ ] `initialize` renvoie des instructions qui commencent par « Avant toute candidature ».
+- [ ] `get_guide` répond en production avec la bonne version. Compare l'empreinte SHA-256 du texte reçu à celle du skill au tag déployé, sans son en-tête (adapter le tag) :
+
+```bash
+git show v1.3.0:.agents/skills/flowcv-candidature/SKILL.md | python3 -c "import sys,hashlib; print(hashlib.sha256(sys.stdin.read().split('---\n',2)[2].lstrip().encode()).hexdigest())"
+```
+
 Reste à voir :
 
 - [ ] Ouvrir l'app avec son vrai compte, sur téléphone et sur ordinateur.
