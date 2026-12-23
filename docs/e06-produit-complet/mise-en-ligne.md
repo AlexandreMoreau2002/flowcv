@@ -1,6 +1,6 @@
 # Mise en ligne de la passe 6 (blocs 0 à 2)
 
-**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. Puis version 1.3.0 (bloc 2), tag `v1.3.0`, commit `ab43d23`, le même jour. La procédure reste valable pour les prochaines versions.
+**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. Puis version 1.3.0 (bloc 2), tag `v1.3.0`, commit `ab43d23`, le même jour. Puis version 1.4.0 (retours du premier test), tag `v1.4.0`, commit `a28aa22`, le même jour. La procédure reste valable pour les prochaines versions.
 
 Le script refuse de partir si des fichiers non commités traînent dans les dossiers envoyés. Dans ce cas, le lancer depuis un clone propre au tag voulu.
 
@@ -49,6 +49,13 @@ git show v1.3.0:.agents/skills/flowcv-candidature/SKILL.md | python3 -c "import 
 - [x] Un fait inconnu est refusé par `save_revision`, l'export PDF fonctionne.
 - [x] Base réelle intègre, mêmes nombres de comptes, de CV et de révisions qu'avant.
 
+Pour la v1.4.0 (fait le 23 décembre 2026, dans le conteneur de production, sur une base jetable) :
+
+- [x] `get_guide` renvoie le skill du tag `v1.4.0` (même empreinte).
+- [x] `edit_cv` enregistre une correction, refuse une base périmée et un fait inconnu.
+- [x] `review_pdf` renvoie le nombre de pages, le texte, les liens et une image lisible. Le PDF répond 401 sans session.
+- [x] Base réelle intègre, mêmes nombres de comptes, de CV et de révisions qu'avant. Aucune migration dans cette version.
+
 Reste à voir :
 
 - [ ] Ouvrir l'app avec son vrai compte, sur téléphone et sur ordinateur.
@@ -56,7 +63,9 @@ Reste à voir :
 
 ## Revenir en arrière
 
-Vers la v1.2.0, sur le VPS :
+Vers la v1.3.0, sur le VPS : `~/flowcv-avant-v1.4.0/` (base, fichiers, numéro de version) et images `flowcv-server:v1.3.0` et `flowcv-web:v1.3.0`. La v1.3.0 ne connaît pas les liens des CV : revenir aussi à l'ancienne base si des liens ont été ajoutés. Non essayé.
+
+Vers la v1.2.0 :
 
 - `~/flowcv-avant-v1.3.0/` : base, fichiers et numéro de version d'avant le déploiement.
 - Images Docker `flowcv-server:v1.2.0` et `flowcv-web:v1.2.0`.
@@ -65,4 +74,4 @@ Remettre la base sauvegardée efface tout ce qui a été saisi depuis. Ce retour
 
 Vers la v1.1.0 : `~/flowcv-avant-v1.2.0/` contient l'ancienne base, mais les images Docker n'existent plus. Il faudrait reconstruire depuis le tag `v1.1.0`, et cette version ne relit pas les CV au format 2 : ancienne base **et** ancienne version vont ensemble.
 
-À supprimer quand la version 1.3.0 aura fait ses preuves.
+À supprimer quand la version 1.4.0 aura fait ses preuves.
