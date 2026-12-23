@@ -137,3 +137,23 @@ test('on desktop the page never scrolls, the panel and the preview do', async ({
   }
   expect(await page.locator('.edtop').evaluate((bar) => bar.getBoundingClientRect().bottom)).toBeLessThan(200)
 })
+
+test('a network failure while refreshing in the background keeps the editor and the unsaved text', async ({ page }) => {
+  const cvUrl = await accountWithBaseCv(page)
+  await page.goto(cvUrl)
+  const name = page.getByLabel('Nom', { exact: true })
+  await name.fill('Saisie non enregistrée')
+
+  let failures = 0
+  await page.route(/\/api\/(me|cvs\/[^/]+)$/, (route) => {
+    failures += 1
+    return route.abort()
+  })
+  // Revenir sur l'onglet relance les lectures en arrière-plan.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect.poll(() => failures).toBeGreaterThanOrEqual(2)
+  await page.waitForTimeout(300)
+
+  await expect(name).toHaveValue('Saisie non enregistrée')
+  await expect(page.getByText('Modifications non enregistrées')).toBeVisible()
+})

@@ -95,7 +95,7 @@ export function AgentAccess() {
   }
 
   if (query.isPending) return visible ? <SkeletonCard /> : null
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
 
   const message = created ? setupMessage(created.access.client, created.token, created.mcpUrl, t) : ''
   return (

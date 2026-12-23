@@ -43,7 +43,7 @@ export function RevisionPage() {
   const error = cv.error ?? revision.error
   if (isUnauthorized(error)) return <Navigate replace to={`/connexion?suite=${encodeURIComponent(`/cv/${id}/revisions/${revisionId}`)}`} />
   if (isNotFound(error)) return <CvNotFound />
-  if (cv.isError || revision.isError) return <PageError retry={() => { void cv.refetch(); void revision.refetch() }} />
+  if (cv.isLoadingError || revision.isLoadingError) return <PageError retry={() => { void cv.refetch(); void revision.refetch() }} />
   if (cv.isPending || revision.isPending) return loadingVisible ? <div aria-busy="true" className="wrap"><div className="sk-block revision-loading" /></div> : null
 
   const detail = revision.data.revision

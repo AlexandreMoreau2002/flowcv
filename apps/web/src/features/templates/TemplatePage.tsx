@@ -32,7 +32,7 @@ export function TemplatePage() {
       </main>
     )
   }
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
   return <TemplateEditor key={id} template={query.data.template} />
 }
 

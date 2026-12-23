@@ -63,7 +63,7 @@ export function HistoryPage() {
   const error = cv.error ?? history.error
   if (isUnauthorized(error)) return <Navigate replace to="/connexion" />
   if (isNotFound(error)) return <CvNotFound />
-  if (cv.isError || history.isError) return <PageError retry={() => { void cv.refetch(); void history.refetch() }} />
+  if (cv.isLoadingError || history.isLoadingError) return <PageError retry={() => { void cv.refetch(); void history.refetch() }} />
   if (cv.isPending || history.isPending) return <div aria-busy="true" className="wrap"><div className="sk-block" style={{ height: 320 }} /></div>
 
   const revisions = history.data.revisions

@@ -29,7 +29,7 @@ export function LibraryPage() {
 
   if (query.isPending) return skeletonVisible ? <SkeletonGrid /> : null
   if (isUnauthorized(query.error)) return <Navigate replace to="/connexion" />
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
 
   const { cvs } = query.data
   if (!cvs.length) return <EmptyLibrary />

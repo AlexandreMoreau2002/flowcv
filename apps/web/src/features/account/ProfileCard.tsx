@@ -33,7 +33,7 @@ export function ProfileCard() {
   })
 
   if (query.isPending) return visible ? <SkeletonCard /> : null
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
 
   return (
     <section aria-busy={mutation.isPending} className="card profile-card">

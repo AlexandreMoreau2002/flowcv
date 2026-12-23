@@ -21,7 +21,7 @@ export function CvPage() {
   if (query.isPending) return skeletonVisible ? <EditorSkeleton /> : null
   if (isUnauthorized(query.error)) return <Navigate replace to="/connexion" />
   if (isNotFound(query.error)) return <CvNotFound />
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
 
   return <EditorPage cv={query.data.cv} key={query.data.cv.id} />
 }

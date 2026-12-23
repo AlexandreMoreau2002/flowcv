@@ -29,7 +29,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     const suite = `${location.pathname}${location.search}`
     return <Navigate replace to={`/connexion?suite=${encodeURIComponent(suite)}`} />
   }
-  if (query.isError) return <PageError retry={() => query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => query.refetch()} />
 
   return <Shell user={query.data.user}>{children}</Shell>
 }

@@ -11,6 +11,6 @@ export function DataFrame({ children }: { children: (state: DataState) => React.
 
   if (query.data) return <main className="wrap data-page">{children(query.data)}</main>
   if (isUnauthorized(query.error)) return <Navigate replace to="/connexion" />
-  if (query.isError) return <PageError retry={() => void query.refetch()} />
+  if (query.isLoadingError) return <PageError retry={() => void query.refetch()} />
   return <div aria-busy="true" className="wrap"><div className="sk-block" style={{ height: 320 }} /></div>
 }

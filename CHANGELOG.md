@@ -6,6 +6,7 @@ Fin de la passe 6.
 
 - Bibliothèque et éditeur : une variante liée à une offre mais jamais modifiée affiche « Pas encore adapté ».
 - Éditeur sur ordinateur : la page ne défile plus, seuls le panneau de gauche et l'aperçu défilent.
+- Une coupure réseau passagère ne ferme plus l'éditeur : la saisie non enregistrée reste à l'écran.
 - Deux notes ATS sur 100, calculées par le serveur sur le vrai PDF : lisibilité et correspondance avec l'offre, avec une correction proposée par point. Une exigence ne compte que si elle est visible dans le CV et prouvée par un fait confirmé.
 - Les notes s'affichent dans l'éditeur (onglet « Contrôle »), l'historique, la comparaison et la page de révision. La correspondance se recalcule quand les exigences ou la Data changent.
 - Exigences « N parmi M » : plusieurs exigences peuvent former un groupe avec un nombre minimum, modifiable dans l'onglet « Offre ».
