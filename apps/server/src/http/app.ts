@@ -6,11 +6,13 @@ import { fontCss } from '../render/fonts'
 import { limitBody, mountDataRoutes } from './data'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
+import { requirementsSchema } from '@flowcv/cv'
 import { createMcpHandler } from '../mcp/server'
 import type { AppDatabase } from '../db/database'
 import type { ExportDependencies } from '../domain/exports'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { exportRevision, readExportFile } from '../domain/exports'
+import { setApplicationDetails } from '../domain/applications'
 import { createAgentToken, listAgentTokens, revokeAgentToken } from '../domain/agentTokens'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
 import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
@@ -77,6 +79,8 @@ const applicationInput = z.object({
   link: z.string().optional(),
   text: z.string().trim().min(1, 'Le texte de l’offre est obligatoire')
 })
+
+const requirementsInput = z.object({ requirements: requirementsSchema })
 
 const agentTokenInput = z.object({
   client: z.enum(['Claude Code', 'Codex'], { error: 'Choisis Claude Code ou Codex' })
@@ -235,6 +239,11 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   app.put('/api/cvs/:id/application', async (c) => {
     const input = await parseBody(c, applicationInput)
     return c.json({ cv: setApplication(database, c.get('user'), c.req.param('id'), input) })
+  })
+
+  app.put('/api/cvs/:id/application/requirements', async (c) => {
+    const { requirements } = await parseBody(c, requirementsInput)
+    return c.json({ cv: setApplicationDetails(database, c.get('user'), c.req.param('id'), { requirements, author: 'user', via: 'Éditeur web' }) })
   })
   app.delete('/api/cvs/:id', (c) => {
     deleteCv(database, c.get('user'), c.req.param('id'))
