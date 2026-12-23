@@ -57,6 +57,8 @@ test('a save based on an older revision shows the conflict banner and overwrites
   const other = await context.newPage()
   await page.goto(cvUrl)
   await other.goto(cvUrl)
+  // Les deux onglets partent de la même révision : le second doit être chargé avant que le premier enregistre.
+  await expect(other.getByLabel('Nom', { exact: true })).toBeVisible()
 
   await page.getByLabel('Nom', { exact: true }).fill('Premier onglet')
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
@@ -81,6 +83,8 @@ test('reloading after a conflict takes the other session’s revision', async ({
   const other = await context.newPage()
   await page.goto(cvUrl)
   await other.goto(cvUrl)
+  // Les deux onglets partent de la même révision : le second doit être chargé avant que le premier enregistre.
+  await expect(other.getByLabel('Nom', { exact: true })).toBeVisible()
 
   await page.getByLabel('Nom', { exact: true }).fill('Version enregistrée')
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
