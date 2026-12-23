@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { cvLinkSchema } from './links'
 import { itemSchema, sectionSchema, type CvDocument } from './document'
+import { layoutPatchSchema, patchLayout, sectionSettings } from './layout'
 
 type Section = CvDocument['sections'][number]
 type Item = Section['items'][number]
@@ -21,6 +22,7 @@ const itemPatchSchema = z.strictObject({
 })
 
 export const cvOperationSchema = z.discriminatedUnion('op', [
+  z.strictObject({ op: z.literal('set_layout'), patch: layoutPatchSchema }),
   z.strictObject({
     op: z.literal('set_header'),
     patch: z.strictObject({ name: z.string().optional(), role: z.string().optional(), contacts: z.string().optional(), links: z.array(cvLinkSchema).nullable().optional() })
@@ -29,7 +31,14 @@ export const cvOperationSchema = z.discriminatedUnion('op', [
   z.strictObject({
     op: z.literal('update_section'),
     sectionId: z.string(),
-    patch: z.strictObject({ title: z.string().optional(), col: z.enum(['main', 'side']).optional(), vis: z.boolean().optional() })
+    patch: z.strictObject({
+      title: z.string().optional(),
+      col: z.enum(['main', 'side', 'full']).optional(),
+      vis: z.boolean().optional(),
+      brk: sectionSettings.brk.nullable(),
+      icon: sectionSettings.icon.nullable(),
+      view: sectionSettings.view.nullable()
+    })
   }),
   z.strictObject({ op: z.literal('remove_section'), sectionId: z.string() }),
   z.strictObject({ op: z.literal('move_section'), sectionId: z.string(), position }),
@@ -89,6 +98,10 @@ export function applyCvOperations(input: CvDocument, operations: CvOperation[], 
       switch (operation.op) {
         case 'set_header':
           patchObject(document.header, operation.patch)
+          break
+        case 'set_layout':
+          if (!Object.values(operation.patch).some((value) => value !== undefined)) throw new OperationError('patch est vide')
+          document.layout = patchLayout(document.layout, operation.patch)
           break
         case 'add_section': {
           const id = operation.section.id ?? newId()

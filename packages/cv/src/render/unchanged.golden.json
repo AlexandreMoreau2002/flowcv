@@ -1,0 +1,472 @@
+[
+ {
+  "name": "defaut",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web",
+    "contacts": "Grenoble · Remote"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 1,
+    "font": "Source Sans 3",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "line",
+    "caps": false,
+    "accent": "#1A1A1A",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#1A1A1A;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web</div><div class=\"cv-c\"><span>Grenoble · Remote</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "deux-colonnes",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web",
+    "contacts": "Grenoble · Remote"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 2,
+    "font": "Source Sans 3",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "line",
+    "caps": false,
+    "accent": "#1A1A1A",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#1A1A1A;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web</div><div class=\"cv-c\"><span>Grenoble · Remote</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "dates-a-droite-fond-majuscules",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web",
+    "contacts": "Grenoble · Remote"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 1,
+    "font": "Source Sans 3",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "right",
+    "hStyle": "fill",
+    "caps": true,
+    "accent": "#1F5673",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#1F5673;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web</div><div class=\"cv-c\"><span>Grenoble · Remote</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h fill up\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "centre-photo-letter",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web",
+    "contacts": "Grenoble · Remote"
+   },
+   "layout": {
+    "fmt": "Letter",
+    "cols": 1,
+    "font": "Lora",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "plain",
+    "caps": false,
+    "accent": "#1A1A1A",
+    "align": "center",
+    "photo": true
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: Letter; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:816px;min-height:1056px;padding:41.5745px 49.1335px;font-family:'Lora', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#1A1A1A;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd center\"><div class=\"cv-ph\">CE</div><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web</div><div class=\"cv-c\"><span>Grenoble · Remote</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h plain\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "deux-pages",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web",
+    "contacts": "Grenoble · Remote"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 1,
+    "font": "Source Sans 3",
+    "base": 12,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 18,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "line",
+    "caps": false,
+    "accent": "#1A1A1A",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil0",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    },
+    {
+     "id": "profil1",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    },
+    {
+     "id": "profil2",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Applications web accessibles et testées."
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:68.031px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:16px;line-height:1.22;--cv-ac:#1A1A1A;--cv-gap:7px;--cv-h:19.333333333333332px;--cv-name:38px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web</div><div class=\"cv-c\"><span>Grenoble · Remote</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Applications web accessibles et testées.</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "seed-camilleBase",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse web full-stack",
+    "contacts": "Grenoble\ncamille.demo@exemple.fr\n06 00 00 00 01"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 1,
+    "font": "Source Sans 3",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "line",
+    "caps": false,
+    "accent": "#1A1A1A",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Cinq ans à construire des applications web accessibles, testées et sobres."
+      }
+     ]
+    },
+    {
+     "id": "experiences",
+     "title": "Expériences",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "h": "Développeuse full-stack",
+       "s": "Atelier Fictif",
+       "d": "2022 – aujourd’hui",
+       "l": "Grenoble",
+       "b": [
+        "Refonte d’un portail client en React et TypeScript.",
+        "Mise en place des tests de bout en bout."
+       ]
+      },
+      {
+       "h": "Développeuse front-end",
+       "s": "Studio Imaginaire",
+       "d": "2020 – 2022",
+       "l": "Lyon",
+       "b": [
+        "Design system partagé entre trois produits."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "competences",
+     "title": "Compétences",
+     "col": "side",
+     "vis": true,
+     "items": [
+      {
+       "k": "TypeScript · React · Node.js · SQL · Playwright"
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#1A1A1A;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse web full-stack</div><div class=\"cv-c\"><span>Grenoble</span><span>camille.demo@exemple.fr</span><span>06 00 00 00 01</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Cinq ans à construire des applications web accessibles, testées et sobres.</p></div></section><section class=\"cv-s\"><h3 class=\"cv-h line\">Expériences</h3><div class=\"cv-i\"><div class=\"cv-ih below\"><div><b>Développeuse full-stack</b>, <i>Atelier Fictif</i></div><span class=\"cv-d\">2022 – aujourd’hui | Grenoble</span></div><ul><li>Refonte d’un portail client en React et TypeScript.</li><li>Mise en place des tests de bout en bout.</li></ul></div><div class=\"cv-i\"><div class=\"cv-ih below\"><div><b>Développeuse front-end</b>, <i>Studio Imaginaire</i></div><span class=\"cv-d\">2020 – 2022 | Lyon</span></div><ul><li>Design system partagé entre trois produits.</li></ul></div></section><section class=\"cv-s\"><h3 class=\"cv-h line\">Compétences</h3><div class=\"cv-i\"><p class=\"cv-k\">TypeScript · React · Node.js · SQL · Playwright</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "seed-camilleVariant",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Camille Exemple",
+    "role": "Développeuse front-end React",
+    "contacts": "Grenoble\ncamille.demo@exemple.fr\n06 00 00 00 01"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 1,
+    "font": "Source Sans 3",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "fill",
+    "caps": false,
+    "accent": "#2F4B6E",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Cinq ans à construire des applications web accessibles, testées et sobres."
+      }
+     ]
+    },
+    {
+     "id": "experiences",
+     "title": "Expériences",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "h": "Développeuse full-stack",
+       "s": "Atelier Fictif",
+       "d": "2022 – aujourd’hui",
+       "l": "Grenoble",
+       "b": [
+        "Refonte d’un portail client en React et TypeScript.",
+        "Mise en place des tests de bout en bout."
+       ]
+      },
+      {
+       "h": "Développeuse front-end",
+       "s": "Studio Imaginaire",
+       "d": "2020 – 2022",
+       "l": "Lyon",
+       "b": [
+        "Design system partagé entre trois produits."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "competences",
+     "title": "Compétences",
+     "col": "side",
+     "vis": true,
+     "items": [
+      {
+       "k": "TypeScript · React · Node.js · SQL · Playwright"
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Source Sans 3', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#2F4B6E;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Camille Exemple</div><div class=\"cv-r\">Développeuse front-end React</div><div class=\"cv-c\"><span>Grenoble</span><span>camille.demo@exemple.fr</span><span>06 00 00 00 01</span></div></div></header><div class=\"cv-b\"><div><section class=\"cv-s\"><h3 class=\"cv-h fill\">Profil</h3><div class=\"cv-i\"><p>Cinq ans à construire des applications web accessibles, testées et sobres.</p></div></section><section class=\"cv-s\"><h3 class=\"cv-h fill\">Expériences</h3><div class=\"cv-i\"><div class=\"cv-ih below\"><div><b>Développeuse full-stack</b>, <i>Atelier Fictif</i></div><span class=\"cv-d\">2022 – aujourd’hui | Grenoble</span></div><ul><li>Refonte d’un portail client en React et TypeScript.</li><li>Mise en place des tests de bout en bout.</li></ul></div><div class=\"cv-i\"><div class=\"cv-ih below\"><div><b>Développeuse front-end</b>, <i>Studio Imaginaire</i></div><span class=\"cv-d\">2020 – 2022 | Lyon</span></div><ul><li>Design system partagé entre trois produits.</li></ul></div></section><section class=\"cv-s\"><h3 class=\"cv-h fill\">Compétences</h3><div class=\"cv-i\"><p class=\"cv-k\">TypeScript · React · Node.js · SQL · Playwright</p></div></section></div></div></div></body></html>"
+ },
+ {
+  "name": "seed-louisBase",
+  "document": {
+   "schemaVersion": 2,
+   "header": {
+    "name": "Louis Fictif",
+    "role": "Chef de projet data",
+    "contacts": "Nantes\nlouis.demo@exemple.fr"
+   },
+   "layout": {
+    "fmt": "A4",
+    "cols": 2,
+    "font": "Lora",
+    "base": 9.5,
+    "name": 9,
+    "head": 2.5,
+    "lh": 1.22,
+    "mx": 13,
+    "my": 11,
+    "gap": 7,
+    "datePos": "below",
+    "hStyle": "line",
+    "caps": false,
+    "accent": "#3C5A45",
+    "align": "left",
+    "photo": false
+   },
+   "sections": [
+    {
+     "id": "profil",
+     "title": "Profil",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "t": "Pilotage de projets data entre équipes métier et équipes techniques."
+      }
+     ]
+    },
+    {
+     "id": "experiences",
+     "title": "Expériences",
+     "col": "main",
+     "vis": true,
+     "items": [
+      {
+       "h": "Chef de projet data",
+       "s": "Coopérative Exemple",
+       "d": "2021 – aujourd’hui",
+       "l": "Nantes",
+       "b": [
+        "Tableaux de bord pour quarante agences."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "langues",
+     "title": "Langues",
+     "col": "side",
+     "vis": true,
+     "items": [
+      {
+       "k": "Français · Anglais courant"
+      }
+     ]
+    }
+   ]
+  },
+  "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n.pg { position: relative; box-sizing: border-box; background: #fff; color: #1a1a1a; text-align: left; }\n.cv-hd { display: flex; align-items: flex-start; gap: 24px; margin-bottom: calc(var(--cv-gap) * 2.2); }\n.cv-hd > div { flex: 1; }\n.cv-hd.center { text-align: center; }\n.cv-hd.center .cv-c { justify-content: center; }\n.cv-ph { order: 2; display: grid; flex: none !important; width: 112px; height: 136px; place-items: center; background: linear-gradient(150deg, #d2ba9c, #b28c6e); color: #fff; font: 600 34px \"Josefin Sans\"; }\n.cv-n { color: var(--cv-ac); font-size: var(--cv-name); font-weight: 700; line-height: 1.1; }\n.cv-r { margin-top: 2px; font-size: 1.15em; }\n.cv-c { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92em; }\n.cv-b.two { display: grid; grid-template-columns: 1.62fr 1fr; gap: 28px; }\n.cv-s { margin-bottom: calc(var(--cv-gap) * 1.6); }\n.cv-h { margin: 0 0 calc(var(--cv-gap) * .8); padding-bottom: 2px; color: var(--cv-ac); font-family: inherit; font-size: var(--cv-h); font-weight: 700; letter-spacing: 0; line-height: 1.25; }\n.cv-h.line { border-bottom: 2px solid var(--cv-ac); }\n.cv-h.fill { padding: 3px 8px; background: color-mix(in srgb, var(--cv-ac) 12%, #fff); }\n.cv-h.up { font-size: calc(var(--cv-h) * .86); letter-spacing: .04em; text-transform: uppercase; }\n.cv-i { margin-bottom: var(--cv-gap); }\n.cv-i p { margin: 0; }\n.cv-ih { display: flex; flex-direction: column; }\n.cv-ih.right { flex-direction: row; justify-content: space-between; gap: 12px; }\n.cv-ih.right .cv-d { white-space: nowrap; }\n.cv-i i { font-style: italic; }\n.cv-i ul { margin: 1px 0 0; padding-left: 1.1em; }\n.cv-k { color: #555; }\n.cv-c a, .cv-l a { color: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; }\n@page { size: A4; margin: 0 } html,body{margin:0}</style></head><body><div class=\"pg\" style=\"width:794px;min-height:1123px;padding:41.5745px 49.1335px;font-family:'Lora', sans-serif;font-size:12.666666666666666px;line-height:1.22;--cv-ac:#3C5A45;--cv-gap:7px;--cv-h:16px;--cv-name:34.666666666666664px\"><header class=\"cv-hd left\"><div><div class=\"cv-n\">Louis Fictif</div><div class=\"cv-r\">Chef de projet data</div><div class=\"cv-c\"><span>Nantes</span><span>louis.demo@exemple.fr</span></div></div></header><div class=\"cv-b two\"><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Profil</h3><div class=\"cv-i\"><p>Pilotage de projets data entre équipes métier et équipes techniques.</p></div></section><section class=\"cv-s\"><h3 class=\"cv-h line\">Expériences</h3><div class=\"cv-i\"><div class=\"cv-ih below\"><div><b>Chef de projet data</b>, <i>Coopérative Exemple</i></div><span class=\"cv-d\">2021 – aujourd’hui | Nantes</span></div><ul><li>Tableaux de bord pour quarante agences.</li></ul></div></section></div><div><section class=\"cv-s\"><h3 class=\"cv-h line\">Langues</h3><div class=\"cv-i\"><p class=\"cv-k\">Français · Anglais courant</p></div></section></div></div></div></body></html>"
+ }
+]

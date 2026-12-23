@@ -1,25 +1,7 @@
 import { z } from 'zod'
 import { cvLinkSchema } from './links'
 import { fixtureCvDocument } from './fixture'
-
-const layoutSchema = z.object({
-  fmt: z.string(),
-  cols: z.number(),
-  font: z.string(),
-  base: z.number(),
-  name: z.number(),
-  head: z.number(),
-  lh: z.number(),
-  mx: z.number(),
-  my: z.number(),
-  gap: z.number(),
-  datePos: z.string(),
-  hStyle: z.string(),
-  caps: z.boolean(),
-  accent: z.string(),
-  align: z.string(),
-  photo: z.boolean()
-})
+import { layoutSchema, sectionSettings } from './layout'
 
 export const itemSchema = z.object({
   h: z.string().optional(),
@@ -29,6 +11,8 @@ export const itemSchema = z.object({
   t: z.string().optional(),
   b: z.array(z.string()).optional(),
   k: z.string().optional(),
+  // Niveau de 1 à 5, recopié de la Data par le serveur à chaque enregistrement.
+  lv: z.number().int().min(1).max(5).optional(),
   factIds: z.array(z.string()).optional(),
   links: z.array(cvLinkSchema).optional()
 })
@@ -38,6 +22,7 @@ export const sectionSchema = z.object({
   title: z.string(),
   col: z.string(),
   vis: z.boolean(),
+  ...sectionSettings,
   items: z.array(itemSchema)
 })
 
