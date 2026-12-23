@@ -4,13 +4,28 @@ export const IMPORTANCES = ['required', 'preferred'] as const
 
 const line = (max: number) => z.string().trim().min(1).max(max)
 
+// « 3 compétences parmi 4 » : les exigences qui partagent un nom de groupe, et le nombre demandé.
+export const requirementGroupSchema = z.object({ name: line(80), min: z.number().int().min(1).max(40) })
+
 export const requirementSchema = z.object({
   name: line(120),
   variants: z.array(line(80)).max(20).default([]),
-  importance: z.enum(IMPORTANCES)
+  importance: z.enum(IMPORTANCES),
+  group: requirementGroupSchema.optional()
 })
 
-export const requirementsSchema = z.array(requirementSchema).max(40)
+type GroupedRequirement = { group?: { name: string; min: number } }
+
+const groupMembers = (requirements: GroupedRequirement[], name: string) => requirements.filter((item) => item.group?.name === name)
+
+const groupsAgree = (requirements: GroupedRequirement[]) => requirements.every(({ group }) => {
+  if (!group) return true
+  const members = groupMembers(requirements, group.name)
+  return group.min <= members.length && members.every((member) => member.group?.min === group.min)
+})
+const GROUPS_MESSAGE = 'Les exigences d’un même groupe doivent porter le même min, au plus égal à leur nombre'
+
+export const requirementsSchema = z.array(requirementSchema).max(40).refine(groupsAgree, GROUPS_MESSAGE)
 
 const researchFields = z.object({
   summary: line(3000),
