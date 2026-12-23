@@ -1,6 +1,7 @@
 import { GUIDE } from './guide'
 import { createApp } from '../http/app'
 import { createCv } from '../domain/cvs'
+import { testPdf } from '../render/testPdf'
 import { createDatabase } from '../db/database'
 import { createAgentToken } from '../domain/agentTokens'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -24,26 +25,6 @@ function setup() {
   const louisCv = createCv(database, louis)
   const access = createAgentToken(database, camille, 'Claude Code')
   return { app: createApp(database, { dataDir: '/tmp/flowcv-mcp-test', render: async () => testPdf() }), database, access, camilleCv, louisCv }
-}
-
-function testPdf() {
-  const content = 'BT /F1 12 Tf 72 720 Td (Camille Exemple) Tj ET'
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
-  ]
-  let output = '%PDF-1.4\n'
-  const offsets = [0]
-  objects.forEach((object, index) => {
-    offsets.push(output.length)
-    output += `${index + 1} 0 obj\n${object}\nendobj\n`
-  })
-  const start = output.length
-  output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n `).join('\n')}\ntrailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`
-  return Buffer.from(output)
 }
 
 async function mcp(app: ReturnType<typeof createApp>, token: string | undefined, message: unknown) {
@@ -87,7 +68,7 @@ describe('MCP server', () => {
 
     expect(initialized.response.status).toBe(200)
     expect(tools.response.status).toBe(200)
-    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'edit_cv', 'export_pdf', 'review_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
+    expect(tools.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_guide', 'list_cvs', 'get_cv', 'create_cv', 'create_variant', 'set_application_details', 'save_revision', 'edit_cv', 'export_pdf', 'check_revision', 'review_pdf', 'get_data', 'apply_data_changes', 'set_photo', 'list_data_history', 'restore_data', 'list_source_files', 'get_source_file'])
     const { instructions } = initialized.body.result
     expect(instructions.slice(0, 512)).toContain('appelle get_guide')
     expect(instructions.slice(0, 512)).toContain('à vérifier')
@@ -286,5 +267,37 @@ describe('MCP server', () => {
     expect(fixed.warnings).toEqual([])
     expect((await read('review_pdf', { cvId })).warnings).toEqual([])
     expect((await read('export_pdf', { cvId })).warnings).toEqual([])
+  })
+
+  it('contrôle chaque révision enregistrée, puis la rend avec ses images', async () => {
+    const { app, access, camilleCv } = setup()
+    const call = caller(app, access.token)
+    const read = async (name: string, args: Record<string, unknown>) => JSON.parse((await call(name, args)).content[0].text)
+    const document = { ...camilleCv.document, sections: [{ id: 'p', title: 'Mon univers', col: 'main', vis: true, items: [{ t: 'Camille' }] }] }
+    const saved = await read('save_revision', { cvId: camilleCv.id, baseRevisionId: camilleCv.revision.id, document, label: 'Essai' })
+    expect(saved.check).toMatchObject({ pageCount: 1, match: null, readability: { score: expect.any(Number) } })
+    expect(saved.check.readability.problems).toContainEqual({ check: 'Titres de section', gain: '+15 points', issues: [{ problem: expect.stringContaining('Mon univers'), fix: expect.any(String) }] })
+    expect(saved.check).not.toHaveProperty('text')
+    // Le contrôle automatique n'est pas une relecture.
+    expect((await read('export_pdf', { cvId: camilleCv.id })).warnings[0]).toContain('sans relecture')
+    const result = await call('check_revision', { cvId: camilleCv.id })
+    expect(result.content[1]).toMatchObject({ type: 'image', mimeType: 'image/png' })
+    expect(JSON.parse(result.content[0].text)).toMatchObject({ text: 'Camille Exemple', imagesShown: 1, readability: saved.check.readability })
+    expect((await read('export_pdf', { cvId: camilleCv.id })).warnings.join()).not.toContain('sans relecture')
+  })
+
+  it('garde la révision quand le rendu échoue', async () => {
+    const { database, access, camilleCv } = setup()
+    const app = createApp(database, { dataDir: '/tmp/flowcv-mcp-test', render: async () => { throw new Error('Chromium absent') } })
+    const call = caller(app, access.token)
+    const read = async (name: string, args: Record<string, unknown>) => JSON.parse((await call(name, args)).content[0].text)
+    const saved = await read('save_revision', { cvId: camilleCv.id, baseRevisionId: camilleCv.revision.id, document: camilleCv.document, label: 'Essai' })
+    expect(saved).toMatchObject({ check: null, warnings: [expect.stringContaining('elle est bien enregistrée')] })
+    expect((await read('get_cv', { cvId: camilleCv.id })).revision.id).toBe(saved.revision.id)
+  })
+
+  it('refuse de contrôler le CV d’un autre compte', async () => {
+    const { app, access, louisCv } = setup()
+    expect((await caller(app, access.token)('check_revision', { cvId: louisCv.id, revisionId: louisCv.revision.id })).isError).toBe(true)
   })
 })

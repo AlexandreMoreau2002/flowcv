@@ -87,6 +87,19 @@ export const exports = sqliteTable('exports', {
   size: integer('size').notNull(),
   pageCount: integer('page_count').notNull(),
   text: text('text').notNull(),
+  createdAt: text('created_at').notNull(),
+  // Rempli quand un agent a reçu les images du PDF, pas quand le serveur le contrôle.
+  reviewedAt: text('reviewed_at')
+})
+
+// Le contrôle d'une révision. La lisibilité est figée ; la correspondance suit l'offre et la Data (`matchKey`).
+export const revisionChecks = sqliteTable('revision_checks', {
+  revisionId: text('revision_id').primaryKey().references(() => revisions.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  measure: text('measure').notNull(),
+  readability: text('readability').notNull(),
+  match: text('match'),
+  matchKey: text('match_key'),
   createdAt: text('created_at').notNull()
 })
 
@@ -120,7 +133,7 @@ export const dataFiles = sqliteTable('data_files', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications, exports, agentTokens, passwordResets, dataRevisions, dataFiles }
+export const schema = { users, sessions, cvs, revisions, applications, exports, revisionChecks, agentTokens, passwordResets, dataRevisions, dataFiles }
 
 export type User = typeof users.$inferSelect
 export type AgentToken = typeof agentTokens.$inferSelect
@@ -129,5 +142,6 @@ export type Cv = typeof cvs.$inferSelect
 export type Revision = typeof revisions.$inferSelect
 export type Application = typeof applications.$inferSelect
 export type Export = typeof exports.$inferSelect
+export type RevisionCheck = typeof revisionChecks.$inferSelect
 export type DataRevision = typeof dataRevisions.$inferSelect
 export type DataFile = typeof dataFiles.$inferSelect

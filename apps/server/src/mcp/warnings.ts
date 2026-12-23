@@ -28,4 +28,4 @@ export function sourceWarnings(source: Cv) {
     : []
 }
 
-export const UNREVIEWED_PDF = `PDF exporté sans relecture : appelle review_pdf, regarde chaque page et suis la liste de relecture du guide avant de le rendre. ${missingTool('review_pdf')}`
+export const UNREVIEWED_PDF = `PDF exporté sans relecture : appelle check_revision, regarde chaque page et suis la liste de relecture du guide avant de le rendre. ${missingTool('check_revision')}`

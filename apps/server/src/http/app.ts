@@ -15,6 +15,7 @@ import { exportRevision, readExportFile } from '../domain/exports'
 import { setApplicationDetails } from '../domain/applications'
 import { createAgentToken, listAgentTokens, revokeAgentToken } from '../domain/agentTokens'
 import { createCv, deleteCv, duplicateCv, getCv, listCvs, renameCv, setApplication } from '../domain/cvs'
+import { checkRevision } from '../domain/checks'
 import { getRevision, listRevisions, restoreRevision, saveRevisionWithStatus } from '../domain/revisions'
 import { getSessionUser, login, logout, requestPasswordReset, resetPassword, signup, updateProfile, changePassword, setLocale, LOCALES } from '../domain/auth'
 
@@ -221,6 +222,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   })
   app.get('/api/cvs/:id/revisions', (c) => c.json({ revisions: listRevisions(database, c.get('user'), c.req.param('id')) }))
   app.get('/api/cvs/:id/revisions/:revisionId', (c) => c.json({ revision: getRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId')) }))
+  app.get('/api/cvs/:id/revisions/:revisionId/check', async (c) => c.json({ check: await checkRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), exportDependencies) }))
   app.post('/api/cvs/:id/revisions/:revisionId/restore', async (c) => {
     const input = await parseBody(c, restoreRevisionInput)
     const cv = restoreRevision(database, c.get('user'), c.req.param('id'), c.req.param('revisionId'), input)

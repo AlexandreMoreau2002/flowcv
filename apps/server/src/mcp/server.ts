@@ -6,12 +6,14 @@ import type { AppDatabase } from '../db/database'
 import { GUIDE } from './guide'
 import { renderPdfPages } from '../render/pages'
 import { registerDataTools } from './dataTools'
+import { checkRevision } from '../domain/checks'
 import { MCP_INSTRUCTIONS } from './instructions'
+import { CHECK_FAILED, describeCheck } from './checkText'
 import { saveRevisionWithStatus } from '../domain/revisions'
 import { setApplicationDetails } from '../domain/applications'
 import { cvOperationsSchema, itemsWithoutFacts, linkWarnings, requirementsSchema, researchSchema } from '@flowcv/cv'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { exportRevision, readExportFile, type ExportDependencies } from '../domain/exports'
+import { exportRevision, isReviewed, markReviewed, readExportFile, type ExportDependencies } from '../domain/exports'
 import { cvWarnings, sourceWarnings, UNREVIEWED_PDF } from './warnings'
 import { getCv, listCvs, createCv, duplicateCv, renameCv, getCvAtRevision } from '../domain/cvs'
 import { authenticateAgentToken, type AgentClient } from '../domain/agentTokens'
@@ -60,11 +62,17 @@ function revisionSummary(cv: ReturnType<typeof getCv>) {
   }
 }
 
-function savedRevision(webUrl: string, cv: ReturnType<typeof getCv>, warnings: string[]) {
+// La révision est déjà enregistrée : un rendu impossible devient un avertissement, jamais une erreur.
+async function savedRevision(webUrl: string, cv: ReturnType<typeof getCv>, warnings: string[], control: () => ReturnType<typeof checkRevision>) {
+  const check = await control().catch((error: unknown) => {
+    console.error('Contrôle de révision impossible', error)
+    return null
+  })
   return { content: [{ type: 'text' as const, text: jsonText({
     cv: cvSummary(cv),
     revision: revisionSummary(cv),
-    warnings,
+    warnings: check ? warnings : [CHECK_FAILED, ...warnings],
+    check: check && describeCheck(check),
     itemsWithoutFacts: itemsWithoutFacts(cv.document),
     linkWarnings: linkWarnings(cv.document),
     links: { editor: linkFor(webUrl, cv.id), revision: revisionLinkFor(webUrl, cv.id, cv.revision.id) }
@@ -179,7 +187,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('set_application_details', {
-    description: "Range avec l'offre d'un CV ses exigences (requirements) et la recherche sur l'entreprise (research). Chaque partie envoyée remplace la précédente, une partie absente est gardée. Avant de renvoyer requirements, relis get_cv : le candidat a pu les corriger. alerts ne contient que des critiques qui reviennent dans au moins deux avis, avec mentions = nombre d'avis concernés et reviews.count = nombre d'avis réellement lus. Sans avis trouvé : reviews null et alerts vide.",
+    description: "Range avec l'offre d'un CV ses exigences (requirements) et la recherche sur l'entreprise (research). Chaque partie envoyée remplace la précédente, une partie absente est gardée. Avant de renvoyer requirements, relis get_cv : le candidat a pu les corriger. Quand l'offre demande N éléments parmi M, donne à chacun le même group { name, min: N } : la note ne compte alors que N exigences. alerts ne contient que des critiques qui reviennent dans au moins deux avis, avec mentions = nombre d'avis concernés et reviews.count = nombre d'avis réellement lus. Sans avis trouvé : reviews null et alerts vide.",
     inputSchema: { cvId: z.string().min(1), requirements: requirementsSchema.optional(), research: researchSchema.optional() }
   }, async ({ cvId, requirements, research }) => {
     try {
@@ -192,7 +200,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   })
 
   server.registerTool('save_revision', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. warnings liste les oublis à corriger avant de rendre le CV, itemsWithoutFacts liste les éléments visibles sans fait, linkWarnings les liens à corriger. Pour changer quelques lignes, préfère edit_cv.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Enregistre une nouvelle révision immuable. Relis get_cv avant l’appel pour obtenir baseRevisionId ; une base périmée produit un conflit et rien n’est écrit. Chaque élément porte les factIds des faits de la Data qu’il reprend : un fait inconnu ou à vérifier fait refuser la révision. warnings liste les oublis à corriger avant de rendre le CV, itemsWithoutFacts liste les éléments visibles sans fait, linkWarnings les liens à corriger, check donne les notes ATS et les corrections proposées. Pour changer quelques lignes, préfère edit_cv.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -210,14 +218,14 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         via: client,
         label
       })
-      return savedRevision(webUrl, result.cv, cvWarnings(database, user, result.cv))
+      return await savedRevision(webUrl, result.cv, cvWarnings(database, user, result.cv), () => checkRevision(database, user, cvId, result.cv.revision.id, exportDependencies))
     } catch (error) {
       return toolError(error)
     }
   })
 
   server.registerTool('edit_cv', {
-    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Corrige un CV sans renvoyer tout le document : en-tête, section ou élément. Relis get_cv avant pour obtenir baseRevisionId ; une base périmée produit un conflit. Le lot est appliqué en entier ou pas du tout, et crée une seule révision. itemIndex est la position de l'élément (0 en premier) dans le document lu à baseRevisionId, même si le lot en ajoute, déplace ou retire d'autres. position est la place finale voulue. Dans un patch, seuls les champs envoyés changent, une liste (b, links, factIds) est remplacée en entier et null retire le champ. Mêmes règles que save_revision sur les factIds.",
+    description: "Appelle get_guide d'abord, sauf si le skill flowcv-candidature est déjà chargé. Corrige un CV sans renvoyer tout le document : en-tête, section ou élément. Relis get_cv avant pour obtenir baseRevisionId ; une base périmée produit un conflit. Le lot est appliqué en entier ou pas du tout, et crée une seule révision. itemIndex est la position de l'élément (0 en premier) dans le document lu à baseRevisionId, même si le lot en ajoute, déplace ou retire d'autres. position est la place finale voulue. Dans un patch, seuls les champs envoyés changent, une liste (b, links, factIds) est remplacée en entier et null retire le champ. Mêmes règles que save_revision sur les factIds, même réponse avec les notes ATS dans check.",
     inputSchema: {
       cvId: z.string().min(1),
       baseRevisionId: z.string().min(1),
@@ -228,14 +236,14 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
   }, async ({ cvId, baseRevisionId, operations, label, idempotencyKey }) => {
     try {
       const { cv } = saveRevisionWithStatus(database, user, cvId, { baseRevisionId, operations, idempotencyKey, author: 'agent', via: client, label })
-      return savedRevision(webUrl, cv, cvWarnings(database, user, cv))
+      return await savedRevision(webUrl, cv, cvWarnings(database, user, cv), () => checkRevision(database, user, cvId, cv.revision.id, exportDependencies))
     } catch (error) {
       return toolError(error)
     }
   })
 
   server.registerTool('export_pdf', {
-    description: 'Exporte une révision en PDF ou réutilise son export figé. Sans revisionId, exporte la révision courante ; renvoie un lien PDF, pas le binaire. Appelle review_pdf avant, et traite warnings avant de donner le lien.',
+    description: 'Exporte une révision en PDF ou réutilise son export figé. Sans revisionId, exporte la révision courante ; renvoie un lien PDF, pas le binaire. Appelle check_revision avant, et traite warnings avant de donner le lien.',
     inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
   }, async ({ cvId, revisionId }) => {
     try {
@@ -247,8 +255,7 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
         content: [{ type: 'text', text: jsonText({
           cv: cvSummary(exportedCv),
           revision: { id: result.export.revisionId, number: result.export.revisionNumber },
-          // La relecture fige l'export : s'il vient d'être créé, personne n'a relu ce PDF.
-          warnings: [...(result.created ? [UNREVIEWED_PDF] : []), ...cvWarnings(database, user, exportedCv)],
+          warnings: [...(isReviewed(database, targetRevisionId) ? [] : [UNREVIEWED_PDF]), ...cvWarnings(database, user, exportedCv)],
           links: {
             editor: linkFor(webUrl, cvId),
             revision: revisionLinkFor(webUrl, cvId, result.export.revisionId),
@@ -261,14 +268,44 @@ function createServer(database: AppDatabase, user: AuthUser, client: AgentClient
     }
   })
 
+  server.registerTool('check_revision', {
+    description: `Contrôle le PDF d'une révision, exactement celui que le candidat télécharge. Renvoie le nombre de pages, le remplissage de la dernière, le texte extrait, les adresses cliquables, la lisibilité ATS sur 100, la correspondance avec l'offre sur 100 (null sans exigences), le détail avec une correction par point, puis une image par page (${MAX_PAGE_IMAGES} au plus). Sans revisionId, contrôle la révision courante. À appeler avant de rendre un CV. Une note se corrige avec des faits confirmés, jamais autrement, et n'écarte jamais une offre.`,
+    inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
+  }, async ({ cvId, revisionId }) => {
+    try {
+      const target = revisionId ?? getCv(database, user, cvId).revision.id
+      const check = await checkRevision(database, user, cvId, target, exportDependencies)
+      const { bytes } = await readExportFile(database, user, cvId, target, exportDependencies)
+      const { images, links } = await renderPdfPages(bytes, MAX_PAGE_IMAGES)
+      markReviewed(database, target)
+      const cv = getCvAtRevision(database, user, cvId, target)
+      return {
+        content: [
+          { type: 'text' as const, text: jsonText({
+            revision: { id: cv.revision.id, number: cv.revision.number },
+            warnings: cvWarnings(database, user, cv),
+            ...describeCheck(check),
+            imagesShown: images.length,
+            links,
+            text: check.text
+          }) },
+          ...images.map((image) => ({ type: 'image' as const, data: image.toString('base64'), mimeType: 'image/png' }))
+        ]
+      }
+    } catch (error) {
+      return toolError(error)
+    }
+  })
+
   server.registerTool('review_pdf', {
-    description: `Relit le PDF d'une révision, exactement celui que le candidat télécharge : nombre de pages, texte extrait, adresses cliquables, puis une image par page (${MAX_PAGE_IMAGES} au plus). Sans revisionId, relit la révision courante. À appeler avant de rendre un CV ; export_pdf donne ensuite le lien au candidat.`,
+    description: `Relit le PDF d'une révision, exactement celui que le candidat télécharge : nombre de pages, texte extrait, adresses cliquables, puis une image par page (${MAX_PAGE_IMAGES} au plus). Sans revisionId, relit la révision courante. check_revision fait la même relecture et ajoute les deux notes : préfère-le.`,
     inputSchema: { cvId: z.string().min(1), revisionId: z.string().min(1).optional() }
   }, async ({ cvId, revisionId }) => {
     try {
       const target = revisionId ?? getCv(database, user, cvId).revision.id
       const { export: exported, bytes } = await readExportFile(database, user, cvId, target, exportDependencies)
       const { images, links } = await renderPdfPages(bytes, MAX_PAGE_IMAGES)
+      markReviewed(database, target)
       return {
         content: [
           { type: 'text' as const, text: jsonText({

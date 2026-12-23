@@ -5,6 +5,7 @@ import { and, desc, eq } from 'drizzle-orm'
 import { factStatuses } from './data'
 import { applyCvOperations, citedFactIds, parseCvDocument, type CvDocument, type CvOperation } from '@flowcv/cv'
 import { getCv, getCvAtRevision } from './cvs'
+import { storedScores } from './checks'
 import type { AppDatabase } from '../db/database'
 import { cvs, exports, revisions } from '../db/schema'
 
@@ -144,6 +145,7 @@ export function saveRevision(db: AppDatabase, user: AuthUser, cvId: string, inpu
 
 export function listRevisions(db: AppDatabase, user: AuthUser, cvId: string) {
   const cv = ownedCv(db, user, cvId)
+  const scores = storedScores(db, user, cv.id)
   return db.select().from(revisions).where(eq(revisions.cvId, cv.id)).orderBy(desc(revisions.number)).all().map((revision) => ({
     id: revision.id,
     number: revision.number,
@@ -155,7 +157,9 @@ export function listRevisions(db: AppDatabase, user: AuthUser, cvId: string) {
       ? db.select({ number: revisions.number }).from(revisions).where(eq(revisions.id, revision.restoredFromId)).get()?.number ?? null
       : null,
     current: revision.id === cv.currentRevisionId,
-    exported: Boolean(db.select({ id: exports.id }).from(exports).where(eq(exports.revisionId, revision.id)).get())
+    exported: Boolean(db.select({ id: exports.id }).from(exports).where(eq(exports.revisionId, revision.id)).get()),
+    // null : jamais contrôlée. Le calcul demande un rendu, il se fait à la demande.
+    scores: scores.get(revision.id) ?? null
   }))
 }
 

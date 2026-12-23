@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { DomainError } from './errors'
 import type { AuthUser } from './auth'
 import { fontCss } from '../render/fonts'
@@ -22,7 +22,7 @@ function now() {
   return new Date().toISOString()
 }
 
-function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId: string) {
+export function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId: string) {
   const cv = db.select().from(cvs).where(and(eq(cvs.id, cvId), eq(cvs.ownerId, user.id))).get()
   const revision = cv
     ? db.select().from(revisions).where(and(eq(revisions.id, revisionId), eq(revisions.cvId, cv.id))).get()
@@ -31,7 +31,7 @@ function ownedRevision(db: AppDatabase, user: AuthUser, cvId: string, revisionId
   return { cv, revision }
 }
 
-function parseDocument(document: string) {
+export function parseDocument(document: string) {
   const parsed = parseCvDocument(JSON.parse(document))
   if (!parsed.ok) throw new Error('Stored revision does not match the CV schema')
   return parsed.data
@@ -77,7 +77,8 @@ export async function exportRevision(db: AppDatabase, user: AuthUser, cvId: stri
     size: pdf.length,
     pageCount: extracted.pageCount,
     text: extracted.text,
-    createdAt: now()
+    createdAt: now(),
+    reviewedAt: null
   } as const
   // Two simultaneous first exports: the first stored row wins and is never replaced (AD-7).
   const inserted = db.insert(exports).values(row).onConflictDoNothing({ target: exports.revisionId }).run()
@@ -88,6 +89,14 @@ export async function exportRevision(db: AppDatabase, user: AuthUser, cvId: stri
     return { export: response(db, cv, revision, stored, document), created: false }
   }
   return { export: response(db, cv, revision, row, document), created: true }
+}
+
+export function markReviewed(db: AppDatabase, revisionId: string) {
+  db.update(exports).set({ reviewedAt: now() }).where(and(eq(exports.revisionId, revisionId), isNull(exports.reviewedAt))).run()
+}
+
+export function isReviewed(db: AppDatabase, revisionId: string) {
+  return Boolean(db.select({ reviewedAt: exports.reviewedAt }).from(exports).where(eq(exports.revisionId, revisionId)).get()?.reviewedAt)
 }
 
 export async function readExportFile(db: AppDatabase, user: AuthUser, cvId: string, revisionId: string, deps: ExportDependencies = {}) {

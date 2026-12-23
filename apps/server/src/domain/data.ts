@@ -72,6 +72,12 @@ export function dataInfos(db: Tx, user: AuthUser) {
   return row ? parseStored(row).infos : null
 }
 
+// La Data et sa révision, pour savoir si un calcul fait avec elle est encore à jour.
+export function currentData(db: Tx, user: AuthUser) {
+  const row = latest(db, user.id)
+  return row ? { revisionId: row.id, document: parseStored(row) } : null
+}
+
 // Lecture seule, utilisable dans une transaction : ne crée pas la Data si elle n'existe pas.
 export function factStatuses(db: Tx, user: AuthUser) {
   const row = latest(db, user.id)
