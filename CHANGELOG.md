@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v1.4.0 · 23 décembre 2026
+
+Retours du premier test réel.
+
+- Interface : les numéros de révision et le nom de l'agent source disparaissent partout, une révision se repère à sa date. Le nom du fichier PDF ne contient plus « rN ».
+- Skill de candidature : questions obligatoires avant la composition, relecture obligatoire avant le rendu, écarts avec l'offre signalés sans jamais l'écarter.
+- Liens cliquables dans l'en-tête et les éléments du CV (champ facultatif `links`) : adresse courte par défaut, alerte si le texte affiché ressemble à une autre adresse. Les CV existants ne changent pas.
+- Outil MCP `review_pdf` : l'agent relit le PDF livré (nombre de pages, texte, adresses cliquables, image de chaque page) sans lien public.
+- Outil MCP `edit_cv` : corriger l'en-tête, une section ou un élément sans renvoyer tout le CV, une révision par lot.
+
 ## v1.3.0 · 23 décembre 2026
 
 Passe 6, bloc 2 : la candidature.
