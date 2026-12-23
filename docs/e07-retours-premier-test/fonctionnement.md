@@ -55,6 +55,25 @@ edit_cv { baseRevisionId: A, operations: [ update_item … ] }
 
 Une alerte s'affiche dans l'éditeur, et revient à l'agent dans `linkWarnings`, si le texte affiché ressemble à une autre adresse que la vraie. Les CV sans liens s'affichent comme avant.
 
+## Flux 4 : les oublis signalés
+
+Comme un correcteur orthographique : il souligne, il n'empêche pas d'écrire.
+
+```
+create_variant / save_revision / edit_cv / review_pdf / export_pdf
+     │
+     ├─ offre liée sans exigences ? sans recherche ?
+     ├─ e-mail, téléphone, liens de la Data présents et cliquables ?
+     ├─ e-mail ou téléphone d'une autre personne dans une section visible ?
+     ├─ variante créée depuis une autre variante ?      (create_variant)
+     └─ PDF exporté avant toute relecture ?             (export_pdf)
+     │
+     ▼
+warnings: [ ... ]   l'agent corrige avec edit_cv, puis relit
+```
+
+Limites : le serveur ne juge ni les phrases, ni les exagérations, ni la mise en page. Il repère les coordonnées d'un tiers, pas son nom. Un PDF déjà téléchargé dans l'app compte comme relu.
+
 ## Fichiers
 
 | Fichier | Rôle |
@@ -65,5 +84,7 @@ Une alerte s'affiche dans l'éditeur, et revient à l'agent dans `linkWarnings`,
 | `apps/server/src/render/pages.ts` | Pages du PDF en images, adresses cliquables |
 | `apps/server/src/domain/revisions.ts` | Un document entier ou des opérations, mêmes contrôles |
 | `apps/server/src/mcp/server.ts` | Outils `edit_cv` et `review_pdf` |
+| `packages/cv/src/schema/review.ts` | Coordonnées comparées à la Data |
+| `apps/server/src/mcp/warnings.ts` | Avertissements renvoyés à l'agent |
 | `apps/web/src/features/editor/LinksField.tsx` | Saisie des liens |
 | `.agents/skills/flowcv-candidature/SKILL.md` | Questions, relecture, usage des outils |
