@@ -257,3 +257,67 @@
 - [ ] L'agent n'écarte aucune offre à cause d'une note.
 - [ ] Aucun numéro de révision ni nom d'agent à l'écran.
 - [ ] `npm run check` passe.
+
+## Bloc 4 · Templates et mise en page
+
+### Prérequis
+
+- Une copie locale de la base, jamais la production.
+- Un compte fictif avec un CV de base et au moins une variante.
+- Pour l'agent : reconnecter flowcv, la liste des outils a changé.
+
+### Scénario 23 · La migration
+
+1. Avant la mise à niveau, note le rendu d'un CV et télécharge son PDF.
+2. Lance la nouvelle version, ouvre « Templates » : « Ancien CV de base » est là.
+3. Rouvre le CV et le PDF : rien n'a changé, l'historique est complet.
+
+### Scénario 24 · Gérer les templates
+
+1. « Nouveau template », choisis « Deux colonnes », nomme-le, crée.
+2. Change un style de titre : l'aperçu suit aussitôt. Quitte sans enregistrer : une confirmation s'affiche.
+3. Enregistre, reviens à la liste, duplique, renomme, supprime la copie.
+4. Crée un template depuis un de tes CV : aucun texte du CV n'apparaît dans l'aperçu.
+
+### Scénario 25 · Appliquer et reprendre
+
+1. Ouvre un CV, onglet « Mise en page ». Choisis un template, « Appliquer » : l'aperçu change, le texte non. Enregistre.
+2. Modifie ce template, puis rouvre le CV : il n'a pas bougé et l'onglet annonce que le template a changé.
+3. « Reprendre la dernière version », enregistre : le CV suit.
+4. Supprime le template : le CV garde sa mise en page.
+
+### Scénario 26 · Les réglages
+
+1. Ouvre chaque groupe du panneau et change un réglage : l'aperçu suit.
+2. Passe en « Mixte », mets une section en pleine largeur et deux côte à côte.
+3. Pose un saut de page et un numéro de page, exporte : le PDF a les mêmes pages que l'aperçu.
+4. Compare les deux révisions dans l'historique : les réglages changés sont nommés en clair.
+
+### Scénario 27 · L'agent choisit
+
+1. Demande une candidature. L'agent lit `list_templates`, choisit selon l'offre et applique avec `apply_template`.
+2. Il ne change jamais le texte en appliquant.
+3. Si la lisibilité baisse à cause des colonnes, il propose un template à une colonne.
+
+### Scénario 28 · Téléphone (375 × 812)
+
+1. L'icône des templates est en haut. La liste tient sans déborder.
+2. Dans un CV, l'onglet « Mise en page » propose seulement le choix du template.
+
+### Cas limites
+
+- Compte sans template : la page propose d'en créer un, l'onglet du CV le dit aussi.
+- Photo activée sans photo dans la Data : des initiales, dans l'aperçu comme dans le PDF.
+- Niveaux sans fait confirmé : le nom seul, sans points ni barres.
+- Template d'un autre compte : « introuvable ».
+- Section absente du template : elle reste, à la fin.
+- Anglais : tous les réglages sont traduits.
+
+### Checklist finale
+
+- [ ] Un ancien CV garde exactement son rendu.
+- [ ] Appliquer un template ne change aucun mot.
+- [ ] Modifier ou supprimer un template ne change aucun CV.
+- [ ] Aperçu et PDF identiques sur une et deux colonnes.
+- [ ] Aucun numéro de révision ni nom d'agent à l'écran.
+- [ ] `npm run check` passe.

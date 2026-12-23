@@ -480,3 +480,125 @@ Dans l'onglet « Offre », chaque exigence peut compter seule ou dans un groupe,
 | `apps/web/src/features/check/` | Pastilles, panneau, comparaison |
 | `apps/web/src/features/editor/RequirementsCard.tsx` | Groupes d'exigences |
 | `e2e/check.spec.ts` | Parcours de bout en bout |
+
+## Bloc 4 · Templates et mise en page
+
+Un template est un habit réutilisable : une mise en page et un plan de sections, sans aucun texte. Chaque CV garde sa propre copie.
+
+### Comme si tu avais 8 ans
+
+Ton CV est une poupée, le template est son costume.
+
+- Tu changes de costume quand tu veux : la poupée reste la même.
+- Tu recouds le costume dans l'armoire : la poupée habillée hier garde le sien. Si tu veux le nouveau, tu le demandes.
+- Tu jettes un costume de l'armoire : personne ne se retrouve tout nu.
+
+### Flux 11 · Appliquer un template
+
+```
+ Template                        CV
+ ┌───────────────┐               ┌───────────────────┐
+ │ mise en page  │ ───────────>  │ mise en page      │  remplacée
+ │ plan          │ ───────────>  │ ordre, colonnes,  │  remplacés
+ │ (aucun texte) │               │ sections visibles │
+ └───────────────┘               │ texte, preuves    │  jamais touchés
+                                 └───────────────────┘
+                                          │
+                                          v
+                                 nouvelle révision datée
+```
+
+Le plan retrouve une section par sa nature (« Expériences » et « Work experience » se correspondent), sinon par son titre exact. Une section inconnue du plan reste à la fin : rien ne se perd. Le texte libre du pied de page est du contenu, il reste aussi.
+
+### Flux 12 · Le template change après coup
+
+```
+ Template modifié ──> CV : rien ne bouge
+                      │
+                      └─> l'éditeur dit « le template a changé »
+                              │
+                              └─> « Reprendre la dernière version » (à la demande)
+                                      └─> nouvelle révision, même texte
+```
+
+Renommer un template ne déclenche pas ce message. Supprimer un template retire seulement le lien.
+
+### Flux 13 · La migration
+
+```
+ Avant                       Après la migration 0009
+ CV de base    ───────────>  CV de base (intact)
+                      └───>  Template « Ancien CV de base »
+ Variantes     ───────────>  Variantes (intactes), rattachées à ce template
+ Révisions, PDF ─────────>   Inchangés
+```
+
+Un compte sans CV de base n'a pas de template au départ : il en crée un depuis la galerie ou depuis un CV.
+
+### Pourquoi l'aperçu et le PDF sont identiques
+
+```
+              document du CV
+                    │
+        renderCvSheet + cvSheetCss + paginateSheet
+             │                          │
+        aperçu (navigateur)        Chromium du serveur
+             │                          │
+             └── mêmes polices, servies par flowcv ──┘
+```
+
+- Tous les nouveaux réglages sont facultatifs. Absents, le HTML produit est le même qu'avant, au caractère près : `unchanged.test.ts` le compare à une copie prise avant le bloc.
+- Les 12 polices sont sous licence libre (OFL 1.1), servies par `/api/render/fonts.css`. Le PDF embarque seulement celles du CV.
+- Les pages sont gérées par flowcv seulement si un réglage le demande : saut de page, pied de page, couleur de zone, en-tête sur le côté.
+
+### Les niveaux
+
+Un niveau (points, barres ou texte) vient d'un fait confirmé de la Data, cité par l'élément. Le serveur le recalcule à chaque enregistrement et écrase toute valeur envoyée. Pas de fait confirmé, pas de niveau.
+
+### Les notes ATS avec les nouveaux réglages
+
+La lisibilité passe à la version 2 de ses règles. Elle suit l'ordre réel des colonnes, y compris en mode mixte ou avec un en-tête sur le côté, lit le contraste le plus faible du CV, zone colorée comprise, et signale un titre de section masqué. Si les colonnes mélangent la lecture, la correction propose un template à une colonne. Une note calculée avec les anciennes règles se recalcule.
+
+### Les outils de l'agent
+
+| Outil | Effet |
+| --- | --- |
+| `list_templates` | Lister : colonnes, police, photo, sections, nombre de CV |
+| `get_template` | Lire la mise en page et le plan |
+| `save_template` | Créer depuis un CV, un template ou un modèle, ou modifier |
+| `apply_template` | Appliquer à un CV, sans toucher au texte |
+
+Chaque outil vérifie que le template et le CV appartiennent au compte. Le skill explique comment choisir selon l'offre et décrit chaque réglage. Il n'y a pas d'outil de suppression : elle se fait dans l'app.
+
+### Où régler quoi
+
+| Écran | Ce qu'il permet |
+| --- | --- |
+| Templates | Voir, créer, dupliquer, renommer, supprimer |
+| Un template | Tous les réglages, sur un CV fictif |
+| Éditeur, onglet « Mise en page » | Choisir un template, puis régler ce CV seulement |
+| Téléphone | Gérer la liste et changer de template, sans les réglages fins |
+
+### Limites connues
+
+- Un CV sans nouveau réglage garde l'ancien découpage des pages, sans marge en haut de la page 2.
+- Une date écrite librement que flowcv ne comprend pas reste telle quelle.
+- La langue du document change les mois, pas le texte du CV.
+- Le mode de couleur « Motif » propose quatre motifs dessinés, pas d'image importée.
+- Dans la comparaison de deux révisions, un changement d'ordre ou d'affichage des sections est signalé sans détail.
+
+### Fichiers impactés
+
+| Fichier | Rôle |
+| --- | --- |
+| `packages/cv/src/schema/layout.ts` | Tous les réglages et leurs bornes |
+| `packages/cv/src/render/` | Rendu, couleurs, icônes, dates, découpage des pages |
+| `packages/cv/src/template/` | Appliquer, extraire, galerie de six modèles |
+| `packages/cv/src/check/readability.ts` | Lisibilité, version 2 |
+| `apps/server/drizzle/0009_templates.sql` | Table `templates`, lien des CV, migration |
+| `apps/server/src/domain/templates.ts`, `http/templates.ts` | Règles et routes |
+| `apps/server/src/render/fonts.ts` | Polices servies et embarquées |
+| `apps/server/src/mcp/templateTools.ts` | Les quatre outils |
+| `apps/web/src/features/templates/` | Pages, fenêtres et choix du template |
+| `apps/web/src/features/editor/LayoutPanel.tsx`, `SectionOrder.tsx`, `SectionSettings.tsx` | Panneau par groupes |
+| `e2e/templates.spec.ts` | Parcours de bout en bout |

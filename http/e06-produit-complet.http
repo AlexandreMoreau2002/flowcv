@@ -344,3 +344,88 @@ PUT {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/application/requirements
 Content-Type: application/json
 
 { "requirements": [{ "name": "Docker", "variants": [], "importance": "required", "group": { "name": "Compétences clés", "min": 3 } }] }
+
+###############################################################################
+# Bloc 4 : templates et mise en page
+# Suite du compte jetable et du CV fictif du bloc 2.
+###############################################################################
+
+### 45. Modèle inconnu → 400, error.reason = "templateModelUnknown"
+POST {{baseUrl}}/templates
+Content-Type: application/json
+
+{ "name": "Essai", "from": { "model": "inconnu" } }
+
+### 46. Créer un template depuis la galerie → 201
+# Modèles : simple, classic, columns, banner, sidebar, mixed
+# @name template
+POST {{baseUrl}}/templates
+Content-Type: application/json
+
+{ "name": "Deux colonnes", "from": { "model": "columns" } }
+
+### 47. Créer un template depuis un CV → 201, sans aucun texte du CV
+POST {{baseUrl}}/templates
+Content-Type: application/json
+
+{ "name": "Copie de mon CV", "from": { "cvId": "{{offerCv.response.body.cv.id}}" } }
+
+### 48. Dupliquer un template → 201
+# @name copy
+POST {{baseUrl}}/templates
+Content-Type: application/json
+
+{ "name": "Variante deux colonnes", "from": { "templateId": "{{template.response.body.template.id}}" } }
+
+### 49. Lister → 200, chaque template avec usedBy
+GET {{baseUrl}}/templates
+
+### 50. Relire le CV fictif
+# @name templateCv
+GET {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}
+
+### 51. Appliquer le template au CV → nouvelle révision, même texte
+POST {{baseUrl}}/cvs/{{offerCv.response.body.cv.id}}/template
+Content-Type: application/json
+
+{
+  "templateId": "{{template.response.body.template.id}}",
+  "baseRevisionId": "{{templateCv.response.body.cv.revision.id}}"
+}
+
+### 52. Renommer → 200, le CV n’annonce aucun changement
+PATCH {{baseUrl}}/templates/{{template.response.body.template.id}}
+Content-Type: application/json
+
+{ "name": "Deux colonnes bleu" }
+
+### 53. Nom vide → 400
+PATCH {{baseUrl}}/templates/{{template.response.body.template.id}}
+Content-Type: application/json
+
+{ "name": "" }
+
+### 54. Supprimer la copie → 204
+DELETE {{baseUrl}}/templates/{{copy.response.body.template.id}}
+
+### 55. Lire le template supprimé → 404, error.reason = "templateNotFound"
+GET {{baseUrl}}/templates/{{copy.response.body.template.id}}
+
+### 56. Feuille de style des polices (public)
+GET {{baseUrl}}/render/fonts.css
+
+### 57. Agent : lister les templates
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 57, "method": "tools/call", "params": { "name": "list_templates", "arguments": {} } }
+
+### 58. Agent : appliquer un template
+POST {{mcpUrl}}
+Authorization: Bearer {{agentToken}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 58, "method": "tools/call", "params": { "name": "apply_template", "arguments": { "cvId": "{{offerCv.response.body.cv.id}}", "templateId": "{{template.response.body.template.id}}" } } }

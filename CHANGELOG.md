@@ -11,6 +11,13 @@ Fin de la passe 6.
 - Exigences « N parmi M » : plusieurs exigences peuvent former un groupe avec un nombre minimum, modifiable dans l'onglet « Offre ».
 - Agent : nouvel outil `check_revision`, contrôle joint à `save_revision` et `edit_cv`. Reconnecter flowcv pour le voir.
 - Skill : corriger avec les notes avant le rendu, sans jamais les gonfler ni écarter une offre à cause d'elles.
+- Templates : une mise en page et un plan de sections réutilisables, sans texte. Nouvelle page « Templates » (galerie de six modèles, création depuis un CV, duplication, renommage, suppression).
+- Appliquer un template ne change jamais le texte. Le modifier ou le supprimer ne change aucun CV : « Reprendre la dernière version » se fait à la demande. Le CV de base de chaque compte donne son premier template.
+- Mise en page : une, deux colonnes ou mixte, en-tête sur le côté, 12 polices, couleurs par zone et par élément, icônes, vraie photo, pied de page, sauts de page et affichage par section. Un CV existant garde exactement son rendu.
+- Niveaux en points, en barres ou en texte, seulement si un fait confirmé de la Data les donne.
+- Polices servies par flowcv : plus d'appel externe pour afficher ou exporter un CV.
+- Notes ATS : règles de lisibilité mises à jour pour ces réglages. Une lecture gênée par les colonnes propose un template à une colonne.
+- Agent : outils `list_templates`, `get_template`, `save_template`, `apply_template`. Reconnecter flowcv pour les voir.
 
 ## v1.4.1 · 23 décembre 2026
 
