@@ -100,6 +100,13 @@ export function getPhoto(db: AppDatabase, user: AuthUser, deps: FileDependencies
   return { mime: row.mime, bytes: readBytes(deps, row, 'photoNotFound'), updatedAt: row.createdAt }
 }
 
+// La photo prête à entrer dans le HTML du PDF, ou rien si le compte n'en a pas.
+export function photoDataUrl(db: AppDatabase, user: AuthUser, deps: FileDependencies) {
+  if (!photoRow(db, user)) return undefined
+  const { mime, bytes } = getPhoto(db, user, deps)
+  return `data:${mime};base64,${bytes.toString('base64')}`
+}
+
 export function photoInfo(db: AppDatabase, user: AuthUser) {
   const row = photoRow(db, user)
   return row ? { mime: row.mime, size: row.size, updatedAt: row.createdAt } : null

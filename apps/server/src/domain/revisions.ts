@@ -1,9 +1,11 @@
 import type { AuthUser } from './auth'
 import { DomainError } from './errors'
 import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { and, desc, eq } from 'drizzle-orm'
-import { factStatuses } from './data'
-import { applyCvOperations, citedFactIds, parseCvDocument, type CvDocument, type CvOperation } from '@flowcv/cv'
+import { ownedTemplate, templateContent } from './templates'
+import { factLevels, factStatuses } from './data'
+import { applyCvOperations, applyTemplate, citedFactIds, parseCvDocument, withDataLevels, type CvDocument, type CvOperation } from '@flowcv/cv'
 import { getCv, getCvAtRevision } from './cvs'
 import { storedScores } from './checks'
 import type { AppDatabase } from '../db/database'
@@ -15,7 +17,12 @@ type SaveRevisionInput = {
   author: 'user' | 'agent'
   via: string
   label: string
-} & ({ document: unknown } | { operations: CvOperation[] })
+} & (
+  // `template` : celui que le document vient de recevoir dans l'éditeur, avec la version appliquée.
+  | { document: unknown; template?: { id: string; layoutAt: string } }
+  | { operations: CvOperation[] }
+  | { templateId: string }
+)
 
 const STALE_BASE_MESSAGE = 'Une autre session a enregistré une révision plus récente.'
 
@@ -118,8 +125,24 @@ function saveRevisionTransaction(db: AppDatabase, user: AuthUser, cvId: string, 
     if (currentRevision.id !== input.baseRevisionId) {
       throw new DomainError('CONFLICT', 'staleRevision', STALE_BASE_MESSAGE, { cv: getCv(db, user, cv.id) })
     }
-    const document = 'operations' in input ? editedDocument(currentRevision.document, currentRevision.id, input.operations) : wholeDocument!
 
+    let edited: CvDocument
+    if ('templateId' in input) {
+      const template = ownedTemplate(tx, user, input.templateId)
+      const current = parseStoredDocument(currentRevision.document, currentRevision.id)
+      edited = applyTemplate(current, templateContent(template))
+      tx.update(cvs).set({ templateId: template.id, templateLayoutAt: template.layoutAt }).where(eq(cvs.id, cv.id)).run()
+      // Le CV a déjà cette mise en page : seul le lien change, sans révision en double.
+      if (isDeepStrictEqual(edited, current)) return { revisionId: currentRevision.id, replayed: false }
+    } else {
+      edited = 'operations' in input ? editedDocument(currentRevision.document, currentRevision.id, input.operations) : wholeDocument!
+    }
+    const document = withDataLevels(edited, factLevels(tx, user))
+
+    if ('document' in input && input.template) {
+      const { id } = ownedTemplate(tx, user, input.template.id)
+      tx.update(cvs).set({ templateId: id, templateLayoutAt: input.template.layoutAt }).where(eq(cvs.id, cv.id)).run()
+    }
     if (input.author === 'agent') assertConfirmedFacts(tx, user, document)
     const revision = insertRevision(tx, cv, currentRevision, {
       document,

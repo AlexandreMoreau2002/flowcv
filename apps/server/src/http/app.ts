@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { Hono } from 'hono'
 import { config } from '../config'
 import type { Context } from 'hono'
-import { fontCss } from '../render/fonts'
+import { fontFile, fontLinksCss } from '../render/fonts'
 import { limitBody, mountDataRoutes } from './data'
+import { mountTemplateRoutes } from './templates'
 import { DomainError } from '../domain/errors'
 import { createDatabase } from '../db/database'
 import { requirementsSchema } from '@flowcv/cv'
@@ -67,6 +68,7 @@ const duplicateInput = z.object({
 const revisionInput = z.object({
   baseRevisionId: z.string().min(1),
   document: z.unknown(),
+  template: z.object({ id: z.string().min(1), layoutAt: z.string().min(1) }).optional(),
   idempotencyKey: z.string().min(1).max(100).optional()
 })
 
@@ -131,7 +133,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   const app = new Hono<Env>()
 
   app.use('/api/*', async (c, next) => {
-    if (PUBLIC_PATHS.has(c.req.path)) return next()
+    if (PUBLIC_PATHS.has(c.req.path) || c.req.path.startsWith('/api/render/fonts/')) return next()
     c.set('user', getSessionUser(database, getCookie(c, SESSION_COOKIE)))
     return next()
   })
@@ -182,7 +184,14 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   app.get('/api/render/fonts.css', (c) => {
     c.header('Content-Type', 'text/css; charset=UTF-8')
     c.header('Cache-Control', 'public, max-age=86400')
-    return c.body(fontCss())
+    return c.body(fontLinksCss())
+  })
+  app.get('/api/render/fonts/:file', (c) => {
+    const file = fontFile(c.req.param('file'))
+    if (!file) throw new DomainError('NOT_FOUND', 'fontNotFound', 'Cette police est introuvable')
+    c.header('Content-Type', 'font/woff2')
+    c.header('Cache-Control', 'public, max-age=31536000, immutable')
+    return c.body(new Uint8Array(file))
   })
 
   app.get('/api/me', (c) => c.json({ user: c.get('user') }))
@@ -253,6 +262,7 @@ export function createApp(database: AppDatabase = createDatabase(`${config.dataD
   })
 
   mountDataRoutes(app, database, exportDependencies, parseBody)
+  mountTemplateRoutes(app, database, parseBody)
 
   app.all('/mcp', limitBody(MCP_LIMIT, 'bodyTooLarge', 'Le contenu envoyé est trop volumineux'), async (c) => createMcpHandler(database, config.webUrl, exportDependencies)(c.req.raw))
 

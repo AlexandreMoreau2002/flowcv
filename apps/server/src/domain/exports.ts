@@ -4,12 +4,13 @@ import { DomainError } from './errors'
 import type { AuthUser } from './auth'
 import { fontCss } from '../render/fonts'
 import { printPdf } from '../render/pdf'
+import { photoDataUrl } from './dataFiles'
 import { extractPdf } from '../render/extract'
 import { createHash, randomUUID } from 'node:crypto'
 import type { AppDatabase } from '../db/database'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { applications, cvs, exports, revisions } from '../db/schema'
-import { parseCvDocument, renderCvHtml, exportFileName } from '@flowcv/cv'
+import { parseCvDocument, renderCvHtml, exportFileName, usedFonts } from '@flowcv/cv'
 
 type PdfRenderer = (html: string, format: string) => Promise<Buffer>
 
@@ -57,11 +58,14 @@ export async function exportRevision(db: AppDatabase, user: AuthUser, cvId: stri
   const existing = db.select().from(exports).where(eq(exports.revisionId, revision.id)).get()
   if (existing) return { export: response(db, cv, revision, existing, document), created: false }
 
-  const html = renderCvHtml(document, { fontCss: fontCss() })
+  const dataDir = deps.dataDir ?? './data'
+  const html = renderCvHtml(document, {
+    fontCss: fontCss(usedFonts(document)),
+    photoUrl: document.layout.photo ? photoDataUrl(db, user, { dataDir }) : undefined
+  })
   const render = deps.render ?? printPdf
   const pdf = await render(html, document.layout.fmt)
   const extracted = await extractPdf(pdf)
-  const dataDir = deps.dataDir ?? './data'
   const directory = join(dataDir, 'exports')
   const id = randomUUID()
   const path = join(directory, `${revision.id}-${id}.pdf`)

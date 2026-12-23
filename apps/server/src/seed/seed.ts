@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm'
-import { parseCvDocument } from '@flowcv/cv'
+import { parseCvDocument, templateFromDocument } from '@flowcv/cv'
 import { hashPassword } from '../domain/auth'
 import { camilleData, seedData } from './data'
 import type { AppDatabase } from '../db/database'
 import type { CvDocument, DataOperation } from '@flowcv/cv'
-import { applications, cvs, revisions, users } from '../db/schema'
+import { applications, cvs, revisions, templates, users } from '../db/schema'
 import { camilleBase, camilleVariant, louisBase } from './documents'
 
 type SeedApplication = { company: string; role: string; link: string | null; text: string }
@@ -78,6 +78,11 @@ export function seed(db: AppDatabase) {
 
       seedData(tx, ownerId, account.data, createdAt)
 
+      // Comme la migration : le CV de base donne le premier template du compte.
+      const templateId = `${account.id}:template`
+      const { layout, plan } = templateFromDocument(account.cvs[0]!.document)
+      tx.insert(templates).values({ id: templateId, ownerId, name: 'Ancien CV de base', layout: JSON.stringify(layout), plan: JSON.stringify(plan), layoutAt: createdAt, createdAt, updatedAt: createdAt }).onConflictDoNothing().run()
+
       account.cvs.forEach((cv, index) => {
         const cvCreatedAt = new Date(Date.parse(createdAt) - index * 1000).toISOString()
         const revisionId = cv.id
@@ -90,6 +95,8 @@ export function seed(db: AppDatabase) {
           kind: cv.kind,
           sourceCvId: cv.sourceCvId ?? null,
           currentRevisionId: revisionId,
+          templateId,
+          templateLayoutAt: createdAt,
           // Distinct timestamps keep the base CV first in the library.
           createdAt: cvCreatedAt,
           updatedAt: cvCreatedAt

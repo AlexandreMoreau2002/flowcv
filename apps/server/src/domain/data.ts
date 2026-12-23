@@ -85,6 +85,13 @@ export function factStatuses(db: Tx, user: AuthUser) {
   return new Map(entries.flatMap((entry) => entry.facts.map((fact) => [fact.id, fact.status] as const)))
 }
 
+// Le niveau des seuls faits confirmés : un niveau à vérifier ne s'affiche pas dans un CV.
+export function factLevels(db: Tx, user: AuthUser) {
+  const row = latest(db, user.id)
+  const entries = row ? parseStored(row).entries : []
+  return new Map(entries.flatMap((entry) => entry.facts.flatMap((fact) => (fact.level && fact.status === 'confirmed' ? [[fact.id, fact.level] as const] : []))))
+}
+
 export function applyDataChanges(db: AppDatabase, user: AuthUser, input: ApplyDataInput) {
   return db.transaction((tx) => {
     if (input.idempotencyKey) {

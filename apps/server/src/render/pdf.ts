@@ -17,6 +17,8 @@ export async function printPdf(html: string, fmt: string) {
   try {
     await page.setContent(html, { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
+    // Les pages découpées par paginateSheet, quand la mise en page le demande.
+    await page.evaluate(() => (globalThis as { cvReady?: Promise<number> }).cvReady)
     return await page.pdf({
       format: fmt === 'A4' ? 'A4' : 'Letter',
       printBackground: true,

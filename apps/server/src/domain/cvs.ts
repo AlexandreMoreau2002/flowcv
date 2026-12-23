@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import type { AppDatabase } from '../db/database'
 import { createBlankDocument, parseApplicationDetails, parseCvDocument } from '@flowcv/cv'
-import { applications, cvs, exports, revisions } from '../db/schema'
+import { applications, cvs, exports, revisions, templates } from '../db/schema'
 
 type ApplicationInput = {
   company?: string
@@ -40,6 +40,7 @@ function toCvDto(db: AppDatabase, cv: typeof cvs.$inferSelect, revisionId = cv.c
   const revision = db.select().from(revisions).where(and(eq(revisions.id, revisionId ?? ''), eq(revisions.cvId, cv.id))).get()
   if (!revision) throw new Error(`Current revision for CV ${cv.id} is missing`)
   const application = db.select().from(applications).where(eq(applications.cvId, cv.id)).get()
+  const template = cv.templateId ? db.select({ id: templates.id, name: templates.name, layoutAt: templates.layoutAt }).from(templates).where(eq(templates.id, cv.templateId)).get() : undefined
 
   return {
     id: cv.id,
@@ -49,6 +50,8 @@ function toCvDto(db: AppDatabase, cv: typeof cvs.$inferSelect, revisionId = cv.c
     createdAt: cv.createdAt,
     updatedAt: cv.updatedAt,
     document: parseStoredDocument(revision.document, cv.id),
+    // `changed` : le template a été modifié depuis son application à ce CV.
+    template: template ? { id: template.id, name: template.name, changed: template.layoutAt !== cv.templateLayoutAt } : null,
     revision: {
       id: revision.id,
       number: revision.number,
@@ -172,6 +175,8 @@ export function duplicateCv(db: AppDatabase, user: AuthUser, sourceId: string, i
       kind: 'variant',
       sourceCvId: source.id,
       currentRevisionId: revisionId,
+      templateId: source.templateId,
+      templateLayoutAt: source.templateLayoutAt,
       createdAt,
       updatedAt: createdAt
     }).run()

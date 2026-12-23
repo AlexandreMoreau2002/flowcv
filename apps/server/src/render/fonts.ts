@@ -1,30 +1,43 @@
+import { CV_FONTS } from '@flowcv/cv'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-let cached: string | undefined
+const cached = new Map<string, string>()
 
-const families = [
-  ['Source Sans 3', 'source-sans-3', 'source-sans-3'],
-  ['Inter', 'inter', 'inter'],
-  ['Lora', 'lora', 'lora'],
-  ['Josefin Sans', 'josefin-sans', 'josefin-sans']
-] as const
+// Quatre fichiers par famille, tous sous licence OFL et fournis par @fontsource.
+const FACES = [
+  { weight: 400, style: 'normal' },
+  { weight: 600, style: 'normal' },
+  { weight: 700, style: 'normal' },
+  { weight: 400, style: 'italic' }
+]
 
-function dataUrl(packageName: string, fileName: string) {
-  const path = require.resolve(`@fontsource/${packageName}/files/${fileName}`)
-  return `data:font/woff2;base64,${readFileSync(path).toString('base64')}`
+const slug = (family: string) => family.toLowerCase().replaceAll(' ', '-')
+const fileName = (family: string, face: (typeof FACES)[number]) => `${slug(family)}-latin-${face.weight}-${face.style}.woff2`
+const files = new Map(CV_FONTS.flatMap((family) => FACES.map((face) => [fileName(family, face), slug(family)] as const)))
+
+// null si le nom n'est pas dans la liste : aucun chemin venu de l'extérieur n'est ouvert.
+export function fontFile(name: string) {
+  const packageName = files.get(name)
+  return packageName ? readFileSync(require.resolve(`@fontsource/${packageName}/files/${name}`)) : null
 }
 
-export function fontCss() {
-  if (cached) return cached
-  const rules: string[] = []
-  for (const [family, packageName, prefix] of families) {
-    for (const weight of [400, 600, 700]) {
-      rules.push(`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};src:url(${dataUrl(packageName, `${prefix}-latin-${weight}-normal.woff2`)}) format('woff2');font-display:swap}`)
-    }
-    rules.push(`@font-face{font-family:'${family}';font-style:italic;font-weight:400;src:url(${dataUrl(packageName, `${prefix}-latin-400-italic.woff2`)}) format('woff2');font-display:swap}`)
-  }
-  cached = rules.join('')
-  return cached
+function css(families: readonly string[], source: (name: string) => string) {
+  return families.flatMap((family) => FACES.map((face) =>
+    `@font-face{font-family:'${family}';font-style:${face.style};font-weight:${face.weight};src:url(${source(fileName(family, face))}) format('woff2');font-display:swap}`)).join('')
+}
+
+// Pour le PDF : polices intégrées au HTML, aucun appel réseau pendant le rendu.
+export function fontCss(families: readonly string[] = CV_FONTS) {
+  return families.map((family) => {
+    const known = cached.get(family) ?? css([family], (name) => `data:font/woff2;base64,${fontFile(name)!.toString('base64')}`)
+    cached.set(family, known)
+    return known
+  }).join('')
+}
+
+// Pour l'app : le navigateur ne charge que les fichiers des polices affichées.
+export function fontLinksCss() {
+  return css(CV_FONTS, (name) => `/api/render/fonts/${name}`)
 }

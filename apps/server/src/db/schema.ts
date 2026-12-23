@@ -36,6 +36,18 @@ export const passwordResets = sqliteTable('password_resets', {
   createdAt: text('created_at').notNull()
 })
 
+// Une mise en page et un plan de sections, sans contenu. `layoutAt` ne change pas au renommage.
+export const templates = sqliteTable('templates', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  layout: text('layout').notNull(),
+  plan: text('plan').notNull(),
+  layoutAt: text('layout_at').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull()
+})
+
 export const cvs = sqliteTable('cvs', {
   id: text('id').primaryKey(),
   ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -43,6 +55,9 @@ export const cvs = sqliteTable('cvs', {
   kind: text('kind').notNull(),
   sourceCvId: text('source_cv_id').references((): AnySQLiteColumn => cvs.id, { onDelete: 'set null' }),
   currentRevisionId: text('current_revision_id'),
+  // Le template d'origine et sa version appliquée. La mise en page du CV reste une copie dans ses révisions.
+  templateId: text('template_id').references(() => templates.id, { onDelete: 'set null' }),
+  templateLayoutAt: text('template_layout_at'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull()
 })
@@ -133,12 +148,13 @@ export const dataFiles = sqliteTable('data_files', {
   createdAt: text('created_at').notNull()
 })
 
-export const schema = { users, sessions, cvs, revisions, applications, exports, revisionChecks, agentTokens, passwordResets, dataRevisions, dataFiles }
+export const schema = { users, sessions, templates, cvs, revisions, applications, exports, revisionChecks, agentTokens, passwordResets, dataRevisions, dataFiles }
 
 export type User = typeof users.$inferSelect
 export type AgentToken = typeof agentTokens.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Cv = typeof cvs.$inferSelect
+export type Template = typeof templates.$inferSelect
 export type Revision = typeof revisions.$inferSelect
 export type Application = typeof applications.$inferSelect
 export type Export = typeof exports.$inferSelect
