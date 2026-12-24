@@ -1,6 +1,6 @@
-# Mise en ligne de la passe 6 (blocs 0 à 2)
+# Mise en ligne de la passe 6
 
-**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. Puis version 1.3.0 (bloc 2), tag `v1.3.0`, commit `ab43d23`, le même jour. Puis version 1.4.0 (retours du premier test), tag `v1.4.0`, commit `a28aa22`, le même jour. Puis version 1.4.1 (oublis signalés à l'agent), tag `v1.4.1`, commit `eab61cc`, le même jour. La procédure reste valable pour les prochaines versions.
+**Exécutée le 23 décembre 2026** : version 1.2.0, tag `v1.2.0`, commit `c00c6fd`. Puis version 1.3.0 (bloc 2), tag `v1.3.0`, commit `ab43d23`, le même jour. Puis version 1.4.0 (retours du premier test), tag `v1.4.0`, commit `a28aa22`, le même jour. Puis version 1.4.1 (oublis signalés à l'agent), tag `v1.4.1`, commit `eab61cc`, le même jour. Puis version 1.5.0 (blocs 3 et 4, fin de la passe 6), tag `v1.5.0`, commit `36cd876`, le 24 décembre 2026. La procédure reste valable pour les prochaines versions.
 
 Le script refuse de partir si des fichiers non commités traînent dans les dossiers envoyés. Dans ce cas, le lancer depuis un clone propre au tag voulu.
 
@@ -62,12 +62,24 @@ Pour la v1.4.1 (fait le 23 décembre 2026, dans le conteneur de production, sur 
 - [x] `warnings` signale les oublis à la création, à l'enregistrement et à l'export, puis revient vide une fois le CV corrigé et relu.
 - [x] Base réelle intègre, mêmes nombres de lignes dans toutes les tables qu'avant. Aucune migration dans cette version.
 
+Pour la v1.5.0 (fait le 24 décembre 2026, parcours agent dans le conteneur de production, sur une base jetable) :
+
+- [x] Migrations 0008 et 0009 appliquées. Base réelle intègre, mêmes nombres de lignes qu'avant, documents des révisions et PDF exportés inchangés. Chaque compte a son premier template, tous les CV y sont liés.
+- [x] `get_guide` renvoie le skill du tag `v1.5.0` (même empreinte), 22 outils exposés.
+- [x] `save_template`, `apply_template`, `check_revision` et `export_pdf` répondent, la note de lisibilité est calculée, le PDF répond 401 sans session.
+- [x] Les 48 fichiers de police répondent 200, un chemin hors liste répond 404.
+- [ ] Une candidature complète avec un vrai agent, notes et templates compris.
+
 Reste à voir :
 
 - [ ] Ouvrir l'app avec son vrai compte, sur téléphone et sur ordinateur.
 - [ ] Après le premier dépôt de fichier, l'archive `files` de la sauvegarde nocturne contient bien ce fichier.
 
 ## Revenir en arrière
+
+Vers la v1.4.1, sur le VPS : `~/flowcv-avant-v1.5.0/` (base, fichiers, numéro de version) et images `flowcv-server:v1.4.1` et `flowcv-web:v1.4.1`. La v1.4.1 ne connaît pas les nouveaux réglages de mise en page : revenir aussi à l'ancienne base si un template a été appliqué. Non essayé.
+
+Un nettoyage automatique du VPS supprime les images inutilisées (constaté le 24 décembre 2026 : v1.2.0, v1.3.0 et `flowcv-server:v1.4.0` ont disparu). Si une image citée ici manque, redéployer depuis le tag voulu.
 
 Vers la v1.4.0, sur le VPS : `~/flowcv-avant-v1.4.1/` (base, fichiers, numéro de version) et images `flowcv-server:v1.4.0` et `flowcv-web:v1.4.0`. Le format des données n'a pas changé : l'ancienne version relit la base actuelle, inutile de la remplacer. Non essayé.
 
@@ -82,4 +94,4 @@ Remettre la base sauvegardée efface tout ce qui a été saisi depuis. Ce retour
 
 Vers la v1.1.0 : `~/flowcv-avant-v1.2.0/` contient l'ancienne base, mais les images Docker n'existent plus. Il faudrait reconstruire depuis le tag `v1.1.0`, et cette version ne relit pas les CV au format 2 : ancienne base **et** ancienne version vont ensemble.
 
-À supprimer quand la version 1.4.1 aura fait ses preuves.
+À supprimer quand la version 1.5.0 aura fait ses preuves.
