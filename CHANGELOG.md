@@ -1,6 +1,6 @@
 # Journal des versions
 
-## v1.5.0 · à mettre en ligne
+## v1.5.0 · 24 décembre 2026
 
 Fin de la passe 6.
 
